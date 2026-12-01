@@ -14,9 +14,7 @@ import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 
-/**
- * Controller of the HBox / VBox demo page: spacing, padding, alignment, fill and grow priorities.
- */
+/// Controller of the HBox / VBox demo page: spacing, padding, alignment, fill and grow priorities.
 public class BoxesController {
 
     private static final String[] ALT_CLASSES = {"", "alt-1", "alt-2", "alt-3"};
@@ -66,66 +64,67 @@ public class BoxesController {
 
     @FXML
     private void initialize() {
-        hbox.spacingProperty().bind(hSpacing.valueProperty());
-        hSpacingLabel.textProperty().bind(Bindings.format("Spacing: %.0f", hSpacing.valueProperty()));
-        bindPadding(hbox, hPadding, hPaddingLabel);
-        hAlignment.getItems().setAll(Pos.values());
-        hAlignment.setValue(hbox.getAlignment());
-        hbox.alignmentProperty().bind(hAlignment.valueProperty());
-        hbox.fillHeightProperty().bind(hFillHeight.selectedProperty());
+        this.hbox.spacingProperty().bind(this.hSpacing.valueProperty());
+        this.hSpacingLabel.textProperty().bind(Bindings.format("Spacing: %.0f", this.hSpacing.valueProperty()));
+        bindPadding(this.hbox, this.hPadding, this.hPaddingLabel);
+        this.hAlignment.getItems().setAll(Pos.values());
+        this.hAlignment.setValue(this.hbox.getAlignment());
+        this.hbox.alignmentProperty().bind(this.hAlignment.valueProperty());
+        this.hbox.fillHeightProperty().bind(this.hFillHeight.selectedProperty());
 
-        vbox.spacingProperty().bind(vSpacing.valueProperty());
-        vSpacingLabel.textProperty().bind(Bindings.format("Spacing: %.0f", vSpacing.valueProperty()));
-        bindPadding(vbox, vPadding, vPaddingLabel);
-        vAlignment.getItems().setAll(Pos.values());
-        vAlignment.setValue(vbox.getAlignment());
-        vbox.alignmentProperty().bind(vAlignment.valueProperty());
-        vbox.fillWidthProperty().bind(vFillWidth.selectedProperty());
+        this.vbox.spacingProperty().bind(this.vSpacing.valueProperty());
+        this.vSpacingLabel.textProperty().bind(Bindings.format("Spacing: %.0f", this.vSpacing.valueProperty()));
+        bindPadding(this.vbox, this.vPadding, this.vPaddingLabel);
+        this.vAlignment.getItems().setAll(Pos.values());
+        this.vAlignment.setValue(this.vbox.getAlignment());
+        this.vbox.alignmentProperty().bind(this.vAlignment.valueProperty());
+        this.vbox.fillWidthProperty().bind(this.vFillWidth.selectedProperty());
 
-        bindGrow(growFirst, growFirstPriority, Priority.ALWAYS);
-        bindGrow(growSecond, growSecondPriority, Priority.NEVER);
-        bindGrow(growThird, growThirdPriority, Priority.NEVER);
+        bindGrow(this.growFirst, this.growFirstPriority, Priority.ALWAYS);
+        bindGrow(this.growSecond, this.growSecondPriority, Priority.NEVER);
+        bindGrow(this.growThird, this.growThirdPriority, Priority.NEVER);
     }
 
-    private static void bindPadding(Region region, Slider slider, Label label) {
+    private static void bindPadding(final Region region, final Slider slider, final Label label) {
         label.textProperty().bind(Bindings.format("Padding: %.0f", slider.valueProperty()));
-        slider.valueProperty().addListener((obs, oldValue, value) -> region.setPadding(new Insets(value.doubleValue())));
+        slider.valueProperty().subscribe((_, value) ->
+                region.setPadding(new Insets(value.doubleValue())));
     }
 
-    private static void bindGrow(Label box, ComboBox<Priority> combo, Priority initial) {
+    private static void bindGrow(final Label box, final ComboBox<Priority> combo, final Priority initial) {
         combo.getItems().setAll(Priority.values());
-        combo.valueProperty().addListener((obs, oldValue, priority) -> HBox.setHgrow(box, priority));
+        combo.valueProperty().subscribe((_, priority) -> HBox.setHgrow(box, priority));
         combo.setValue(initial);
     }
 
     @FXML
     private void onAddToHBox() {
-        addBox(hbox, false);
+        addBox(this.hbox, false);
     }
 
     @FXML
     private void onRemoveFromHBox() {
-        removeBox(hbox);
+        removeBox(this.hbox);
     }
 
     @FXML
     private void onAddToVBox() {
-        addBox(vbox, true);
+        addBox(this.vbox, true);
     }
 
     @FXML
     private void onRemoveFromVBox() {
-        removeBox(vbox);
+        removeBox(this.vbox);
     }
 
-    private static void addBox(Pane box, boolean vertical) {
-        int index = box.getChildren().size();
+    private static void addBox(final Pane box, final boolean vertical) {
+        final var index = box.getChildren().size();
         if (index >= 8) {
             return;
         }
-        Label label = new Label(String.valueOf(index + 1));
+        final var label = new Label(String.valueOf(index + 1));
         label.getStyleClass().add("demo-box");
-        String alt = ALT_CLASSES[index % ALT_CLASSES.length];
+        final var alt = ALT_CLASSES[index % ALT_CLASSES.length];
         if (!alt.isEmpty()) {
             label.getStyleClass().add(alt);
         }
@@ -137,7 +136,7 @@ public class BoxesController {
         box.getChildren().add(label);
     }
 
-    private static void removeBox(Pane box) {
+    private static void removeBox(final Pane box) {
         if (!box.getChildren().isEmpty()) {
             box.getChildren().removeLast();
         }

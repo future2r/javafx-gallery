@@ -1,6 +1,5 @@
 package name.ulbricht.javafx.gallery.pages.text;
 
-import javafx.beans.InvalidationListener;
 import javafx.fxml.FXML;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.Label;
@@ -8,9 +7,7 @@ import javafx.scene.control.PasswordField;
 import javafx.scene.control.ProgressBar;
 import javafx.scene.control.TextField;
 
-/**
- * Demo page for {@link PasswordField}: basic usage, a reveal option and live strength/confirmation checks.
- */
+/// Demo page for [PasswordField]: basic usage, a reveal option and live strength/confirmation checks.
 public class PasswordFieldController {
 
     @FXML
@@ -38,40 +35,40 @@ public class PasswordFieldController {
 
     @FXML
     private void initialize() {
-        simpleField.disableProperty().bind(disableField.selectedProperty());
+        this.simpleField.disableProperty().bind(this.disableField.selectedProperty());
 
-        revealPlain.textProperty().bindBidirectional(revealPassword.textProperty());
-        revealPlain.visibleProperty().bind(showPassword.selectedProperty());
-        revealPassword.visibleProperty().bind(showPassword.selectedProperty().not());
+        this.revealPlain.textProperty().bindBidirectional(this.revealPassword.textProperty());
+        this.revealPlain.visibleProperty().bind(this.showPassword.selectedProperty());
+        this.revealPassword.visibleProperty().bind(this.showPassword.selectedProperty().not());
 
-        InvalidationListener validation = obs -> validate();
-        newPassword.textProperty().addListener(validation);
-        confirmPassword.textProperty().addListener(validation);
+        final Runnable validation = () -> validate();
+        this.newPassword.textProperty().subscribe(validation);
+        this.confirmPassword.textProperty().subscribe(validation);
         validate();
     }
 
     @FXML
     private void onSimpleAction() {
         // A real application would never display the password; we only show its length.
-        simpleOutput.setText("Submitted a password with " + simpleField.getLength() + " characters.");
+        this.simpleOutput.setText("Submitted a password with " + this.simpleField.getLength() + " characters.");
     }
 
     private void validate() {
-        String password = newPassword.getText();
-        int score = strength(password);
-        strengthBar.setProgress(score / 5.0);
-        strengthLabel.setText(password.isEmpty() ? "" : score <= 2 ? "Weak" : score <= 3 ? "Medium" : "Strong");
+        final var password = this.newPassword.getText();
+        final var score = strength(password);
+        this.strengthBar.setProgress(score / 5.0);
+        this.strengthLabel.setText(password.isEmpty() ? "" : score <= 2 ? "Weak" : score <= 3 ? "Medium" : "Strong");
 
-        String confirmation = confirmPassword.getText();
+        final var confirmation = this.confirmPassword.getText();
         if (confirmation.isEmpty()) {
-            confirmOutput.setText("Repeat the password.");
+            this.confirmOutput.setText("Repeat the password.");
         } else {
-            confirmOutput.setText(confirmation.equals(password) ? "Passwords match." : "Passwords do not match.");
+            this.confirmOutput.setText(confirmation.equals(password) ? "Passwords match." : "Passwords do not match.");
         }
     }
 
-    private static int strength(String password) {
-        int score = 0;
+    private static int strength(final String password) {
+        var score = 0;
         if (password.length() >= 8) {
             score++;
         }

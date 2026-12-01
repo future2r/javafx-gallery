@@ -8,9 +8,7 @@ import javafx.scene.control.Separator;
 
 import java.util.List;
 
-/**
- * Controller of the Separator demo page: horizontal and vertical separators and line alignment.
- */
+/// Controller of the Separator demo page: horizontal and vertical separators and line alignment.
 public class SeparatorController {
 
     @FXML
@@ -24,12 +22,12 @@ public class SeparatorController {
 
     @FXML
     private void initialize() {
-        valignment.getItems().setAll(VPos.TOP, VPos.CENTER, VPos.BOTTOM);
-        valignment.setValue(VPos.CENTER);
-        for (Separator separator : List.of(firstSeparator, secondSeparator)) {
-            separator.visibleProperty().bind(showSeparators.selectedProperty());
-            separator.managedProperty().bind(showSeparators.selectedProperty());
-            separator.valignmentProperty().bind(valignment.valueProperty());
+        this.valignment.getItems().setAll(VPos.TOP, VPos.CENTER, VPos.BOTTOM);
+        this.valignment.setValue(VPos.CENTER);
+        for (final var separator : List.of(this.firstSeparator, this.secondSeparator)) {
+            separator.visibleProperty().bind(this.showSeparators.selectedProperty());
+            separator.managedProperty().bind(this.showSeparators.selectedProperty());
+            separator.valignmentProperty().bind(this.valignment.valueProperty());
         }
     }
 }

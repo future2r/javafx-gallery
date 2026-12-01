@@ -14,9 +14,7 @@ import javafx.scene.paint.Color;
 import javafx.scene.shape.Circle;
 import javafx.scene.shape.SVGPath;
 
-/**
- * Controller of the TabPane demo page: closing policy, side, drag policy, adding tabs and tab decorations.
- */
+/// Controller of the TabPane demo page: closing policy, side, drag policy, adding tabs and tab decorations.
 public class TabPaneController {
 
     @FXML
@@ -47,46 +45,47 @@ public class TabPaneController {
 
     @FXML
     private void initialize() {
-        closingPolicy.getItems().setAll(TabPane.TabClosingPolicy.values());
-        closingPolicy.setValue(TabPane.TabClosingPolicy.SELECTED_TAB);
-        tabPane.tabClosingPolicyProperty().bind(closingPolicy.valueProperty());
-        side.getItems().setAll(Side.values());
-        side.setValue(Side.TOP);
-        tabPane.sideProperty().bind(side.valueProperty());
-        dragPolicy.getItems().setAll(TabPane.TabDragPolicy.values());
-        dragPolicy.setValue(TabPane.TabDragPolicy.REORDER);
-        tabPane.tabDragPolicyProperty().bind(dragPolicy.valueProperty());
+        this.closingPolicy.getItems().setAll(TabPane.TabClosingPolicy.values());
+        this.closingPolicy.setValue(TabPane.TabClosingPolicy.SELECTED_TAB);
+        this.tabPane.tabClosingPolicyProperty().bind(this.closingPolicy.valueProperty());
+        this.side.getItems().setAll(Side.values());
+        this.side.setValue(Side.TOP);
+        this.tabPane.sideProperty().bind(this.side.valueProperty());
+        this.dragPolicy.getItems().setAll(TabPane.TabDragPolicy.values());
+        this.dragPolicy.setValue(TabPane.TabDragPolicy.REORDER);
+        this.tabPane.tabDragPolicyProperty().bind(this.dragPolicy.valueProperty());
 
-        tabPane.getTabs().forEach(this::registerClosedHandler);
-        tabPane.getSelectionModel().selectedItemProperty().addListener((obs, oldTab, tab) ->
-                tabOutput.setText(tab == null ? "No tab selected." : "Selected tab: " + tab.getText()));
-        Tab selected = tabPane.getSelectionModel().getSelectedItem();
-        tabOutput.setText(selected == null ? "No tab selected." : "Selected tab: " + selected.getText());
+        this.tabPane.getTabs().forEach(this::registerClosedHandler);
+        this.tabPane.getSelectionModel().selectedItemProperty().subscribe((_, tab) ->
+                this.tabOutput.setText(tab == null ? "No tab selected." : "Selected tab: " + tab.getText()));
+        final var selected = this.tabPane.getSelectionModel().getSelectedItem();
+        this.tabOutput.setText(selected == null ? "No tab selected." : "Selected tab: " + selected.getText());
 
-        homeTab.setGraphic(icon("M8 1.5 1 7.5h2v7h4v-4h2v4h4v-7h2z", "#3d8fd1"));
-        mailTab.setGraphic(new Circle(5, Color.web("#e5734b")));
-        mailTab.setTooltip(new Tooltip("3 unread messages"));
-        settingsTab.setGraphic(icon("M8 5a3 3 0 1 0 0 6 3 3 0 0 0 0-6zm0-4 1.2 2.1 2.4-.5.5 2.4L14.2 6 13 8l1.2 2-2.1 1-.5 2.4-2.4-.5L8 15l-1.2-2.1-2.4.5-.5-2.4L1.8 10 3 8 1.8 6l2.1-1 .5-2.4 2.4.5z", "#56b16a"));
-        for (Tab tab : graphicTabs.getTabs()) {
+        this.homeTab.setGraphic(icon("M8 1.5 1 7.5h2v7h4v-4h2v4h4v-7h2z", "#3d8fd1"));
+        this.mailTab.setGraphic(new Circle(5, Color.web("#e5734b")));
+        this.mailTab.setTooltip(new Tooltip("3 unread messages"));
+        this.settingsTab.setGraphic(icon("M8 5a3 3 0 1 0 0 6 3 3 0 0 0 0-6zm0-4 1.2 2.1 2.4-.5.5 2.4L14.2 6 13 8l1.2 2"
+                + "-2.1 1-.5 2.4-2.4-.5L8 15l-1.2-2.1-2.4.5-.5-2.4L1.8 10 3 8 1.8 6l2.1-1 .5-2.4 2.4.5z", "#56b16a"));
+        for (final var tab : this.graphicTabs.getTabs()) {
             if (tab.getContent() instanceof Label label) {
                 label.setPadding(new Insets(16));
             }
         }
-        fixedWidth.selectedProperty().addListener((obs, oldValue, fixed) -> {
-            graphicTabs.setTabMinWidth(fixed ? 120 : 0);
-            graphicTabs.setTabMaxWidth(fixed ? 120 : Double.MAX_VALUE);
+        this.fixedWidth.selectedProperty().subscribe((_, fixed) -> {
+            this.graphicTabs.setTabMinWidth(fixed ? 120 : 0);
+            this.graphicTabs.setTabMaxWidth(fixed ? 120 : Double.MAX_VALUE);
         });
-        floating.selectedProperty().addListener((obs, oldValue, isFloating) -> {
+        this.floating.selectedProperty().subscribe((_, isFloating) -> {
             if (isFloating) {
-                graphicTabs.getStyleClass().add(TabPane.STYLE_CLASS_FLOATING);
+                this.graphicTabs.getStyleClass().add(TabPane.STYLE_CLASS_FLOATING);
             } else {
-                graphicTabs.getStyleClass().remove(TabPane.STYLE_CLASS_FLOATING);
+                this.graphicTabs.getStyleClass().remove(TabPane.STYLE_CLASS_FLOATING);
             }
         });
     }
 
-    private static SVGPath icon(String content, String color) {
-        SVGPath path = new SVGPath();
+    private static SVGPath icon(final String content, final String color) {
+        final var path = new SVGPath();
         path.setContent(content);
         path.setStyle("-fx-fill: " + color + ";");
         path.setScaleX(0.8);
@@ -94,18 +93,18 @@ public class TabPaneController {
         return path;
     }
 
-    private void registerClosedHandler(Tab tab) {
-        tab.setOnClosed(event -> tabOutput.setText("Closed tab: " + tab.getText()));
+    private void registerClosedHandler(final Tab tab) {
+        tab.setOnClosed(_ -> this.tabOutput.setText("Closed tab: " + tab.getText()));
     }
 
     @FXML
     private void onAddTab() {
-        tabCounter++;
-        TextArea content = new TextArea("Content of document " + tabCounter);
+        this.tabCounter++;
+        final var content = new TextArea("Content of document " + this.tabCounter);
         content.setWrapText(true);
-        Tab tab = new Tab("Document " + tabCounter, content);
+        final var tab = new Tab("Document " + this.tabCounter, content);
         registerClosedHandler(tab);
-        tabPane.getTabs().add(tab);
-        tabPane.getSelectionModel().select(tab);
+        this.tabPane.getTabs().add(tab);
+        this.tabPane.getSelectionModel().select(tab);
     }
 }

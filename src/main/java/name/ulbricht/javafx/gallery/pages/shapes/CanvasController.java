@@ -2,13 +2,11 @@ package name.ulbricht.javafx.gallery.pages.shapes;
 
 import javafx.fxml.FXML;
 import javafx.scene.canvas.Canvas;
-import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.ColorPicker;
 import javafx.scene.control.Label;
 import javafx.scene.control.Slider;
 import javafx.scene.effect.DropShadow;
-import javafx.scene.image.PixelWriter;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.paint.Color;
 import javafx.scene.paint.CycleMethod;
@@ -22,10 +20,8 @@ import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
 import javafx.scene.text.TextAlignment;
 
-/**
- * Demo page for {@link Canvas}: drawing primitives through a {@link GraphicsContext}, a freehand drawing surface
- * and pixel level access with a {@link PixelWriter}.
- */
+/// Demo page for [Canvas]: drawing primitives through a [GraphicsContext], a freehand drawing surface
+/// and pixel level access with a [PixelWriter].
 public class CanvasController {
 
     private static final Color PAPER = Color.web("#fbfbfd");
@@ -63,50 +59,50 @@ public class CanvasController {
 
     @FXML
     private void initialize() {
-        lineWidth.valueProperty().addListener((obs, o, n) -> drawScene());
-        globalAlpha.valueProperty().addListener((obs, o, n) -> drawScene());
-        rotation.valueProperty().addListener((obs, o, n) -> drawScene());
-        showGrid.selectedProperty().addListener((obs, o, n) -> drawScene());
-        dropShadow.selectedProperty().addListener((obs, o, n) -> drawScene());
+        this.lineWidth.valueProperty().subscribe((_, _) -> drawScene());
+        this.globalAlpha.valueProperty().subscribe((_, _) -> drawScene());
+        this.rotation.valueProperty().subscribe((_, _) -> drawScene());
+        this.showGrid.selectedProperty().subscribe((_, _) -> drawScene());
+        this.dropShadow.selectedProperty().subscribe((_, _) -> drawScene());
         drawScene();
 
-        penColor.setValue(Color.web("#1f4e9c"));
+        this.penColor.setValue(Color.web("#1f4e9c"));
         clearInk();
-        inkCanvas.setOnMousePressed(this::startStroke);
-        inkCanvas.setOnMouseDragged(this::continueStroke);
+        this.inkCanvas.setOnMousePressed(this::startStroke);
+        this.inkCanvas.setOnMouseDragged(this::continueStroke);
 
-        iterations.valueProperty().addListener((obs, o, n) -> drawFractal());
-        hueShift.valueProperty().addListener((obs, o, n) -> drawFractal());
+        this.iterations.valueProperty().subscribe((_, _) -> drawFractal());
+        this.hueShift.valueProperty().subscribe((_, _) -> drawFractal());
         drawFractal();
     }
 
     // --- Example 1 -----------------------------------------------------------------------------------------
 
     private void drawScene() {
-        GraphicsContext gc = drawingCanvas.getGraphicsContext2D();
-        double w = drawingCanvas.getWidth();
-        double h = drawingCanvas.getHeight();
+        final var gc = this.drawingCanvas.getGraphicsContext2D();
+        final var w = this.drawingCanvas.getWidth();
+        final var h = this.drawingCanvas.getHeight();
 
         gc.save();
         gc.setFill(PAPER);
         gc.fillRect(0, 0, w, h);
-        if (showGrid.isSelected()) {
+        if (this.showGrid.isSelected()) {
             gc.setStroke(Color.web("#e1e5ec"));
             gc.setLineWidth(1);
-            for (double x = 20.5; x < w; x += 20) {
+            for (var x = 20.5; x < w; x += 20) {
                 gc.strokeLine(x, 0, x, h);
             }
-            for (double y = 20.5; y < h; y += 20) {
+            for (var y = 20.5; y < h; y += 20) {
                 gc.strokeLine(0, y, w, y);
             }
         }
 
         gc.translate(w / 2, h / 2);
-        gc.rotate(rotation.getValue());
+        gc.rotate(this.rotation.getValue());
         gc.translate(-w / 2, -h / 2);
-        gc.setGlobalAlpha(globalAlpha.getValue());
-        gc.setEffect(dropShadow.isSelected() ? new DropShadow(10, 4, 4, Color.color(0, 0, 0, 0.45)) : null);
-        gc.setLineWidth(lineWidth.getValue());
+        gc.setGlobalAlpha(this.globalAlpha.getValue());
+        gc.setEffect(this.dropShadow.isSelected() ? new DropShadow(10, 4, 4, Color.color(0, 0, 0, 0.45)) : null);
+        gc.setLineWidth(this.lineWidth.getValue());
         gc.setLineCap(StrokeLineCap.ROUND);
         gc.setLineJoin(StrokeLineJoin.ROUND);
 
@@ -156,22 +152,22 @@ public class CanvasController {
 
     // --- Example 2 -----------------------------------------------------------------------------------------
 
-    private void startStroke(MouseEvent event) {
-        GraphicsContext gc = inkCanvas.getGraphicsContext2D();
-        gc.setStroke(penColor.getValue());
-        gc.setLineWidth(penWidth.getValue());
+    private void startStroke(final MouseEvent event) {
+        final var gc = this.inkCanvas.getGraphicsContext2D();
+        gc.setStroke(this.penColor.getValue());
+        gc.setLineWidth(this.penWidth.getValue());
         gc.setLineCap(StrokeLineCap.ROUND);
         gc.setLineJoin(StrokeLineJoin.ROUND);
         gc.beginPath();
         gc.moveTo(event.getX(), event.getY());
         gc.lineTo(event.getX(), event.getY());
         gc.stroke();
-        strokes++;
-        inkOutput.setText(strokes + (strokes == 1 ? " stroke" : " strokes"));
+        this.strokes++;
+        this.inkOutput.setText(this.strokes + (this.strokes == 1 ? " stroke" : " strokes"));
     }
 
-    private void continueStroke(MouseEvent event) {
-        GraphicsContext gc = inkCanvas.getGraphicsContext2D();
+    private void continueStroke(final MouseEvent event) {
+        final var gc = this.inkCanvas.getGraphicsContext2D();
         gc.lineTo(event.getX(), event.getY());
         gc.stroke();
         // restart the path at the current point, so that earlier segments are not stroked again
@@ -182,39 +178,39 @@ public class CanvasController {
     @FXML
     private void onClearInk() {
         clearInk();
-        strokes = 0;
-        inkOutput.setText("Canvas cleared.");
+        this.strokes = 0;
+        this.inkOutput.setText("Canvas cleared.");
     }
 
     private void clearInk() {
-        GraphicsContext gc = inkCanvas.getGraphicsContext2D();
+        final var gc = this.inkCanvas.getGraphicsContext2D();
         gc.setFill(PAPER);
-        gc.fillRect(0, 0, inkCanvas.getWidth(), inkCanvas.getHeight());
+        gc.fillRect(0, 0, this.inkCanvas.getWidth(), this.inkCanvas.getHeight());
     }
 
     // --- Example 3 -----------------------------------------------------------------------------------------
 
     private void drawFractal() {
-        int width = (int) fractalCanvas.getWidth();
-        int height = (int) fractalCanvas.getHeight();
-        int maxIterations = (int) iterations.getValue();
-        Color[] palette = new Color[maxIterations];
-        for (int i = 0; i < maxIterations; i++) {
-            double t = (double) i / maxIterations;
-            palette[i] = Color.hsb((hueShift.getValue() + 360 * t) % 360, 0.85, Math.min(1, 0.25 + t * 2.5));
+        final var width = (int) this.fractalCanvas.getWidth();
+        final var height = (int) this.fractalCanvas.getHeight();
+        final var maxIterations = (int) this.iterations.getValue();
+        final var palette = new Color[maxIterations];
+        for (var i = 0; i < maxIterations; i++) {
+            final var t = (double) i / maxIterations;
+            palette[i] = Color.hsb((this.hueShift.getValue() + 360 * t) % 360, 0.85, Math.min(1, 0.25 + t * 2.5));
         }
 
-        PixelWriter writer = fractalCanvas.getGraphicsContext2D().getPixelWriter();
-        double scale = 3.0 / width;
-        for (int py = 0; py < height; py++) {
-            double ci = (py - height / 2.0) * scale;
-            for (int px = 0; px < width; px++) {
-                double cr = (px - width * 0.65) * scale;
+        final var writer = this.fractalCanvas.getGraphicsContext2D().getPixelWriter();
+        final var scale = 3.0 / width;
+        for (var py = 0; py < height; py++) {
+            final var ci = (py - height / 2.0) * scale;
+            for (var px = 0; px < width; px++) {
+                final var cr = (px - width * 0.65) * scale;
                 double zr = 0;
                 double zi = 0;
-                int n = 0;
+                var n = 0;
                 while (n < maxIterations && zr * zr + zi * zi <= 4) {
-                    double tmp = zr * zr - zi * zi + cr;
+                    final var tmp = zr * zr - zi * zi + cr;
                     zi = 2 * zr * zi + ci;
                     zr = tmp;
                     n++;

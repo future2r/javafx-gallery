@@ -15,11 +15,9 @@ import javafx.scene.control.Dialog;
 import java.util.List;
 import java.util.Objects;
 
-/**
- * Applies the Modena theme plus the gallery stylesheet, and – in dark mode – the Modena based dark overrides.
- * <p>
- * A single instance is shared application-wide ({@link #get()}), so that pages can style their dialogs.
- */
+/// Applies the Modena theme plus the gallery stylesheet, and – in dark mode – the Modena based dark overrides.
+///
+/// A single instance is shared application-wide ([#get()]), so that pages can style their dialogs.
 public final class ThemeManager {
 
     private static final String GALLERY_CSS = stylesheet("gallery.css");
@@ -32,67 +30,87 @@ public final class ThemeManager {
 
     private ThemeManager() {
         Application.setUserAgentStylesheet(Application.STYLESHEET_MODENA);
-        dark = Bindings.createBooleanBinding(
-                () -> switch (Objects.requireNonNullElse(theme.get(), Theme.SYSTEM)) {
+        this.dark = Bindings.createBooleanBinding(
+                () -> switch (Objects.requireNonNullElse(this.theme.get(), Theme.SYSTEM)) {
                     case LIGHT -> false;
                     case DARK -> true;
                     case SYSTEM -> Platform.getPreferences().getColorScheme() == ColorScheme.DARK;
                 },
-                theme, Platform.getPreferences().colorSchemeProperty());
+                this.theme, Platform.getPreferences().colorSchemeProperty());
     }
 
+    /// Returns the theme manager of the application.
+    ///
+    /// @return the single instance
     public static ThemeManager get() {
         return INSTANCE;
     }
 
+    /// The selected theme; [Theme#SYSTEM] follows the color scheme of the operating system.
+    ///
+    /// @return the theme property
     public ObjectProperty<Theme> themeProperty() {
-        return theme;
+        return this.theme;
     }
 
     public Theme getTheme() {
-        return theme.get();
+        return this.theme.get();
     }
 
-    public void setTheme(Theme value) {
-        theme.set(value);
+    /// Selects a theme; all managed scenes are restyled.
+    ///
+    /// @param value the theme to select
+    public void setTheme(final Theme value) {
+        this.theme.set(value);
     }
 
-    /** {@code true} if the effective theme is dark. */
+    /// Whether the effective theme is dark.
+    ///
+    /// @return a binding that is `true` if the effective theme is dark
     public BooleanBinding darkProperty() {
-        return dark;
+        return this.dark;
     }
 
+    /// Returns whether the effective theme is dark.
+    ///
+    /// @return `true` if the effective theme is dark
     public boolean isDark() {
-        return dark.get();
+        return this.dark.get();
     }
 
-    /** Styles a scene now and keeps it in sync with future theme changes. */
-    public void manage(Scene scene) {
+    /// Styles a scene now and keeps it in sync with future theme changes.
+    ///
+    /// @param scene the scene to style
+    public void manage(final Scene scene) {
         apply(scene.getStylesheets());
         scene.getPreferences().setColorScheme(isDark() ? ColorScheme.DARK : ColorScheme.LIGHT);
-        dark.addListener((obs, oldValue, newValue) -> {
+        this.dark.subscribe((_, newValue) -> {
             apply(scene.getStylesheets());
             scene.getPreferences().setColorScheme(newValue ? ColorScheme.DARK : ColorScheme.LIGHT);
         });
     }
 
-    /** Styles a parent (e.g. a dialog pane) with the current theme. */
-    public void style(Parent parent) {
+    /// Styles a parent (e.g. a dialog pane) with the current theme.
+    ///
+    /// @param parent the parent to style
+    public void style(final Parent parent) {
         apply(parent.getStylesheets());
     }
 
-    /** Styles a dialog with the current theme. */
-    public void style(Dialog<?> dialog) {
+    /// Styles a dialog with the current theme.
+    ///
+    /// @param dialog the dialog to style
+    public void style(final Dialog<?> dialog) {
         style(dialog.getDialogPane());
     }
 
-    private void apply(ObservableList<String> stylesheets) {
+    private void apply(final ObservableList<String> stylesheets) {
         stylesheets.removeAll(GALLERY_CSS, DARK_CSS);
         stylesheets.addAll(0, isDark() ? List.of(GALLERY_CSS, DARK_CSS) : List.of(GALLERY_CSS));
     }
 
-    private static String stylesheet(String name) {
-        var url = ThemeManager.class.getResource("/name/ulbricht/javafx/gallery/css/" + name);
+    private static String stylesheet(final String name) {
+        final var url = ThemeManager.class.getResource("/name/ulbricht/javafx/gallery/css/" + name);
         return Objects.requireNonNull(url, "Missing stylesheet " + name).toExternalForm();
     }
 }

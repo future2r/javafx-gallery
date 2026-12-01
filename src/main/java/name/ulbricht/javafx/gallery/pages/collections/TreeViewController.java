@@ -17,13 +17,13 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
 
-/**
- * Controller of the TreeView demo page: expand/collapse with custom cells, lazy loading and check box trees.
- */
+/// Controller of the TreeView demo page: expand/collapse with custom cells, lazy loading and check box trees.
 public class TreeViewController {
 
-    private static final String FOLDER_ICON = "M1 3.5A1.5 1.5 0 0 1 2.5 2h3.6l1.5 1.5h5.9A1.5 1.5 0 0 1 15 5v7.5a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 1 12.5z";
-    private static final String FILE_ICON = "M3 1.5A1.5 1.5 0 0 1 4.5 0H10l4 4v10.5a1.5 1.5 0 0 1-1.5 1.5h-8A1.5 1.5 0 0 1 3 14.5z";
+    private static final String FOLDER_ICON = "M1 3.5A1.5 1.5 0 0 1 2.5 2h3.6l1.5 1.5h5.9A1.5 1.5 0 0 1 15 5v7.5"
+            + "a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 1 12.5z";
+    private static final String FILE_ICON =
+            "M3 1.5A1.5 1.5 0 0 1 4.5 0H10l4 4v10.5a1.5 1.5 0 0 1-1.5 1.5h-8A1.5 1.5 0 0 1 3 14.5z";
 
     @FXML
     private TreeView<FileItem> fileTree;
@@ -54,56 +54,56 @@ public class TreeViewController {
     }
 
     private void initFileTree() {
-        fileTree.setRoot(FileItem.createSampleTree());
-        fileTree.showRootProperty().bind(showRoot.selectedProperty());
-        fileTree.setCellFactory(tree -> new FileCell());
-        fileTree.getSelectionModel().selectedItemProperty().addListener((obs, oldItem, item) -> {
+        this.fileTree.setRoot(FileItem.createSampleTree());
+        this.fileTree.showRootProperty().bind(this.showRoot.selectedProperty());
+        this.fileTree.setCellFactory(_ -> new FileCell());
+        this.fileTree.getSelectionModel().selectedItemProperty().subscribe((_, item) -> {
             if (item == null) {
-                fileOutput.setText("Select a node.");
+                this.fileOutput.setText("Select a node.");
                 return;
             }
-            List<String> path = new ArrayList<>();
-            for (TreeItem<FileItem> i = item; i != null; i = i.getParent()) {
+            final var path = new ArrayList<String>();
+            for (var i = item; i != null; i = i.getParent()) {
                 path.addFirst(i.getValue().name());
             }
-            fileOutput.setText(String.join(" › ", path) + "  (" + item.getValue().formattedSize() + ")");
+            this.fileOutput.setText(String.join(" › ", path) + "  (" + item.getValue().formattedSize() + ")");
         });
     }
 
     @FXML
     private void onExpandAll() {
-        setExpanded(fileTree.getRoot(), true);
+        setExpanded(this.fileTree.getRoot(), true);
     }
 
     @FXML
     private void onCollapseAll() {
-        setExpanded(fileTree.getRoot(), false);
-        fileTree.getRoot().setExpanded(true);
+        setExpanded(this.fileTree.getRoot(), false);
+        this.fileTree.getRoot().setExpanded(true);
     }
 
-    private static <T> void setExpanded(TreeItem<T> item, boolean expanded) {
+    private static <T> void setExpanded(final TreeItem<T> item, final boolean expanded) {
         if (!item.isLeaf()) {
             item.setExpanded(expanded);
-            for (TreeItem<T> child : item.getChildren()) {
+            for (final var child : item.getChildren()) {
                 setExpanded(child, expanded);
             }
         }
     }
 
     private void initLazyTree() {
-        LazyTreeItem root = new LazyTreeItem("Root", 0, this::onChildrenLoaded);
+        final var root = new LazyTreeItem("Root", 0, this::onChildrenLoaded);
         root.setExpanded(true);
-        lazyTree.setRoot(root);
+        this.lazyTree.setRoot(root);
     }
 
-    private void onChildrenLoaded(LazyTreeItem item) {
-        loadedNodes += item.getChildren().size();
-        lazyOutput.setText("Loaded " + item.getChildren().size() + " children of \"" + item.getValue()
-                + "\" – " + loadedNodes + " nodes created so far.");
+    private void onChildrenLoaded(final LazyTreeItem item) {
+        this.loadedNodes += item.getChildren().size();
+        this.lazyOutput.setText("Loaded " + item.getChildren().size() + " children of \"" + item.getValue()
+                + "\" – " + this.loadedNodes + " nodes created so far.");
     }
 
     private void initCheckTree() {
-        CheckBoxTreeItem<String> root = new CheckBoxTreeItem<>("Toppings");
+        final var root = new CheckBoxTreeItem<String>("Toppings");
         root.setExpanded(true);
         root.getChildren().add(category("Cheese", "Mozzarella", "Parmesan", "Gorgonzola", "Cheddar"));
         root.getChildren().add(category("Vegetables", "Tomatoes", "Mushrooms", "Onions", "Peppers", "Olives"));
@@ -111,54 +111,56 @@ public class TreeViewController {
         root.getChildren().add(category("Herbs", "Basil", "Oregano"));
         ((CheckBoxTreeItem<String>) root.getChildren().getFirst().getChildren().getFirst()).setSelected(true);
 
-        checkTree.setRoot(root);
-        checkTree.setCellFactory(CheckBoxTreeCell.forTreeView());
-        root.addEventHandler(CheckBoxTreeItem.<String>checkBoxSelectionChangedEvent(), event -> updateCheckOutput());
-        independent.selectedProperty().addListener((obs, oldValue, value) -> setIndependent(root, value));
+        this.checkTree.setRoot(root);
+        this.checkTree.setCellFactory(CheckBoxTreeCell.forTreeView());
+        root.addEventHandler(CheckBoxTreeItem.<String>checkBoxSelectionChangedEvent(), _ -> updateCheckOutput());
+        this.independent.selectedProperty().subscribe((_, value) -> setIndependent(root, value));
         updateCheckOutput();
     }
 
-    private static CheckBoxTreeItem<String> category(String name, String... leaves) {
-        CheckBoxTreeItem<String> item = new CheckBoxTreeItem<>(name);
+    private static CheckBoxTreeItem<String> category(final String name, final String... leaves) {
+        final var item = new CheckBoxTreeItem<String>(name);
         item.setExpanded(true);
-        for (String leaf : leaves) {
+        for (final var leaf : leaves) {
             item.getChildren().add(new CheckBoxTreeItem<>(leaf));
         }
         return item;
     }
 
-    private static void setIndependent(TreeItem<String> item, boolean independent) {
+    private static void setIndependent(final TreeItem<String> item, final boolean independent) {
         if (item instanceof CheckBoxTreeItem<String> checkItem) {
             checkItem.setIndependent(independent);
         }
-        for (TreeItem<String> child : item.getChildren()) {
+        for (final var child : item.getChildren()) {
             setIndependent(child, independent);
         }
     }
 
     private void updateCheckOutput() {
-        List<String> selected = new ArrayList<>();
-        collectSelectedLeaves(checkTree.getRoot(), selected);
-        checkOutput.setText(selected.isEmpty() ? "No toppings selected." : "Selected: " + String.join(", ", selected));
+        final var selected = new ArrayList<String>();
+        collectSelectedLeaves(this.checkTree.getRoot(), selected);
+        this.checkOutput.setText(selected.isEmpty()
+                ? "No toppings selected."
+                : "Selected: " + String.join(", ", selected));
     }
 
-    private static void collectSelectedLeaves(TreeItem<String> item, List<String> result) {
+    private static void collectSelectedLeaves(final TreeItem<String> item, final List<String> result) {
         if (item.isLeaf()) {
             if (item instanceof CheckBoxTreeItem<String> checkItem && checkItem.isSelected()) {
                 result.add(item.getValue());
             }
         } else {
-            for (TreeItem<String> child : item.getChildren()) {
+            for (final var child : item.getChildren()) {
                 collectSelectedLeaves(child, result);
             }
         }
     }
 
-    /** Shows a folder or file icon in front of the name. */
+    /// Shows a folder or file icon in front of the name.
     private static final class FileCell extends TreeCell<FileItem> {
 
         @Override
-        protected void updateItem(FileItem item, boolean empty) {
+        protected void updateItem(final FileItem item, final boolean empty) {
             super.updateItem(item, empty);
             if (empty || item == null) {
                 setText(null);
@@ -169,15 +171,15 @@ public class TreeViewController {
             }
         }
 
-        private static Node icon(boolean directory) {
-            SVGPath path = new SVGPath();
+        private static Node icon(final boolean directory) {
+            final var path = new SVGPath();
             path.setContent(directory ? FOLDER_ICON : FILE_ICON);
             path.setStyle(directory ? "-fx-fill: #e8b84a;" : "-fx-fill: #8aa4c8;");
             return path;
         }
     }
 
-    /** A TreeItem that creates its children on first access. */
+    /// A TreeItem that creates its children on first access.
     private static final class LazyTreeItem extends TreeItem<String> {
 
         private static final int MAX_DEPTH = 4;
@@ -186,7 +188,7 @@ public class TreeViewController {
         private final Consumer<LazyTreeItem> loadedCallback;
         private boolean loaded;
 
-        LazyTreeItem(String value, int depth, Consumer<LazyTreeItem> loadedCallback) {
+        LazyTreeItem(final String value, final int depth, final Consumer<LazyTreeItem> loadedCallback) {
             super(value);
             this.depth = depth;
             this.loadedCallback = loadedCallback;
@@ -194,22 +196,22 @@ public class TreeViewController {
 
         @Override
         public boolean isLeaf() {
-            return depth >= MAX_DEPTH;
+            return this.depth >= MAX_DEPTH;
         }
 
         @Override
         public ObservableList<TreeItem<String>> getChildren() {
-            ObservableList<TreeItem<String>> children = super.getChildren();
-            if (!loaded && !isLeaf()) {
-                loaded = true;
-                int count = 3 + (getValue().hashCode() & 3);
-                List<TreeItem<String>> created = new ArrayList<>(count);
-                for (int i = 1; i <= count; i++) {
-                    String name = depth == 0 ? "Node " + i : getValue() + "." + i;
-                    created.add(new LazyTreeItem(name, depth + 1, loadedCallback));
+            final var children = super.getChildren();
+            if (!this.loaded && !isLeaf()) {
+                this.loaded = true;
+                final var count = 3 + (getValue().hashCode() & 3);
+                final var created = new ArrayList<TreeItem<String>>(count);
+                for (var i = 1; i <= count; i++) {
+                    final var name = this.depth == 0 ? "Node " + i : getValue() + "." + i;
+                    created.add(new LazyTreeItem(name, this.depth + 1, this.loadedCallback));
                 }
                 children.setAll(created);
-                loadedCallback.accept(this);
+                this.loadedCallback.accept(this);
             }
             return children;
         }

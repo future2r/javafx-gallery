@@ -11,10 +11,8 @@ import javafx.util.converter.IntegerStringConverter;
 
 import java.util.function.UnaryOperator;
 
-/**
- * Demo page for {@link TextField}: basic usage, prompt text and alignment, and {@link TextFormatter}s for
- * numeric and upper-case input.
- */
+/// Demo page for [TextField]: basic usage, prompt text and alignment, and [TextFormatter]s for
+/// numeric and upper-case input.
 public class TextFieldController {
 
     private static final int MAX_UPPER_LENGTH = 10;
@@ -46,38 +44,37 @@ public class TextFieldController {
 
     @FXML
     private void initialize() {
-        simpleField.disableProperty().bind(disableField.selectedProperty());
-        simpleField.editableProperty().bind(editableField.selectedProperty());
-        liveOutput.textProperty().bind(simpleField.textProperty().map(text -> "Text: \"" + text + "\""));
+        this.simpleField.disableProperty().bind(this.disableField.selectedProperty());
+        this.simpleField.editableProperty().bind(this.editableField.selectedProperty());
+        this.liveOutput.textProperty().bind(this.simpleField.textProperty().map(text -> "Text: \"" + text + "\""));
 
-        promptField.promptTextProperty().bind(promptText.textProperty());
-        alignment.getItems().setAll(Pos.CENTER_LEFT, Pos.CENTER, Pos.CENTER_RIGHT);
-        alignment.setValue(Pos.CENTER_LEFT);
-        promptField.alignmentProperty().bind(alignment.valueProperty());
+        this.promptField.promptTextProperty().bind(this.promptText.textProperty());
+        this.alignment.getItems().setAll(Pos.CENTER_LEFT, Pos.CENTER, Pos.CENTER_RIGHT);
+        this.alignment.setValue(Pos.CENTER_LEFT);
+        this.promptField.alignmentProperty().bind(this.alignment.valueProperty());
 
-        UnaryOperator<TextFormatter.Change> digitsOnly =
+        final UnaryOperator<TextFormatter.Change> digitsOnly =
                 change -> change.getControlNewText().matches("\\d{0,9}") ? change : null;
-        TextFormatter<Integer> numberFormatter = new TextFormatter<>(new IntegerStringConverter(), 0, digitsOnly);
-        numericField.setTextFormatter(numberFormatter);
-        numberFormatter.valueProperty().addListener((obs, oldValue, value) -> updateNumericOutput(value));
-        updateNumericOutput(numberFormatter.getValue());
+        final var numberFormatter = new TextFormatter<Integer>(new IntegerStringConverter(), 0, digitsOnly);
+        this.numericField.setTextFormatter(numberFormatter);
+        numberFormatter.valueProperty().subscribe(value -> updateNumericOutput(value));
 
-        UnaryOperator<TextFormatter.Change> upperCase = change -> {
+        final UnaryOperator<TextFormatter.Change> upperCase = change -> {
             change.setText(change.getText().toUpperCase());
             return change.getControlNewText().length() <= MAX_UPPER_LENGTH ? change : null;
         };
-        upperField.setTextFormatter(new TextFormatter<String>(upperCase));
-        upperOutput.textProperty().bind(upperField.lengthProperty()
+        this.upperField.setTextFormatter(new TextFormatter<String>(upperCase));
+        this.upperOutput.textProperty().bind(this.upperField.lengthProperty()
                 .asString("%d of " + MAX_UPPER_LENGTH + " characters"));
     }
 
     @FXML
     private void onSimpleAction() {
-        actionOutput.setText("onAction fired with: " + simpleField.getText());
+        this.actionOutput.setText("onAction fired with: " + this.simpleField.getText());
     }
 
-    private void updateNumericOutput(Integer value) {
-        numericOutput.setText(value == null
+    private void updateNumericOutput(final Integer value) {
+        this.numericOutput.setText(value == null
                 ? "Committed value: none"
                 : "Committed value: " + value + " (doubled: " + (2L * value) + ")");
     }

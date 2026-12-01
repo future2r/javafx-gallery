@@ -12,24 +12,22 @@ import javafx.collections.ObservableList;
 import java.util.List;
 import java.util.Random;
 
-/**
- * A person with JavaFX properties, used as sample row type by the table and list demos.
- */
+/// A person with JavaFX properties, used as sample row type by the table and list demos.
 public class Person {
 
-    /** The departments used by the generated sample persons. */
+    /// The departments used by the generated sample persons.
     public static final List<String> DEPARTMENTS = List.of(
             "Development", "Design", "Marketing", "Sales", "Support", "Finance", "Human Resources");
 
     private static final String[] FIRST_NAMES = {
-            "Emma", "Liam", "Olivia", "Noah", "Ava", "Elijah", "Sophia", "James", "Isabella", "Lucas",
-            "Mia", "Mason", "Amelia", "Ethan", "Harper", "Logan", "Evelyn", "Oliver", "Abigail", "Jacob",
-            "Emily", "Aiden", "Ella", "Henry", "Grace", "Leo", "Chloe", "Jack", "Lily", "Owen"};
+        "Emma", "Liam", "Olivia", "Noah", "Ava", "Elijah", "Sophia", "James", "Isabella", "Lucas",
+        "Mia", "Mason", "Amelia", "Ethan", "Harper", "Logan", "Evelyn", "Oliver", "Abigail", "Jacob",
+        "Emily", "Aiden", "Ella", "Henry", "Grace", "Leo", "Chloe", "Jack", "Lily", "Owen"};
 
     private static final String[] LAST_NAMES = {
-            "Smith", "Johnson", "Williams", "Brown", "Jones", "Garcia", "Miller", "Davis", "Martinez", "Wilson",
-            "Anderson", "Taylor", "Thomas", "Moore", "Jackson", "Martin", "Lee", "Thompson", "White", "Harris",
-            "Clark", "Lewis", "Walker", "Hall", "Young", "King", "Wright", "Scott", "Green", "Baker"};
+        "Smith", "Johnson", "Williams", "Brown", "Jones", "Garcia", "Miller", "Davis", "Martinez", "Wilson",
+        "Anderson", "Taylor", "Thomas", "Moore", "Jackson", "Martin", "Lee", "Thompson", "White", "Harris",
+        "Clark", "Lewis", "Walker", "Hall", "Young", "King", "Wright", "Scott", "Green", "Baker"};
 
     private final StringProperty firstName = new SimpleStringProperty(this, "firstName");
     private final StringProperty lastName = new SimpleStringProperty(this, "lastName");
@@ -38,7 +36,8 @@ public class Person {
     private final IntegerProperty age = new SimpleIntegerProperty(this, "age");
     private final BooleanProperty active = new SimpleBooleanProperty(this, "active");
 
-    public Person(String firstName, String lastName, String email, String department, int age, boolean active) {
+    public Person(final String firstName, final String lastName, final String email, final String department,
+                  final int age, final boolean active) {
         setFirstName(firstName);
         setLastName(lastName);
         setEmail(email);
@@ -47,20 +46,18 @@ public class Person {
         setActive(active);
     }
 
-    /**
-     * Creates a reproducible list of sample persons.
-     *
-     * @param count number of persons
-     * @return a new observable list
-     */
-    public static ObservableList<Person> createSamples(int count) {
-        Random random = new Random(42);
-        ObservableList<Person> persons = FXCollections.observableArrayList();
-        for (int i = 0; i < count; i++) {
-            String first = FIRST_NAMES[(i * 7 + random.nextInt(3)) % FIRST_NAMES.length];
-            String last = LAST_NAMES[(i * 11 + random.nextInt(5)) % LAST_NAMES.length];
-            String mail = (first + "." + last).toLowerCase() + "@example.com";
-            String dept = DEPARTMENTS.get(random.nextInt(DEPARTMENTS.size()));
+    /// Creates a reproducible list of sample persons.
+    ///
+    /// @param count number of persons
+    /// @return a new observable list
+    public static ObservableList<Person> createSamples(final int count) {
+        final var random = new Random(42);
+        final ObservableList<Person> persons = FXCollections.observableArrayList();
+        for (var i = 0; i < count; i++) {
+            final var first = FIRST_NAMES[(i * 7 + random.nextInt(3)) % FIRST_NAMES.length];
+            final var last = LAST_NAMES[(i * 11 + random.nextInt(5)) % LAST_NAMES.length];
+            final var mail = (first + "." + last).toLowerCase() + "@example.com";
+            final var dept = DEPARTMENTS.get(random.nextInt(DEPARTMENTS.size()));
             persons.add(new Person(first, last, mail, dept, 20 + random.nextInt(45), random.nextInt(4) != 0));
         }
         return persons;
@@ -70,82 +67,122 @@ public class Person {
         return getFirstName() + " " + getLastName();
     }
 
+    /// Returns the initials, e.g. for an avatar.
+    ///
+    /// @return the first letters of first and last name; empty parts are skipped
     public String getInitials() {
-        String f = getFirstName();
-        String l = getLastName();
-        return (f == null || f.isEmpty() ? "" : f.substring(0, 1)) + (l == null || l.isEmpty() ? "" : l.substring(0, 1));
+        final var f = getFirstName();
+        final var l = getLastName();
+        return (f == null || f.isEmpty() ? "" : f.substring(0, 1))
+                + (l == null || l.isEmpty() ? "" : l.substring(0, 1));
     }
 
+    /// The first name of the person.
+    ///
+    /// @return the first name property
     public final StringProperty firstNameProperty() {
-        return firstName;
+        return this.firstName;
     }
 
     public final String getFirstName() {
-        return firstName.get();
+        return this.firstName.get();
     }
 
-    public final void setFirstName(String value) {
-        firstName.set(value);
+    /// Sets the first name.
+    ///
+    /// @param value the new first name
+    public final void setFirstName(final String value) {
+        this.firstName.set(value);
     }
 
+    /// The last name of the person.
+    ///
+    /// @return the last name property
     public final StringProperty lastNameProperty() {
-        return lastName;
+        return this.lastName;
     }
 
     public final String getLastName() {
-        return lastName.get();
+        return this.lastName.get();
     }
 
-    public final void setLastName(String value) {
-        lastName.set(value);
+    /// Sets the last name.
+    ///
+    /// @param value the new last name
+    public final void setLastName(final String value) {
+        this.lastName.set(value);
     }
 
+    /// The e-mail address of the person.
+    ///
+    /// @return the email property
     public final StringProperty emailProperty() {
-        return email;
+        return this.email;
     }
 
     public final String getEmail() {
-        return email.get();
+        return this.email.get();
     }
 
-    public final void setEmail(String value) {
-        email.set(value);
+    /// Sets the e-mail address.
+    ///
+    /// @param value the new e-mail address
+    public final void setEmail(final String value) {
+        this.email.set(value);
     }
 
+    /// The department the person works in.
+    ///
+    /// @return the department property
     public final StringProperty departmentProperty() {
-        return department;
+        return this.department;
     }
 
     public final String getDepartment() {
-        return department.get();
+        return this.department.get();
     }
 
-    public final void setDepartment(String value) {
-        department.set(value);
+    /// Sets the department.
+    ///
+    /// @param value the new department
+    public final void setDepartment(final String value) {
+        this.department.set(value);
     }
 
+    /// The age of the person in years.
+    ///
+    /// @return the age property
     public final IntegerProperty ageProperty() {
-        return age;
+        return this.age;
     }
 
     public final int getAge() {
-        return age.get();
+        return this.age.get();
     }
 
-    public final void setAge(int value) {
-        age.set(value);
+    /// Sets the age.
+    ///
+    /// @param value the new age
+    public final void setAge(final int value) {
+        this.age.set(value);
     }
 
+    /// Whether the person is an active employee.
+    ///
+    /// @return the active property
     public final BooleanProperty activeProperty() {
-        return active;
+        return this.active;
     }
 
     public final boolean isActive() {
-        return active.get();
+        return this.active.get();
     }
 
-    public final void setActive(boolean value) {
-        active.set(value);
+    /// Sets whether the person is active.
+    ///
+    /// @param value whether the person is active
+    public final void setActive(final boolean value) {
+        this.active.set(value);
     }
 
     @Override

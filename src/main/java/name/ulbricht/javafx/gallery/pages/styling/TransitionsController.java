@@ -35,10 +35,8 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/**
- * Demo page for the ready-made {@link Transition}s, and for combining them with {@link SequentialTransition} and
- * {@link ParallelTransition}.
- */
+/// Demo page for the ready-made [Transition]s, and for combining them with [SequentialTransition] and
+/// [ParallelTransition].
 public class TransitionsController implements Disposable {
 
     private enum Kind {
@@ -52,13 +50,13 @@ public class TransitionsController implements Disposable {
 
         private final String label;
 
-        Kind(String label) {
+        Kind(final String label) {
             this.label = label;
         }
 
         @Override
         public String toString() {
-            return label;
+            return this.label;
         }
     }
 
@@ -70,7 +68,7 @@ public class TransitionsController implements Disposable {
         INTERPOLATORS.put("EASE_OUT", Interpolator.EASE_OUT);
         INTERPOLATORS.put("LINEAR", Interpolator.LINEAR);
         INTERPOLATORS.put("DISCRETE", Interpolator.DISCRETE);
-        INTERPOLATORS.put("SPLINE(0.8, 0, 0.2, 1)", Interpolator.SPLINE(0.8, 0, 0.2, 1));
+        INTERPOLATORS.put("SPLINE(0.8, 0, 0.2, 1)", Interpolator.ofSpline(0.8, 0, 0.2, 1));
     }
 
     private static final Color FILL = Color.web("#3d8fd1");
@@ -128,125 +126,125 @@ public class TransitionsController implements Disposable {
     // --- Example 1 -----------------------------------------------------------------------------------------
 
     private void initSingle() {
-        node.setArcWidth(14);
-        node.setArcHeight(14);
-        node.setStrokeWidth(4);
-        motionPath.setStroke(Color.GRAY);
-        motionPath.getStrokeDashArray().setAll(6.0, 6.0);
-        singleStage.getChildren().addAll(motionPath, node);
+        this.node.setArcWidth(14);
+        this.node.setArcHeight(14);
+        this.node.setStrokeWidth(4);
+        this.motionPath.setStroke(Color.GRAY);
+        this.motionPath.getStrokeDashArray().setAll(6.0, 6.0);
+        this.singleStage.getChildren().addAll(this.motionPath, this.node);
 
-        transitionType.getItems().setAll(Kind.values());
-        transitionType.setValue(Kind.TRANSLATE);
-        interpolator.getItems().setAll(INTERPOLATORS.keySet());
-        interpolator.setValue("EASE_BOTH");
-        cycleCount.setValueFactory(new SpinnerValueFactory.IntegerSpinnerValueFactory(1, 10, 2));
-        cycleCount.disableProperty().bind(indefinite.selectedProperty());
+        this.transitionType.getItems().setAll(Kind.values());
+        this.transitionType.setValue(Kind.TRANSLATE);
+        this.interpolator.getItems().setAll(INTERPOLATORS.keySet());
+        this.interpolator.setValue("EASE_BOTH");
+        this.cycleCount.setValueFactory(new SpinnerValueFactory.IntegerSpinnerValueFactory(1, 10, 2));
+        this.cycleCount.disableProperty().bind(this.indefinite.selectedProperty());
 
-        transitionType.valueProperty().addListener((obs, o, n) -> invalidateSingle());
-        duration.valueProperty().addListener((obs, o, n) -> invalidateSingle());
-        cycleCount.valueProperty().addListener((obs, o, n) -> invalidateSingle());
-        indefinite.selectedProperty().addListener((obs, o, n) -> invalidateSingle());
-        autoReverse.selectedProperty().addListener((obs, o, n) -> invalidateSingle());
-        interpolator.valueProperty().addListener((obs, o, n) -> invalidateSingle());
+        this.transitionType.valueProperty().subscribe((_, _) -> invalidateSingle());
+        this.duration.valueProperty().subscribe((_, _) -> invalidateSingle());
+        this.cycleCount.valueProperty().subscribe((_, _) -> invalidateSingle());
+        this.indefinite.selectedProperty().subscribe((_, _) -> invalidateSingle());
+        this.autoReverse.selectedProperty().subscribe((_, _) -> invalidateSingle());
+        this.interpolator.valueProperty().subscribe((_, _) -> invalidateSingle());
         invalidateSingle();
     }
 
     private void invalidateSingle() {
-        if (singleTransition != null) {
-            singleTransition.stop();
-            singleTransition = null;
+        if (this.singleTransition != null) {
+            this.singleTransition.stop();
+            this.singleTransition = null;
         }
-        Kind kind = transitionType.getValue();
+        final var kind = this.transitionType.getValue();
         resetNode(kind);
-        singleOutput.textProperty().unbind();
-        singleOutput.setText(kind + " – press Play.");
+        this.singleOutput.textProperty().unbind();
+        this.singleOutput.setText(kind + " – press Play.");
     }
 
-    private void resetNode(Kind kind) {
-        boolean moving = kind == Kind.TRANSLATE || kind == Kind.PATH;
-        node.setTranslateX(moving ? 30 : (singleStage.getPrefWidth() - NODE_SIZE) / 2);
-        node.setTranslateY(80);
-        node.setOpacity(1);
-        node.setRotate(0);
-        node.setScaleX(1);
-        node.setScaleY(1);
-        node.setFill(FILL);
-        node.setStroke(STROKE);
-        motionPath.setVisible(kind == Kind.PATH);
+    private void resetNode(final Kind kind) {
+        final var moving = kind == Kind.TRANSLATE || kind == Kind.PATH;
+        this.node.setTranslateX(moving ? 30 : (this.singleStage.getPrefWidth() - NODE_SIZE) / 2);
+        this.node.setTranslateY(80);
+        this.node.setOpacity(1);
+        this.node.setRotate(0);
+        this.node.setScaleX(1);
+        this.node.setScaleY(1);
+        this.node.setFill(FILL);
+        this.node.setStroke(STROKE);
+        this.motionPath.setVisible(kind == Kind.PATH);
     }
 
-    private Transition createSingle(Kind kind) {
-        Duration d = Duration.seconds(duration.getValue());
-        Transition transition = switch (kind) {
+    private Transition createSingle(final Kind kind) {
+        final var d = Duration.seconds(this.duration.getValue());
+        final var transition = switch (kind) {
             case FADE -> {
-                FadeTransition t = new FadeTransition(d, node);
+                final var t = new FadeTransition(d, this.node);
                 t.setFromValue(1);
                 t.setToValue(0.1);
                 yield t;
             }
             case TRANSLATE -> {
-                TranslateTransition t = new TranslateTransition(d, node);
+                final var t = new TranslateTransition(d, this.node);
                 t.setFromX(30);
-                t.setToX(singleStage.getPrefWidth() - NODE_SIZE - 30);
+                t.setToX(this.singleStage.getPrefWidth() - NODE_SIZE - 30);
                 yield t;
             }
             case ROTATE -> {
-                RotateTransition t = new RotateTransition(d, node);
+                final var t = new RotateTransition(d, this.node);
                 t.setByAngle(360);
                 yield t;
             }
             case SCALE -> {
-                ScaleTransition t = new ScaleTransition(d, node);
+                final var t = new ScaleTransition(d, this.node);
                 t.setToX(2.2);
                 t.setToY(2.2);
                 yield t;
             }
-            case FILL -> new FillTransition(d, node, FILL, FILL_TO);
-            case STROKE -> new StrokeTransition(d, node, STROKE, STROKE_TO);
+            case FILL -> new FillTransition(d, this.node, FILL, FILL_TO);
+            case STROKE -> new StrokeTransition(d, this.node, STROKE, STROKE_TO);
             case PATH -> {
-                PathTransition t = new PathTransition(d, motionPath, node);
+                final var t = new PathTransition(d, this.motionPath, this.node);
                 t.setOrientation(PathTransition.OrientationType.ORTHOGONAL_TO_TANGENT);
                 yield t;
             }
         };
-        transition.setCycleCount(indefinite.isSelected() ? Animation.INDEFINITE : cycleCount.getValue());
-        transition.setAutoReverse(autoReverse.isSelected());
-        transition.setInterpolator(INTERPOLATORS.getOrDefault(interpolator.getValue(), Interpolator.EASE_BOTH));
+        transition.setCycleCount(this.indefinite.isSelected() ? Animation.INDEFINITE : this.cycleCount.getValue());
+        transition.setAutoReverse(this.autoReverse.isSelected());
+        transition.setInterpolator(INTERPOLATORS.getOrDefault(this.interpolator.getValue(), Interpolator.EASE_BOTH));
         return transition;
     }
 
     @FXML
     private void onPlaySingle() {
-        Kind kind = transitionType.getValue();
-        if (singleTransition == null || singleTransition.getStatus() == Animation.Status.STOPPED) {
-            if (singleTransition != null) {
+        final var kind = this.transitionType.getValue();
+        if (this.singleTransition == null || this.singleTransition.getStatus() == Animation.Status.STOPPED) {
+            if (this.singleTransition != null) {
                 resetNode(kind);
             }
-            singleTransition = createSingle(kind);
-            singleOutput.textProperty().bind(Bindings.concat(kind.toString(), " – status: ",
-                    singleTransition.statusProperty()));
+            this.singleTransition = createSingle(kind);
+            this.singleOutput.textProperty().bind(Bindings.concat(kind.toString(), " – status: ",
+                    this.singleTransition.statusProperty()));
         }
-        singleTransition.play();
+        this.singleTransition.play();
     }
 
     @FXML
     private void onPauseSingle() {
-        if (singleTransition != null) {
-            singleTransition.pause();
+        if (this.singleTransition != null) {
+            this.singleTransition.pause();
         }
     }
 
     @FXML
     private void onStopSingle() {
-        if (singleTransition != null) {
-            singleTransition.stop();
+        if (this.singleTransition != null) {
+            this.singleTransition.stop();
         }
     }
 
     // --- Example 2 -----------------------------------------------------------------------------------------
 
-    private static Rectangle box(Color color, double y) {
-        Rectangle box = new Rectangle(50, 50, color);
+    private static Rectangle box(final Color color, final double y) {
+        final var box = new Rectangle(50, 50, color);
         box.setArcWidth(10);
         box.setArcHeight(10);
         box.setTranslateY(y);
@@ -254,45 +252,45 @@ public class TransitionsController implements Disposable {
     }
 
     private void initGroup() {
-        groupStage.getChildren().addAll(boxes);
-        groupMode.selectedToggleProperty().addListener((obs, o, n) -> invalidateGroup());
-        groupAutoReverse.selectedProperty().addListener((obs, o, n) -> invalidateGroup());
+        this.groupStage.getChildren().addAll(this.boxes);
+        this.groupMode.selectedToggleProperty().subscribe((_, _) -> invalidateGroup());
+        this.groupAutoReverse.selectedProperty().subscribe((_, _) -> invalidateGroup());
         invalidateGroup();
     }
 
     private void invalidateGroup() {
-        if (groupTransition != null) {
-            groupTransition.stop();
-            groupTransition = null;
+        if (this.groupTransition != null) {
+            this.groupTransition.stop();
+            this.groupTransition = null;
         }
-        for (Rectangle box : boxes) {
+        for (final var box : this.boxes) {
             box.setTranslateX(30);
             box.setRotate(0);
         }
-        groupOutput.textProperty().unbind();
-        groupOutput.setText(modeName() + " – press Play.");
+        this.groupOutput.textProperty().unbind();
+        this.groupOutput.setText(modeName() + " – press Play.");
     }
 
     private String modeName() {
-        return parallelMode.isSelected() ? "ParallelTransition" : "SequentialTransition";
+        return this.parallelMode.isSelected() ? "ParallelTransition" : "SequentialTransition";
     }
 
     private Transition createGroup() {
-        Transition[] children = new Transition[boxes.size()];
-        for (int i = 0; i < boxes.size(); i++) {
-            Rectangle box = boxes.get(i);
-            TranslateTransition move = new TranslateTransition(Duration.seconds(1), box);
+        final var children = new Transition[this.boxes.size()];
+        for (var i = 0; i < this.boxes.size(); i++) {
+            final var box = this.boxes.get(i);
+            final var move = new TranslateTransition(Duration.seconds(1), box);
             move.setFromX(30);
-            move.setToX(groupStage.getPrefWidth() - 50 - 30);
-            RotateTransition turn = new RotateTransition(Duration.seconds(1), box);
+            move.setToX(this.groupStage.getPrefWidth() - 50 - 30);
+            final var turn = new RotateTransition(Duration.seconds(1), box);
             turn.setFromAngle(0);
             turn.setToAngle(180);
             children[i] = new ParallelTransition(move, turn);
         }
-        Transition transition = sequentialMode.isSelected()
+        final var transition = this.sequentialMode.isSelected()
                 ? new SequentialTransition(children)
                 : new ParallelTransition(children);
-        if (groupAutoReverse.isSelected()) {
+        if (this.groupAutoReverse.isSelected()) {
             transition.setCycleCount(2);
             transition.setAutoReverse(true);
         }
@@ -301,35 +299,35 @@ public class TransitionsController implements Disposable {
 
     @FXML
     private void onPlayGroup() {
-        if (groupTransition == null || groupTransition.getStatus() == Animation.Status.STOPPED) {
-            groupTransition = createGroup();
-            groupOutput.textProperty().bind(Bindings.concat(modeName(), " – status: ",
-                    groupTransition.statusProperty()));
+        if (this.groupTransition == null || this.groupTransition.getStatus() == Animation.Status.STOPPED) {
+            this.groupTransition = createGroup();
+            this.groupOutput.textProperty().bind(Bindings.concat(modeName(), " – status: ",
+                    this.groupTransition.statusProperty()));
         }
-        groupTransition.play();
+        this.groupTransition.play();
     }
 
     @FXML
     private void onPauseGroup() {
-        if (groupTransition != null) {
-            groupTransition.pause();
+        if (this.groupTransition != null) {
+            this.groupTransition.pause();
         }
     }
 
     @FXML
     private void onStopGroup() {
-        if (groupTransition != null) {
-            groupTransition.stop();
+        if (this.groupTransition != null) {
+            this.groupTransition.stop();
         }
     }
 
     @Override
     public void dispose() {
-        if (singleTransition != null) {
-            singleTransition.stop();
+        if (this.singleTransition != null) {
+            this.singleTransition.stop();
         }
-        if (groupTransition != null) {
-            groupTransition.stop();
+        if (this.groupTransition != null) {
+            this.groupTransition.stop();
         }
     }
 }

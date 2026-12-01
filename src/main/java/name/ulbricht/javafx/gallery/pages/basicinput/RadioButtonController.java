@@ -11,9 +11,7 @@ import javafx.scene.control.ToggleGroup;
 import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.Region;
 
-/**
- * Demo page for {@link RadioButton}: a single group and two independent groups.
- */
+/// Demo page for [RadioButton]: a single group and two independent groups.
 public class RadioButtonController {
 
     @FXML
@@ -41,32 +39,33 @@ public class RadioButtonController {
 
     @FXML
     private void initialize() {
-        option1.disableProperty().bind(disableOptions.selectedProperty());
-        option2.disableProperty().bind(disableOptions.selectedProperty());
-        option3.disableProperty().bind(disableOptions.selectedProperty());
-        optionGroup.selectedToggleProperty().addListener((obs, oldToggle, newToggle) -> {
+        this.option1.disableProperty().bind(this.disableOptions.selectedProperty());
+        this.option2.disableProperty().bind(this.disableOptions.selectedProperty());
+        this.option3.disableProperty().bind(this.disableOptions.selectedProperty());
+        this.optionGroup.selectedToggleProperty().subscribe((_, newToggle) -> {
             if (newToggle != null) {
-                optionOutput.setText("You selected: " + ((RadioButton) newToggle).getText());
+                this.optionOutput.setText("You selected: " + ((RadioButton) newToggle).getText());
             }
         });
 
-        orientation.getItems().setAll(Orientation.values());
-        orientation.setValue(Orientation.HORIZONTAL);
-        optionPane.orientationProperty().bind(orientation.valueProperty());
+        this.orientation.getItems().setAll(Orientation.values());
+        this.orientation.setValue(Orientation.HORIZONTAL);
+        this.optionPane.orientationProperty().bind(this.orientation.valueProperty());
 
-        backgroundGroup.selectedToggleProperty().addListener(obs -> updateColorBox());
-        borderGroup.selectedToggleProperty().addListener(obs -> updateColorBox());
+        this.backgroundGroup.selectedToggleProperty().subscribe(() -> updateColorBox());
+        this.borderGroup.selectedToggleProperty().subscribe(() -> updateColorBox());
         updateColorBox();
     }
 
     private void updateColorBox() {
-        colorBox.setStyle("-fx-background-color: " + colorOf(backgroundGroup.getSelectedToggle(), "#3d8fd1") + ";"
+        this.colorBox.setStyle("-fx-background-color: "
+                + colorOf(this.backgroundGroup.getSelectedToggle(), "#3d8fd1") + ";"
                 + "-fx-background-radius: 4;"
-                + "-fx-border-color: " + colorOf(borderGroup.getSelectedToggle(), "transparent") + ";"
+                + "-fx-border-color: " + colorOf(this.borderGroup.getSelectedToggle(), "transparent") + ";"
                 + "-fx-border-width: 6; -fx-border-radius: 4;");
     }
 
-    private static String colorOf(Toggle toggle, String fallback) {
+    private static String colorOf(final Toggle toggle, final String fallback) {
         return toggle != null && toggle.getUserData() instanceof String color ? color : fallback;
     }
 }

@@ -17,12 +17,11 @@ import java.util.Base64;
 import java.util.LinkedHashMap;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.regex.Pattern;
 
-/**
- * Demo page for CSS styling: inline styles, style classes from a {@code data:} URL stylesheet, a custom
- * {@link PseudoClass} and looked-up colors.
- */
+/// Demo page for CSS styling: inline styles, style classes from a `data:` URL stylesheet, a custom
+/// [PseudoClass] and looked-up colors.
 public class CssController {
 
     private static final Map<String, String> INLINE_PRESETS = new LinkedHashMap<>();
@@ -141,29 +140,29 @@ public class CssController {
         initLookedUpColors();
     }
 
-    /** Encodes a stylesheet as a {@code data:} URL that can be added to {@code getStylesheets()}. */
-    private static String dataUrl(String css) {
+    /// Encodes a stylesheet as a `data:` URL that can be added to `getStylesheets()`.
+    private static String dataUrl(final String css) {
         return "data:text/css;base64," + Base64.getEncoder().encodeToString(css.getBytes(StandardCharsets.UTF_8));
     }
 
     // --- Example 1 -----------------------------------------------------------------------------------------
 
     private void initInlineStyles() {
-        inlinePreset.getItems().setAll(INLINE_PRESETS.keySet());
-        inlinePreset.valueProperty().addListener((obs, o, preset) -> {
+        this.inlinePreset.getItems().setAll(INLINE_PRESETS.keySet());
+        this.inlinePreset.valueProperty().subscribe((_, preset) -> {
             if (preset != null) {
-                inlineStyle.setText(INLINE_PRESETS.get(preset));
+                this.inlineStyle.setText(INLINE_PRESETS.get(preset));
                 onApplyInlineStyle();
             }
         });
-        inlinePreset.getSelectionModel().selectFirst();
+        this.inlinePreset.getSelectionModel().selectFirst();
     }
 
     @FXML
     private void onApplyInlineStyle() {
-        String style = inlineStyle.getText() == null ? "" : inlineStyle.getText().strip();
-        inlineTarget.setStyle(style);
-        inlineOutput.setText(style.isEmpty()
+        final var style = Objects.requireNonNullElse(this.inlineStyle.getText(), "").strip();
+        this.inlineTarget.setStyle(style);
+        this.inlineOutput.setText(style.isEmpty()
                 ? "button.setStyle(\"\")"
                 : "button.setStyle(\"" + style.replaceAll("\\s*\\n\\s*", " ") + "\")");
     }
@@ -171,53 +170,54 @@ public class CssController {
     // --- Example 2 -----------------------------------------------------------------------------------------
 
     private void initStyleClasses() {
-        stylesheetText.setText(CLASS_STYLESHEET);
+        this.stylesheetText.setText(CLASS_STYLESHEET);
         onApplyStylesheet();
-        for (CheckBox box : new CheckBox[]{classHighlight, classRounded, classOutlined, classLarge}) {
-            box.selectedProperty().addListener((obs, o, selected) -> {
+        for (final var box : new CheckBox[]{this.classHighlight, this.classRounded, this.classOutlined,
+                                            this.classLarge}) {
+            box.selectedProperty().subscribe((_, selected) -> {
                 if (selected) {
-                    classTarget.getStyleClass().add(box.getText());
+                    this.classTarget.getStyleClass().add(box.getText());
                 } else {
-                    classTarget.getStyleClass().remove(box.getText());
+                    this.classTarget.getStyleClass().remove(box.getText());
                 }
                 showStyleClasses();
             });
             if (box.isSelected()) {
-                classTarget.getStyleClass().add(box.getText());
+                this.classTarget.getStyleClass().add(box.getText());
             }
         }
         showStyleClasses();
     }
 
     private void showStyleClasses() {
-        classOutput.setText("getStyleClass() = " + classTarget.getStyleClass());
+        this.classOutput.setText("getStyleClass() = " + this.classTarget.getStyleClass());
     }
 
     @FXML
     private void onApplyStylesheet() {
-        String css = stylesheetText.getText() == null ? "" : stylesheetText.getText();
-        classContainer.getStylesheets().setAll(dataUrl(css));
+        final var css = Objects.requireNonNullElse(this.stylesheetText.getText(), "");
+        this.classContainer.getStylesheets().setAll(dataUrl(css));
     }
 
     // --- Example 3 -----------------------------------------------------------------------------------------
 
     private void initPseudoClass() {
-        pseudoContainer.getStylesheets().add(dataUrl(PSEUDO_STYLESHEET));
-        emailField.textProperty().addListener((obs, o, n) -> validateEmail());
-        validationEnabled.selectedProperty().addListener((obs, o, n) -> validateEmail());
+        this.pseudoContainer.getStylesheets().add(dataUrl(PSEUDO_STYLESHEET));
+        this.emailField.textProperty().subscribe((_, _) -> validateEmail());
+        this.validationEnabled.selectedProperty().subscribe((_, _) -> validateEmail());
         validateEmail();
     }
 
     private void validateEmail() {
-        String text = emailField.getText() == null ? "" : emailField.getText().strip();
-        boolean active = validationEnabled.isSelected() && !text.isEmpty();
-        boolean valid = EMAIL.matcher(text).matches();
-        emailField.pseudoClassStateChanged(VALID, active && valid);
-        emailField.pseudoClassStateChanged(INVALID, active && !valid);
+        final var text = Objects.requireNonNullElse(this.emailField.getText(), "").strip();
+        final var active = this.validationEnabled.isSelected() && !text.isEmpty();
+        final var valid = EMAIL.matcher(text).matches();
+        this.emailField.pseudoClassStateChanged(VALID, active && valid);
+        this.emailField.pseudoClassStateChanged(INVALID, active && !valid);
         if (!active) {
-            pseudoOutput.setText("No pseudo class active.");
+            this.pseudoOutput.setText("No pseudo class active.");
         } else {
-            pseudoOutput.setText("Pseudo class :" + (valid ? "valid" : "invalid") + " is active.");
+            this.pseudoOutput.setText("Pseudo class :" + (valid ? "valid" : "invalid") + " is active.");
         }
     }
 
@@ -225,31 +225,32 @@ public class CssController {
 
     private void initLookedUpColors() {
         resetPickers();
-        baseColor.setOnAction(e -> applyLookedUpColors());
-        accentColor.setOnAction(e -> applyLookedUpColors());
-        lookedUpOutput.setText("Pick a color to override the looked-up colors of the container.");
+        this.baseColor.setOnAction(_ -> applyLookedUpColors());
+        this.accentColor.setOnAction(_ -> applyLookedUpColors());
+        this.lookedUpOutput.setText("Pick a color to override the looked-up colors of the container.");
     }
 
     private void resetPickers() {
-        baseColor.setValue(MODENA_BASE);
-        accentColor.setValue(MODENA_ACCENT);
+        this.baseColor.setValue(MODENA_BASE);
+        this.accentColor.setValue(MODENA_ACCENT);
     }
 
     private void applyLookedUpColors() {
-        String style = "-fx-base: " + web(baseColor.getValue()) + "; -fx-accent: " + web(accentColor.getValue())
-                + "; -fx-focus-color: " + web(accentColor.getValue()) + ";";
-        lookedUpContainer.setStyle(style);
-        lookedUpOutput.setText("container.setStyle(\"" + style + "\")");
+        final var style = "-fx-base: " + web(this.baseColor.getValue())
+                + "; -fx-accent: " + web(this.accentColor.getValue())
+                + "; -fx-focus-color: " + web(this.accentColor.getValue()) + ";";
+        this.lookedUpContainer.setStyle(style);
+        this.lookedUpOutput.setText("container.setStyle(\"" + style + "\")");
     }
 
     @FXML
     private void onResetLookedUp() {
         resetPickers();
-        lookedUpContainer.setStyle("");
-        lookedUpOutput.setText("container.setStyle(\"\") – the theme's colors apply again.");
+        this.lookedUpContainer.setStyle("");
+        this.lookedUpOutput.setText("container.setStyle(\"\") – the theme's colors apply again.");
     }
 
-    private static String web(Color color) {
+    private static String web(final Color color) {
         return String.format(Locale.ROOT, "#%02x%02x%02x",
                 Math.round(color.getRed() * 255), Math.round(color.getGreen() * 255),
                 Math.round(color.getBlue() * 255));

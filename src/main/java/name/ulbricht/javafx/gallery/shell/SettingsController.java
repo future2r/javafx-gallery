@@ -8,9 +8,7 @@ import javafx.scene.control.Label;
 import javafx.scene.control.RadioButton;
 import javafx.scene.control.ToggleGroup;
 
-/**
- * Settings page: theme selection and information about the runtime.
- */
+/// Settings page: theme selection and information about the runtime.
 public class SettingsController {
 
     @FXML
@@ -30,33 +28,40 @@ public class SettingsController {
     @FXML
     private Label operatingSystem;
 
+    /// Creates the controller; called by the FXML loader.
+    public SettingsController() {
+        // the controls are set up in initialize()
+    }
+
     @FXML
     private void initialize() {
-        ThemeManager themes = ThemeManager.get();
-        lightTheme.setUserData(Theme.LIGHT);
-        darkTheme.setUserData(Theme.DARK);
-        systemTheme.setUserData(Theme.SYSTEM);
-        lightTheme.setText(Theme.LIGHT.getDisplayName());
-        darkTheme.setText(Theme.DARK.getDisplayName());
-        systemTheme.setText(Theme.SYSTEM.getDisplayName());
+        final var themes = ThemeManager.get();
+        this.lightTheme.setUserData(Theme.LIGHT);
+        this.darkTheme.setUserData(Theme.DARK);
+        this.systemTheme.setUserData(Theme.SYSTEM);
+        this.lightTheme.setText(Theme.LIGHT.getDisplayName());
+        this.darkTheme.setText(Theme.DARK.getDisplayName());
+        this.systemTheme.setText(Theme.SYSTEM.getDisplayName());
 
-        switch (themes.getTheme()) {
-            case LIGHT -> lightTheme.setSelected(true);
-            case DARK -> darkTheme.setSelected(true);
-            case SYSTEM -> systemTheme.setSelected(true);
-        }
-        themeGroup.selectedToggleProperty().addListener((obs, oldToggle, newToggle) -> {
+        final var selected = switch (themes.getTheme()) {
+            case LIGHT -> this.lightTheme;
+            case DARK -> this.darkTheme;
+            case SYSTEM -> this.systemTheme;
+        };
+        selected.setSelected(true);
+        this.themeGroup.selectedToggleProperty().subscribe((_, newToggle) -> {
             if (newToggle != null) {
                 themes.setTheme((Theme) newToggle.getUserData());
             }
         });
 
-        systemSchemeLabel.textProperty().bind(Platform.getPreferences().colorSchemeProperty()
-                .map(scheme -> "The operating system currently uses the " + scheme.name().toLowerCase() + " color scheme."));
+        this.systemSchemeLabel.textProperty().bind(Platform.getPreferences().colorSchemeProperty()
+                .map(scheme -> "The operating system currently uses the " + scheme.name().toLowerCase()
+                        + " color scheme."));
 
-        javaVersion.setText(System.getProperty("java.vendor") + " " + Runtime.version());
-        javafxVersion.setText(System.getProperty("javafx.runtime.version", "unknown"));
-        operatingSystem.setText(System.getProperty("os.name") + " " + System.getProperty("os.version")
+        this.javaVersion.setText(System.getProperty("java.vendor") + " " + Runtime.version());
+        this.javafxVersion.setText(System.getProperty("javafx.runtime.version", "unknown"));
+        this.operatingSystem.setText(System.getProperty("os.name") + " " + System.getProperty("os.version")
                 + " (" + System.getProperty("os.arch") + ")");
     }
 }

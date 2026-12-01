@@ -14,18 +14,14 @@ import javafx.scene.media.MediaView;
 import javafx.util.Duration;
 
 import java.io.IOException;
-import java.io.InputStream;
-import java.net.URL;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.Set;
 
-/**
- * Controller of the MediaView demo page: plays the bundled example video with play/pause/stop, seeking, volume,
- * mute, loop and playback rate. The {@link MediaPlayer} is prepared when the page opens (without autoplay) and
- * disposed when the page is left.
- */
+/// Controller of the MediaView demo page: plays the bundled example video with play/pause/stop, seeking, volume,
+/// mute, loop and playback rate. The [MediaPlayer] is prepared when the page opens (without autoplay) and
+/// disposed when the page is left.
 public class MediaViewController implements Disposable {
 
     private static final String VIDEO = "/name/ulbricht/javafx/gallery/media/example.mp4";
@@ -78,21 +74,22 @@ public class MediaViewController implements Disposable {
 
     @FXML
     private void initialize() {
-        mediaView.setFitHeight(270);
-        mediaView.preserveRatioProperty().bind(preserveRatioCheck.selectedProperty());
-        mediaView.setOnError(event -> showError(event.getMediaError()));
-        placeholder.managedProperty().bind(placeholder.visibleProperty());
+        this.mediaView.setFitHeight(270);
+        this.mediaView.preserveRatioProperty().bind(this.preserveRatioCheck.selectedProperty());
+        this.mediaView.setOnError(event -> showError(event.getMediaError()));
+        this.placeholder.managedProperty().bind(this.placeholder.visibleProperty());
 
-        volumeLabel.textProperty().bind(volumeSlider.valueProperty().multiply(100).asString("Volume: %.0f %%"));
-        rateLabel.textProperty().bind(rateSlider.valueProperty().asString("Rate: %.2f×"));
+        this.volumeLabel.textProperty()
+                .bind(this.volumeSlider.valueProperty().multiply(100).asString("Volume: %.0f %%"));
+        this.rateLabel.textProperty().bind(this.rateSlider.valueProperty().asString("Rate: %.2f×"));
 
-        seekSlider.setMin(0);
-        seekSlider.setMax(1);
-        seekSlider.setDisable(true);
-        stopButton.setDisable(true);
-        seekSlider.valueProperty().addListener((obs, oldValue, newValue) -> {
-            if (!updatingSlider && player != null) {
-                player.seek(Duration.seconds(newValue.doubleValue()));
+        this.seekSlider.setMin(0);
+        this.seekSlider.setMax(1);
+        this.seekSlider.setDisable(true);
+        this.stopButton.setDisable(true);
+        this.seekSlider.valueProperty().subscribe((_, newValue) -> {
+            if (!this.updatingSlider && this.player != null) {
+                this.player.seek(Duration.seconds(newValue.doubleValue()));
             }
         });
         // Prepare the player right away (without autoplay): the first frame is shown and the first click on Play
@@ -105,148 +102,146 @@ public class MediaViewController implements Disposable {
         if (!ensurePlayer()) {
             return;
         }
-        switch (player.getStatus()) {
-            case PLAYING -> player.pause();
-            case HALTED, DISPOSED -> showError(player.getError());
-            default -> player.play();
+        switch (this.player.getStatus()) {
+            case PLAYING -> this.player.pause();
+            case HALTED, DISPOSED -> showError(this.player.getError());
+            default -> this.player.play();
         }
     }
 
     @FXML
     private void onStop() {
-        if (player != null) {
-            player.stop();
+        if (this.player != null) {
+            this.player.stop();
         }
     }
 
-    /** Creates the media player on first use. Returns {@code false} if the video could not be loaded. */
+    /// Creates the media player on first use. Returns `false` if the video could not be loaded.
     private boolean ensurePlayer() {
-        if (player != null) {
+        if (this.player != null) {
             return true;
         }
-        Media media;
+        final Media media;
         try {
             media = new Media(resolveMediaUri());
-            player = new MediaPlayer(media);
-        } catch (IOException | RuntimeException e) {
+            this.player = new MediaPlayer(media);
+        } catch (final IOException | RuntimeException e) {
             showError(e);
             return false;
         }
-        MediaPlayer newPlayer = player;
+        final var newPlayer = this.player;
         media.setOnError(() -> showError(media.getError()));
         newPlayer.setOnError(() -> showError(newPlayer.getError()));
 
-        player.volumeProperty().bind(volumeSlider.valueProperty());
-        player.muteProperty().bind(muteToggle.selectedProperty());
-        player.rateProperty().bind(rateSlider.valueProperty());
-        player.cycleCountProperty().bind(
-                loopCheck.selectedProperty().map(loop -> loop ? MediaPlayer.INDEFINITE : 1));
+        this.player.volumeProperty().bind(this.volumeSlider.valueProperty());
+        this.player.muteProperty().bind(this.muteToggle.selectedProperty());
+        this.player.rateProperty().bind(this.rateSlider.valueProperty());
+        this.player.cycleCountProperty().bind(
+                this.loopCheck.selectedProperty().map(loop -> loop ? MediaPlayer.INDEFINITE : 1));
 
-        player.setOnReady(() -> {
-            Duration total = media.getDuration();
-            seekSlider.setMax(Math.max(total.toSeconds(), 0.1));
-            seekSlider.setDisable(false);
-            stopButton.setDisable(false);
-            placeholder.setVisible(false);
-            durationLabel.setText("Duration: " + format(total));
-            sizeLabel.setText("Video size: " + media.getWidth() + " × " + media.getHeight() + " px");
+        this.player.setOnReady(() -> {
+            final var total = media.getDuration();
+            this.seekSlider.setMax(Math.max(total.toSeconds(), 0.1));
+            this.seekSlider.setDisable(false);
+            this.stopButton.setDisable(false);
+            this.placeholder.setVisible(false);
+            this.durationLabel.setText("Duration: " + format(total));
+            this.sizeLabel.setText("Video size: " + media.getWidth() + " × " + media.getHeight() + " px");
             updateTime(newPlayer.getCurrentTime());
-            mediaOutput.setText("Loaded " + media.getSource());
+            this.mediaOutput.setText("Loaded " + media.getSource());
         });
-        player.statusProperty().addListener((obs, oldStatus, newStatus) ->
-                playButton.setText(newStatus == Status.PLAYING ? "Pause" : "Play"));
-        statusLabel.textProperty().bind(player.statusProperty().asString("Status: %s"));
-        player.currentTimeProperty().addListener((obs, oldTime, newTime) -> updateTime(newTime));
-        player.bufferProgressTimeProperty().addListener((obs, oldTime, newTime) ->
-                bufferLabel.setText("Buffered: " + format(newTime)));
-        player.setOnRepeat(() -> {
-            finishedCycles++;
-            cycleLabel.setText("Finished cycles: " + finishedCycles);
+        this.player.statusProperty().subscribe((_, newStatus) ->
+                this.playButton.setText(newStatus == Status.PLAYING ? "Pause" : "Play"));
+        this.statusLabel.textProperty().bind(this.player.statusProperty().asString("Status: %s"));
+        this.player.currentTimeProperty().subscribe((_, newTime) -> updateTime(newTime));
+        this.player.bufferProgressTimeProperty().subscribe((_, newTime) ->
+                this.bufferLabel.setText("Buffered: " + format(newTime)));
+        this.player.setOnRepeat(() -> {
+            this.finishedCycles++;
+            this.cycleLabel.setText("Finished cycles: " + this.finishedCycles);
         });
-        player.setOnEndOfMedia(() -> {
-            finishedCycles++;
-            cycleLabel.setText("Finished cycles: " + finishedCycles);
+        this.player.setOnEndOfMedia(() -> {
+            this.finishedCycles++;
+            this.cycleLabel.setText("Finished cycles: " + this.finishedCycles);
             newPlayer.stop();
         });
 
-        mediaView.setMediaPlayer(player);
-        placeholder.setText("Loading…");
+        this.mediaView.setMediaPlayer(this.player);
+        this.placeholder.setText("Loading…");
         return true;
     }
 
-    private void updateTime(Duration currentTime) {
-        if (player == null || currentTime == null) {
+    private void updateTime(final Duration currentTime) {
+        if (this.player == null || currentTime == null) {
             return;
         }
-        if (!seekSlider.isValueChanging()) {
-            updatingSlider = true;
+        if (!this.seekSlider.isValueChanging()) {
+            this.updatingSlider = true;
             try {
-                seekSlider.setValue(currentTime.toSeconds());
+                this.seekSlider.setValue(currentTime.toSeconds());
             } finally {
-                updatingSlider = false;
+                this.updatingSlider = false;
             }
         }
-        timeLabel.setText(format(currentTime) + " / " + format(player.getTotalDuration()));
+        this.timeLabel.setText(format(currentTime) + " / " + format(this.player.getTotalDuration()));
     }
 
-    /**
-     * Media only understands file:, jar: and http(s): URLs. Inside a jlink image the resource has a jrt: URL, so it
-     * is copied to a temporary file first.
-     */
+    /// Media only understands file:, jar: and http(s): URLs. Inside a jlink image the resource has a jrt: URL, so it
+    /// is copied to a temporary file first.
     private String resolveMediaUri() throws IOException {
-        URL url = MediaViewController.class.getResource(VIDEO);
+        final var url = MediaViewController.class.getResource(VIDEO);
         if (url == null) {
             throw new IOException("Video resource not found: " + VIDEO);
         }
         if (MEDIA_PROTOCOLS.contains(url.getProtocol())) {
             return url.toExternalForm();
         }
-        if (tempCopy == null) {
-            Path copy = Files.createTempFile("javafx-gallery-", ".mp4");
+        if (this.tempCopy == null) {
+            final var copy = Files.createTempFile("javafx-gallery-", ".mp4");
             copy.toFile().deleteOnExit();
-            try (InputStream in = url.openStream()) {
+            try (var in = url.openStream()) {
                 Files.copy(in, copy, StandardCopyOption.REPLACE_EXISTING);
             }
-            tempCopy = copy;
+            this.tempCopy = copy;
         }
-        return tempCopy.toUri().toString();
+        return this.tempCopy.toUri().toString();
     }
 
-    private void showError(Throwable error) {
-        String message = error == null ? "unknown error"
+    private void showError(final Throwable error) {
+        final var message = error == null ? "unknown error"
                 : error.getMessage() != null ? error.getMessage() : error.getClass().getSimpleName();
-        mediaOutput.setText("Media error: " + message);
-        placeholder.setText("The video could not be played.");
-        placeholder.setVisible(true);
+        this.mediaOutput.setText("Media error: " + message);
+        this.placeholder.setText("The video could not be played.");
+        this.placeholder.setVisible(true);
     }
 
-    private static String format(Duration duration) {
+    private static String format(final Duration duration) {
         if (duration == null || duration.isUnknown() || duration.isIndefinite()) {
             return "–:––";
         }
-        long seconds = (long) Math.floor(duration.toSeconds());
+        final var seconds = (long) Math.floor(duration.toSeconds());
         return "%d:%02d".formatted(seconds / 60, seconds % 60);
     }
 
     @Override
     public void dispose() {
-        if (player != null) {
-            statusLabel.textProperty().unbind();
-            player.volumeProperty().unbind();
-            player.muteProperty().unbind();
-            player.rateProperty().unbind();
-            player.cycleCountProperty().unbind();
-            mediaView.setMediaPlayer(null);
-            player.dispose();
-            player = null;
+        if (this.player != null) {
+            this.statusLabel.textProperty().unbind();
+            this.player.volumeProperty().unbind();
+            this.player.muteProperty().unbind();
+            this.player.rateProperty().unbind();
+            this.player.cycleCountProperty().unbind();
+            this.mediaView.setMediaPlayer(null);
+            this.player.dispose();
+            this.player = null;
         }
-        if (tempCopy != null) {
+        if (this.tempCopy != null) {
             try {
-                Files.deleteIfExists(tempCopy);
-            } catch (IOException e) {
+                Files.deleteIfExists(this.tempCopy);
+            } catch (IOException _) {
                 // still in use – deleteOnExit() takes care of it
             }
-            tempCopy = null;
+            this.tempCopy = null;
         }
     }
 }

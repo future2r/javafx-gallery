@@ -15,9 +15,7 @@ import javafx.scene.control.TextField;
 import java.util.List;
 import java.util.Random;
 
-/**
- * Demo page for {@link StackedBarChart}: stacked energy mix data and live adding/removing of series.
- */
+/// Demo page for [StackedBarChart]: stacked energy mix data and live adding/removing of series.
 public class StackedBarChartController {
 
     private static final List<String> YEARS = List.of("2019", "2020", "2021", "2022", "2023", "2024");
@@ -53,33 +51,34 @@ public class StackedBarChartController {
 
     @FXML
     private void initialize() {
-        energyXAxis.setCategories(FXCollections.observableArrayList(YEARS));
-        energyChart.getData().add(yearSeries("Coal", 171, 134, 165, 179, 131, 105));
-        energyChart.getData().add(yearSeries("Natural gas", 90, 95, 89, 79, 76, 72));
-        energyChart.getData().add(yearSeries("Nuclear", 75, 64, 69, 35, 7, 0));
-        energyChart.getData().add(yearSeries("Wind", 126, 132, 114, 125, 142, 136));
-        energyChart.getData().add(yearSeries("Solar", 46, 50, 49, 61, 62, 72));
+        this.energyXAxis.setCategories(FXCollections.observableArrayList(YEARS));
+        this.energyChart.getData().add(yearSeries("Coal", 171, 134, 165, 179, 131, 105));
+        this.energyChart.getData().add(yearSeries("Natural gas", 90, 95, 89, 79, 76, 72));
+        this.energyChart.getData().add(yearSeries("Nuclear", 75, 64, 69, 35, 7, 0));
+        this.energyChart.getData().add(yearSeries("Wind", 126, 132, 114, 125, 142, 136));
+        this.energyChart.getData().add(yearSeries("Solar", 46, 50, 49, 61, 62, 72));
 
-        ChartSupport.bindCommonOptions(energyChart, energyTitle, energyAnimated, energyLegend, energyLegendSide);
-        energyCategoryGap.setValue(energyChart.getCategoryGap());
-        energyChart.categoryGapProperty().bind(energyCategoryGap.valueProperty());
-        energyChart.setOnMouseClicked(e -> ChartSupport.findData(energyChart, e.getTarget())
-                .ifPresent(hit -> energyOutput.setText(hit.series().getName() + ", " + hit.data().getXValue()
+        ChartSupport.bindCommonOptions(this.energyChart, this.energyTitle, this.energyAnimated, this.energyLegend,
+                this.energyLegendSide);
+        this.energyCategoryGap.setValue(this.energyChart.getCategoryGap());
+        this.energyChart.categoryGapProperty().bind(this.energyCategoryGap.valueProperty());
+        this.energyChart.setOnMouseClicked(e -> ChartSupport.findData(this.energyChart, e.getTarget())
+                .ifPresent(hit -> this.energyOutput.setText(hit.series().getName() + ", " + hit.data().getXValue()
                         + ": " + hit.data().getYValue() + " TWh")));
 
-        tasksXAxis.setCategories(FXCollections.observableArrayList(WEEKDAYS));
+        this.tasksXAxis.setCategories(FXCollections.observableArrayList(WEEKDAYS));
         onAddSeries();
         onAddSeries();
         onAddSeries();
-        tasksChart.setOnMouseClicked(e -> ChartSupport.findData(tasksChart, e.getTarget())
-                .ifPresent(hit -> tasksOutput.setText(hit.series().getName() + ", " + hit.data().getXValue()
+        this.tasksChart.setOnMouseClicked(e -> ChartSupport.findData(this.tasksChart, e.getTarget())
+                .ifPresent(hit -> this.tasksOutput.setText(hit.series().getName() + ", " + hit.data().getXValue()
                         + ": " + hit.data().getYValue() + " tasks")));
     }
 
-    private static XYChart.Series<String, Number> yearSeries(String name, int... values) {
-        XYChart.Series<String, Number> series = new XYChart.Series<>();
+    private static XYChart.Series<String, Number> yearSeries(final String name, final int... values) {
+        final var series = new XYChart.Series<String, Number>();
         series.setName(name);
-        for (int i = 0; i < values.length; i++) {
+        for (var i = 0; i < values.length; i++) {
             series.getData().add(new XYChart.Data<>(YEARS.get(i), values[i]));
         }
         return series;
@@ -87,37 +86,37 @@ public class StackedBarChartController {
 
     @FXML
     private void onAddSeries() {
-        int count = tasksChart.getData().size();
+        final var count = this.tasksChart.getData().size();
         if (count >= TEAMS.size()) {
-            tasksOutput.setText("All " + TEAMS.size() + " teams are shown.");
+            this.tasksOutput.setText("All " + TEAMS.size() + " teams are shown.");
             return;
         }
-        XYChart.Series<String, Number> series = new XYChart.Series<>();
+        final var series = new XYChart.Series<String, Number>();
         series.setName(TEAMS.get(count));
-        for (String day : WEEKDAYS) {
-            series.getData().add(new XYChart.Data<>(day, 2 + random.nextInt(10)));
+        for (final var day : WEEKDAYS) {
+            series.getData().add(new XYChart.Data<>(day, 2 + this.random.nextInt(10)));
         }
-        tasksChart.getData().add(series);
-        tasksOutput.setText("Added \"" + series.getName() + "\".");
+        this.tasksChart.getData().add(series);
+        this.tasksOutput.setText("Added \"" + series.getName() + "\".");
     }
 
     @FXML
     private void onRemoveSeries() {
-        if (tasksChart.getData().isEmpty()) {
-            tasksOutput.setText("There is no series left to remove.");
+        if (this.tasksChart.getData().isEmpty()) {
+            this.tasksOutput.setText("There is no series left to remove.");
             return;
         }
-        XYChart.Series<String, Number> removed = tasksChart.getData().removeLast();
-        tasksOutput.setText("Removed \"" + removed.getName() + "\".");
+        final var removed = this.tasksChart.getData().removeLast();
+        this.tasksOutput.setText("Removed \"" + removed.getName() + "\".");
     }
 
     @FXML
     private void onRandomize() {
-        for (XYChart.Series<String, Number> series : tasksChart.getData()) {
-            for (XYChart.Data<String, Number> data : series.getData()) {
-                data.setYValue(2 + random.nextInt(10));
+        for (final var series : this.tasksChart.getData()) {
+            for (final var data : series.getData()) {
+                data.setYValue(2 + this.random.nextInt(10));
             }
         }
-        tasksOutput.setText("Values randomized.");
+        this.tasksOutput.setText("Values randomized.");
     }
 }

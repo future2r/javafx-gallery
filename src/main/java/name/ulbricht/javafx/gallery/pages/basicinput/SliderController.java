@@ -6,9 +6,7 @@ import javafx.scene.control.Label;
 import javafx.scene.control.Slider;
 import javafx.scene.shape.Circle;
 
-/**
- * Demo page for {@link Slider}: basic usage, tick marks with snapping and a vertical slider.
- */
+/// Demo page for [Slider]: basic usage, tick marks with snapping and a vertical slider.
 public class SliderController {
 
     @FXML
@@ -38,16 +36,16 @@ public class SliderController {
 
     @FXML
     private void initialize() {
-        simpleSlider.disableProperty().bind(disableSlider.selectedProperty());
-        simpleOutput.textProperty().bind(simpleSlider.valueProperty().asString("Value: %.1f"));
+        this.simpleSlider.disableProperty().bind(this.disableSlider.selectedProperty());
+        this.simpleOutput.textProperty().bind(this.simpleSlider.valueProperty().asString("Value: %.1f"));
 
-        tickSlider.showTickMarksProperty().bind(showTickMarks.selectedProperty());
-        tickSlider.showTickLabelsProperty().bind(showTickLabels.selectedProperty());
-        tickSlider.snapToTicksProperty().bind(snapToTicks.selectedProperty());
-        tickOutput.textProperty().bind(tickSlider.valueProperty().asString("Value: %.1f"));
+        this.tickSlider.showTickMarksProperty().bind(this.showTickMarks.selectedProperty());
+        this.tickSlider.showTickLabelsProperty().bind(this.showTickLabels.selectedProperty());
+        this.tickSlider.snapToTicksProperty().bind(this.snapToTicks.selectedProperty());
+        this.tickOutput.textProperty().bind(this.tickSlider.valueProperty().asString("Value: %.1f"));
 
-        verticalSlider.showTickMarksProperty().bind(verticalTicks.selectedProperty());
-        circle.radiusProperty().bind(verticalSlider.valueProperty());
-        verticalOutput.textProperty().bind(verticalSlider.valueProperty().asString("Radius: %.0f px"));
+        this.verticalSlider.showTickMarksProperty().bind(this.verticalTicks.selectedProperty());
+        this.circle.radiusProperty().bind(this.verticalSlider.valueProperty());
+        this.verticalOutput.textProperty().bind(this.verticalSlider.valueProperty().asString("Radius: %.0f px"));
     }
 }

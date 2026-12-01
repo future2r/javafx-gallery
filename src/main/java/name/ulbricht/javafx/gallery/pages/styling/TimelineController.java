@@ -9,7 +9,6 @@ import javafx.animation.KeyValue;
 import javafx.animation.Timeline;
 import javafx.fxml.FXML;
 import javafx.scene.canvas.Canvas;
-import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.control.Button;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.ComboBox;
@@ -29,10 +28,8 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Random;
 
-/**
- * Demo page for {@link Timeline}: key frame animations with interpolators and rate, periodic Timelines for a clock and
- * a stopwatch, and an {@link AnimationTimer} game loop.
- */
+/// Demo page for [Timeline]: key frame animations with interpolators and rate, periodic Timelines for a clock and
+/// a stopwatch, and an [AnimationTimer] game loop.
 public class TimelineController implements Disposable {
 
     private static final Map<String, Interpolator> INTERPOLATORS = new LinkedHashMap<>();
@@ -42,8 +39,8 @@ public class TimelineController implements Disposable {
         INTERPOLATORS.put("LINEAR", Interpolator.LINEAR);
         INTERPOLATORS.put("EASE_IN", Interpolator.EASE_IN);
         INTERPOLATORS.put("EASE_OUT", Interpolator.EASE_OUT);
-        INTERPOLATORS.put("SPLINE(0.5, 0, 0.1, 1)", Interpolator.SPLINE(0.5, 0, 0.1, 1));
-        INTERPOLATORS.put("SPLINE(0.9, 0.1, 0.9, 0.1)", Interpolator.SPLINE(0.9, 0.1, 0.9, 0.1));
+        INTERPOLATORS.put("SPLINE(0.5, 0, 0.1, 1)", Interpolator.ofSpline(0.5, 0, 0.1, 1));
+        INTERPOLATORS.put("SPLINE(0.9, 0.1, 0.9, 0.1)", Interpolator.ofSpline(0.9, 0.1, 0.9, 0.1));
         INTERPOLATORS.put("DISCRETE", Interpolator.DISCRETE);
     }
 
@@ -99,16 +96,16 @@ public class TimelineController implements Disposable {
     private final List<Ball> balls = new ArrayList<>();
     private AnimationTimer ballTimer;
 
-    /** Mutable state of one bouncing ball. */
+    /// Mutable state of one bouncing ball.
     private static final class Ball {
-        double x;
-        double y;
-        double vx;
-        double vy;
-        final double radius;
-        final Color color;
+        private double x;
+        private double y;
+        private double vx;
+        private double vy;
+        private final double radius;
+        private final Color color;
 
-        Ball(double x, double y, double vx, double vy, double radius, Color color) {
+        Ball(final double x, final double y, final double vx, final double vy, final double radius, final Color color) {
             this.x = x;
             this.y = y;
             this.vx = vx;
@@ -128,191 +125,192 @@ public class TimelineController implements Disposable {
     // --- Example 1 -----------------------------------------------------------------------------------------
 
     private void initKeyFrames() {
-        keyFrameStage.getChildren().add(circle);
-        interpolator.getItems().setAll(INTERPOLATORS.keySet());
-        interpolator.setValue("EASE_BOTH");
-        interpolator.valueProperty().addListener((obs, o, n) -> rebuildKeyFrameTimeline());
-        autoReverse.selectedProperty().addListener((obs, o, n) -> rebuildKeyFrameTimeline());
-        indefinite.selectedProperty().addListener((obs, o, n) -> rebuildKeyFrameTimeline());
+        this.keyFrameStage.getChildren().add(this.circle);
+        this.interpolator.getItems().setAll(INTERPOLATORS.keySet());
+        this.interpolator.setValue("EASE_BOTH");
+        this.interpolator.valueProperty().subscribe((_, _) -> rebuildKeyFrameTimeline());
+        this.autoReverse.selectedProperty().subscribe((_, _) -> rebuildKeyFrameTimeline());
+        this.indefinite.selectedProperty().subscribe((_, _) -> rebuildKeyFrameTimeline());
         rebuildKeyFrameTimeline();
     }
 
     private void rebuildKeyFrameTimeline() {
-        if (keyFrameTimeline != null) {
-            keyFrameTimeline.stop();
-            keyFrameTimeline.rateProperty().unbind();
+        if (this.keyFrameTimeline != null) {
+            this.keyFrameTimeline.stop();
+            this.keyFrameTimeline.rateProperty().unbind();
         }
-        Interpolator interp = INTERPOLATORS.getOrDefault(interpolator.getValue(), Interpolator.EASE_BOTH);
-        keyFrameTimeline = new Timeline(
+        final var interp = INTERPOLATORS.getOrDefault(this.interpolator.getValue(), Interpolator.EASE_BOTH);
+        this.keyFrameTimeline = new Timeline(
                 new KeyFrame(Duration.ZERO,
-                        new KeyValue(circle.translateXProperty(), 0),
-                        new KeyValue(circle.radiusProperty(), 20),
-                        new KeyValue(circle.fillProperty(), Color.web("#3d8fd1")),
-                        new KeyValue(circle.opacityProperty(), 1)),
+                        new KeyValue(this.circle.translateXProperty(), 0),
+                        new KeyValue(this.circle.radiusProperty(), 20),
+                        new KeyValue(this.circle.fillProperty(), Color.web("#3d8fd1")),
+                        new KeyValue(this.circle.opacityProperty(), 1)),
                 new KeyFrame(Duration.seconds(1),
-                        new KeyValue(circle.translateXProperty(), 240, interp),
-                        new KeyValue(circle.radiusProperty(), 50, interp),
-                        new KeyValue(circle.fillProperty(), Color.web("#e5734b"), interp),
-                        new KeyValue(circle.opacityProperty(), 0.6, interp)),
+                        new KeyValue(this.circle.translateXProperty(), 240, interp),
+                        new KeyValue(this.circle.radiusProperty(), 50, interp),
+                        new KeyValue(this.circle.fillProperty(), Color.web("#e5734b"), interp),
+                        new KeyValue(this.circle.opacityProperty(), 0.6, interp)),
                 new KeyFrame(Duration.seconds(2),
-                        new KeyValue(circle.translateXProperty(), 480, interp),
-                        new KeyValue(circle.radiusProperty(), 20, interp),
-                        new KeyValue(circle.fillProperty(), Color.web("#56b16a"), interp),
-                        new KeyValue(circle.opacityProperty(), 1, interp)));
-        keyFrameTimeline.setAutoReverse(autoReverse.isSelected());
-        keyFrameTimeline.setCycleCount(indefinite.isSelected() ? Animation.INDEFINITE : 1);
-        keyFrameTimeline.rateProperty().bind(rate.valueProperty());
-        Timeline timeline = keyFrameTimeline;
-        timeline.currentTimeProperty().addListener((obs, o, time) -> showKeyFrameState(timeline, time));
-        timeline.statusProperty().addListener((obs, o, status) ->
+                        new KeyValue(this.circle.translateXProperty(), 480, interp),
+                        new KeyValue(this.circle.radiusProperty(), 20, interp),
+                        new KeyValue(this.circle.fillProperty(), Color.web("#56b16a"), interp),
+                        new KeyValue(this.circle.opacityProperty(), 1, interp)));
+        this.keyFrameTimeline.setAutoReverse(this.autoReverse.isSelected());
+        this.keyFrameTimeline.setCycleCount(this.indefinite.isSelected() ? Animation.INDEFINITE : 1);
+        this.keyFrameTimeline.rateProperty().bind(this.rate.valueProperty());
+        final var timeline = this.keyFrameTimeline;
+        timeline.currentTimeProperty().subscribe((_, time) -> showKeyFrameState(timeline, time));
+        timeline.statusProperty().subscribe((_, _) ->
                 showKeyFrameState(timeline, timeline.getCurrentTime()));
         showKeyFrameState(timeline, Duration.ZERO);
         timeline.play();
     }
 
-    private void showKeyFrameState(Timeline timeline, Duration time) {
-        keyFrameOutput.setText(String.format(Locale.ROOT, "Status: %s, current time: %.2f s, rate: %.2f",
+    private void showKeyFrameState(final Timeline timeline, final Duration time) {
+        this.keyFrameOutput.setText(String.format(Locale.ROOT, "Status: %s, current time: %.2f s, rate: %.2f",
                 timeline.getStatus(), time.toSeconds(), timeline.getRate()));
     }
 
     @FXML
     private void onPlay() {
-        keyFrameTimeline.play();
+        this.keyFrameTimeline.play();
     }
 
     @FXML
     private void onPause() {
-        keyFrameTimeline.pause();
+        this.keyFrameTimeline.pause();
     }
 
     @FXML
     private void onStop() {
-        keyFrameTimeline.stop();
+        this.keyFrameTimeline.stop();
     }
 
     // --- Example 2 -----------------------------------------------------------------------------------------
 
     private void initClock() {
-        clockTimeline = new Timeline(new KeyFrame(Duration.millis(200), e -> updateClock()));
-        clockTimeline.setCycleCount(Animation.INDEFINITE);
-        showSeconds.selectedProperty().addListener((obs, o, n) -> updateClock());
-        twentyFourHours.selectedProperty().addListener((obs, o, n) -> updateClock());
+        this.clockTimeline = new Timeline(new KeyFrame(Duration.millis(200), _ -> updateClock()));
+        this.clockTimeline.setCycleCount(Animation.INDEFINITE);
+        this.showSeconds.selectedProperty().subscribe((_, _) -> updateClock());
+        this.twentyFourHours.selectedProperty().subscribe((_, _) -> updateClock());
         updateClock();
-        clockTimeline.play();
+        this.clockTimeline.play();
 
-        stopwatchTimeline = new Timeline(new KeyFrame(Duration.millis(50), e -> updateStopwatch()));
-        stopwatchTimeline.setCycleCount(Animation.INDEFINITE);
+        this.stopwatchTimeline = new Timeline(new KeyFrame(Duration.millis(50), _ -> updateStopwatch()));
+        this.stopwatchTimeline.setCycleCount(Animation.INDEFINITE);
     }
 
     private void updateClock() {
-        String pattern = (twentyFourHours.isSelected() ? "HH:mm" : "hh:mm")
-                + (showSeconds.isSelected() ? ":ss" : "")
-                + (twentyFourHours.isSelected() ? "" : " a");
-        clockLabel.setText(LocalTime.now().format(DateTimeFormatter.ofPattern(pattern, Locale.ENGLISH)));
+        final var pattern = (this.twentyFourHours.isSelected() ? "HH:mm" : "hh:mm")
+                + (this.showSeconds.isSelected() ? ":ss" : "")
+                + (this.twentyFourHours.isSelected() ? "" : " a");
+        this.clockLabel.setText(LocalTime.now().format(DateTimeFormatter.ofPattern(pattern, Locale.ENGLISH)));
     }
 
     @FXML
     private void onStartStopwatch() {
-        if (stopwatchTimeline.getStatus() == Animation.Status.RUNNING) {
-            stopwatchAccumulatedNanos += System.nanoTime() - stopwatchStartNanos;
-            stopwatchTimeline.stop();
-            stopwatchButton.setText("Start");
+        if (this.stopwatchTimeline.getStatus() == Animation.Status.RUNNING) {
+            this.stopwatchAccumulatedNanos += System.nanoTime() - this.stopwatchStartNanos;
+            this.stopwatchTimeline.stop();
+            this.stopwatchButton.setText("Start");
         } else {
-            stopwatchStartNanos = System.nanoTime();
-            stopwatchTimeline.play();
-            stopwatchButton.setText("Stop");
+            this.stopwatchStartNanos = System.nanoTime();
+            this.stopwatchTimeline.play();
+            this.stopwatchButton.setText("Stop");
         }
         updateStopwatch();
     }
 
     @FXML
     private void onResetStopwatch() {
-        stopwatchAccumulatedNanos = 0;
-        stopwatchStartNanos = System.nanoTime();
+        this.stopwatchAccumulatedNanos = 0;
+        this.stopwatchStartNanos = System.nanoTime();
         updateStopwatch();
     }
 
     private void updateStopwatch() {
-        long nanos = stopwatchAccumulatedNanos;
-        if (stopwatchTimeline.getStatus() == Animation.Status.RUNNING) {
-            nanos += System.nanoTime() - stopwatchStartNanos;
+        var nanos = this.stopwatchAccumulatedNanos;
+        if (this.stopwatchTimeline.getStatus() == Animation.Status.RUNNING) {
+            nanos += System.nanoTime() - this.stopwatchStartNanos;
         }
-        long tenths = nanos / 100_000_000L;
-        stopwatchLabel.setText(String.format(Locale.ROOT, "%02d:%02d.%d",
+        final var tenths = nanos / 100_000_000L;
+        this.stopwatchLabel.setText(String.format(Locale.ROOT, "%02d:%02d.%d",
                 tenths / 600, (tenths / 10) % 60, tenths % 10));
     }
 
     // --- Example 3 -----------------------------------------------------------------------------------------
 
     private void initBalls() {
-        ballCount.valueProperty().addListener((obs, o, n) -> adjustBallCount());
+        this.ballCount.valueProperty().subscribe((_, _) -> adjustBallCount());
         adjustBallCount();
 
-        ballTimer = new AnimationTimer() {
+        this.ballTimer = new AnimationTimer() {
             private long last;
             private long fpsWindowStart;
             private int frames;
 
             @Override
-            public void handle(long now) {
-                if (last == 0) {
-                    last = now;
-                    fpsWindowStart = now;
+            public void handle(final long now) {
+                if (this.last == 0) {
+                    this.last = now;
+                    this.fpsWindowStart = now;
                     return;
                 }
-                double dt = Math.min(0.05, (now - last) / 1e9);
-                last = now;
+                final var dt = Math.min(0.05, (now - this.last) / 1e9);
+                this.last = now;
                 step(dt);
                 drawBalls();
-                frames++;
-                if (now - fpsWindowStart >= 1_000_000_000L) {
-                    fpsOutput.setText(String.format(Locale.ROOT, "%d balls, %.0f frames per second", balls.size(),
-                            frames * 1e9 / (now - fpsWindowStart)));
-                    frames = 0;
-                    fpsWindowStart = now;
+                this.frames++;
+                if (now - this.fpsWindowStart >= 1_000_000_000L) {
+                    TimelineController.this.fpsOutput.setText(String.format(Locale.ROOT,
+                            "%d balls, %.0f frames per second", TimelineController.this.balls.size(),
+                            this.frames * 1e9 / (now - this.fpsWindowStart)));
+                    this.frames = 0;
+                    this.fpsWindowStart = now;
                 }
             }
 
             @Override
             public void stop() {
                 super.stop();
-                last = 0;
+                this.last = 0;
             }
         };
-        timerRunning.selectedProperty().addListener((obs, wasRunning, running) -> {
+        this.timerRunning.selectedProperty().subscribe((_, running) -> {
             if (running) {
-                ballTimer.start();
+                this.ballTimer.start();
             } else {
-                ballTimer.stop();
+                this.ballTimer.stop();
             }
         });
         drawBalls();
-        ballTimer.start();
+        this.ballTimer.start();
     }
 
     private void adjustBallCount() {
-        int count = (int) Math.round(ballCount.getValue());
-        while (balls.size() > count) {
-            balls.removeLast();
+        final var count = (int) Math.round(this.ballCount.getValue());
+        while (this.balls.size() > count) {
+            this.balls.removeLast();
         }
-        while (balls.size() < count) {
-            double radius = 8 + random.nextDouble() * 14;
-            balls.add(new Ball(
-                    radius + random.nextDouble() * (ballCanvas.getWidth() - 2 * radius),
-                    radius + random.nextDouble() * (ballCanvas.getHeight() / 2),
-                    (random.nextDouble() - 0.5) * 400,
-                    (random.nextDouble() - 0.5) * 200,
+        while (this.balls.size() < count) {
+            final var radius = 8 + this.random.nextDouble() * 14;
+            this.balls.add(new Ball(
+                    radius + this.random.nextDouble() * (this.ballCanvas.getWidth() - 2 * radius),
+                    radius + this.random.nextDouble() * (this.ballCanvas.getHeight() / 2),
+                    (this.random.nextDouble() - 0.5) * 400,
+                    (this.random.nextDouble() - 0.5) * 200,
                     radius,
-                    BALL_COLORS[balls.size() % BALL_COLORS.length]));
+                    BALL_COLORS[this.balls.size() % BALL_COLORS.length]));
         }
         drawBalls();
     }
 
-    private void step(double dt) {
-        double width = ballCanvas.getWidth();
-        double height = ballCanvas.getHeight();
-        for (Ball ball : balls) {
-            if (gravity.isSelected()) {
+    private void step(final double dt) {
+        final var width = this.ballCanvas.getWidth();
+        final var height = this.ballCanvas.getHeight();
+        for (final var ball : this.balls) {
+            if (this.gravity.isSelected()) {
                 ball.vy += 900 * dt;
             }
             ball.x += ball.vx * dt;
@@ -330,16 +328,16 @@ public class TimelineController implements Disposable {
             } else if (ball.y > height - ball.radius) {
                 ball.y = height - ball.radius;
                 // lose a little energy on the floor, but keep bouncing
-                ball.vy = -Math.max(Math.abs(ball.vy) * 0.9, gravity.isSelected() ? 450 : 0);
+                ball.vy = -Math.max(Math.abs(ball.vy) * 0.9, this.gravity.isSelected() ? 450 : 0);
             }
         }
     }
 
     private void drawBalls() {
-        GraphicsContext gc = ballCanvas.getGraphicsContext2D();
+        final var gc = this.ballCanvas.getGraphicsContext2D();
         gc.setFill(PAPER);
-        gc.fillRect(0, 0, ballCanvas.getWidth(), ballCanvas.getHeight());
-        for (Ball ball : balls) {
+        gc.fillRect(0, 0, this.ballCanvas.getWidth(), this.ballCanvas.getHeight());
+        for (final var ball : this.balls) {
             gc.setFill(ball.color);
             gc.fillOval(ball.x - ball.radius, ball.y - ball.radius, ball.radius * 2, ball.radius * 2);
         }
@@ -347,9 +345,9 @@ public class TimelineController implements Disposable {
 
     @Override
     public void dispose() {
-        keyFrameTimeline.stop();
-        clockTimeline.stop();
-        stopwatchTimeline.stop();
-        ballTimer.stop();
+        this.keyFrameTimeline.stop();
+        this.clockTimeline.stop();
+        this.stopwatchTimeline.stop();
+        this.ballTimer.stop();
     }
 }

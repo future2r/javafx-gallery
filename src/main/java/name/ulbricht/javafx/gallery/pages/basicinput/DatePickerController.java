@@ -21,10 +21,8 @@ import java.time.format.DateTimeParseException;
 import java.time.format.FormatStyle;
 import java.util.Locale;
 
-/**
- * Demo page for {@link DatePicker}: basic usage, a day cell factory that disables dates, and custom
- * format/chronology.
- */
+/// Demo page for [DatePicker]: basic usage, a day cell factory that disables dates, and custom
+/// format/chronology.
 public class DatePickerController {
 
     private static final DateTimeFormatter LONG_FORMAT =
@@ -57,75 +55,77 @@ public class DatePickerController {
 
     @FXML
     private void initialize() {
-        simplePicker.disableProperty().bind(disablePicker.selectedProperty());
-        simplePicker.editableProperty().bind(editablePicker.selectedProperty());
-        simplePicker.showWeekNumbersProperty().bind(weekNumbers.selectedProperty());
-        simplePicker.valueProperty().addListener((obs, oldDate, date) ->
-                simpleOutput.setText(date == null ? "No date selected." : "You selected " + LONG_FORMAT.format(date)));
+        this.simplePicker.disableProperty().bind(this.disablePicker.selectedProperty());
+        this.simplePicker.editableProperty().bind(this.editablePicker.selectedProperty());
+        this.simplePicker.showWeekNumbersProperty().bind(this.weekNumbers.selectedProperty());
+        this.simplePicker.valueProperty().subscribe((_, date) ->
+                this.simpleOutput.setText(date == null
+                        ? "No date selected."
+                        : "You selected " + LONG_FORMAT.format(date)));
 
-        restrictedPicker.setDayCellFactory(picker -> new DateCell() {
+        this.restrictedPicker.setDayCellFactory(_ -> new DateCell() {
             @Override
-            public void updateItem(LocalDate item, boolean empty) {
+            public void updateItem(final LocalDate item, final boolean empty) {
                 super.updateItem(item, empty);
                 if (empty || item == null) {
                     return;
                 }
-                boolean weekend = item.getDayOfWeek() == DayOfWeek.SATURDAY
+                final var weekend = item.getDayOfWeek() == DayOfWeek.SATURDAY
                         || item.getDayOfWeek() == DayOfWeek.SUNDAY;
-                setDisable(item.isBefore(LocalDate.now()) || (weekend && blockWeekends.isSelected()));
+                setDisable(item.isBefore(LocalDate.now())
+                        || (weekend && DatePickerController.this.blockWeekends.isSelected()));
             }
         });
-        restrictedPicker.valueProperty().addListener((obs, oldDate, date) ->
-                restrictedOutput.setText(date == null ? "" : "Appointment on " + LONG_FORMAT.format(date)));
-        restrictedOutput.setText("Past dates cannot be selected.");
+        this.restrictedPicker.valueProperty().subscribe((_, date) ->
+                this.restrictedOutput.setText(date == null ? "" : "Appointment on " + LONG_FORMAT.format(date)));
+        this.restrictedOutput.setText("Past dates cannot be selected.");
 
-        pattern.getItems().setAll("yyyy-MM-dd", "dd.MM.yyyy", "MM/dd/yyyy", "d MMMM yyyy", "EEE, d MMM yy");
-        pattern.valueProperty().addListener((obs, oldPattern, newPattern) -> applyPattern(newPattern));
-        pattern.setValue("yyyy-MM-dd");
+        this.pattern.getItems().setAll("yyyy-MM-dd", "dd.MM.yyyy", "MM/dd/yyyy", "d MMMM yyyy", "EEE, d MMM yy");
+        this.pattern.valueProperty().subscribe((_, newPattern) -> applyPattern(newPattern));
+        this.pattern.setValue("yyyy-MM-dd");
 
-        chronology.getItems().setAll(IsoChronology.INSTANCE, JapaneseChronology.INSTANCE,
+        this.chronology.getItems().setAll(IsoChronology.INSTANCE, JapaneseChronology.INSTANCE,
                 ThaiBuddhistChronology.INSTANCE, MinguoChronology.INSTANCE, HijrahChronology.INSTANCE);
-        chronology.setValue(IsoChronology.INSTANCE);
-        chronology.valueProperty().addListener((obs, oldChronology, newChronology) -> {
+        this.chronology.setValue(IsoChronology.INSTANCE);
+        this.chronology.valueProperty().subscribe((_, newChronology) -> {
             if (newChronology != null) {
-                formatPicker.setChronology(newChronology);
-                boolean iso = newChronology == IsoChronology.INSTANCE;
-                pattern.setDisable(!iso);
+                this.formatPicker.setChronology(newChronology);
+                final var iso = newChronology == IsoChronology.INSTANCE;
+                this.pattern.setDisable(!iso);
                 if (iso) {
-                    applyPattern(pattern.getValue());
+                    applyPattern(this.pattern.getValue());
                 } else {
                     // the pattern converter formats ISO dates only, so use the chronology-aware default converter
-                    formatPicker.setConverter(null);
+                    this.formatPicker.setConverter(null);
                 }
             }
         });
 
-        formatPicker.setValue(LocalDate.now());
-        formatPicker.valueProperty().addListener((obs, oldDate, date) -> updateFormatOutput());
-        updateFormatOutput();
+        this.formatPicker.setValue(LocalDate.now());
+        this.formatPicker.valueProperty().subscribe(_ -> updateFormatOutput());
     }
 
-    private void applyPattern(String newPattern) {
+    private void applyPattern(final String newPattern) {
         if (newPattern == null) {
             return;
         }
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern(newPattern, Locale.ENGLISH);
-        formatPicker.setPromptText(newPattern);
-        formatPicker.setConverter(new StringConverter<>() {
+        final var formatter = DateTimeFormatter.ofPattern(newPattern, Locale.ENGLISH);
+        this.formatPicker.setPromptText(newPattern);
+        this.formatPicker.setConverter(new StringConverter<>() {
             @Override
-            public String toString(LocalDate date) {
+            public String toString(final LocalDate date) {
                 return date == null ? "" : formatter.format(date);
             }
 
             @Override
-            public LocalDate fromString(String text) {
+            public LocalDate fromString(final String text) {
                 if (text == null || text.isBlank()) {
                     return null;
                 }
                 try {
                     return LocalDate.parse(text.trim(), formatter);
-                } catch (DateTimeParseException e) {
-                    return formatPicker.getValue();
+                } catch (DateTimeParseException _) {
+                    return DatePickerController.this.formatPicker.getValue();
                 }
             }
         });
@@ -133,7 +133,7 @@ public class DatePickerController {
     }
 
     private void updateFormatOutput() {
-        LocalDate date = formatPicker.getValue();
-        formatOutput.setText(date == null ? "No date" : "ISO value: " + date);
+        final var date = this.formatPicker.getValue();
+        this.formatOutput.setText(date == null ? "No date" : "ISO value: " + date);
     }
 }

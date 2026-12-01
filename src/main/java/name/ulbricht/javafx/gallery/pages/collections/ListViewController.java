@@ -26,9 +26,7 @@ import javafx.scene.shape.Rectangle;
 
 import java.util.List;
 
-/**
- * Controller of the ListView demo page: selection modes, custom cells, editing and horizontal orientation.
- */
+/// Controller of the ListView demo page: selection modes, custom cells, editing and horizontal orientation.
 public class ListViewController {
 
     private static final Color[] AVATAR_COLORS = {
@@ -82,92 +80,95 @@ public class ListViewController {
     }
 
     private void initBasicList() {
-        basicList.getItems().setAll(SampleData.FRUITS);
-        selectionMode.getItems().setAll(SelectionMode.values());
-        selectionMode.setValue(SelectionMode.SINGLE);
-        selectionMode.valueProperty().addListener((obs, oldMode, newMode) -> {
+        this.basicList.getItems().setAll(SampleData.FRUITS);
+        this.selectionMode.getItems().setAll(SelectionMode.values());
+        this.selectionMode.setValue(SelectionMode.SINGLE);
+        this.selectionMode.valueProperty().subscribe((_, newMode) -> {
             if (newMode != null) {
-                basicList.getSelectionModel().setSelectionMode(newMode);
+                this.basicList.getSelectionModel().setSelectionMode(newMode);
             }
         });
-        basicList.disableProperty().bind(disableBasic.selectedProperty());
-        basicList.getSelectionModel().getSelectedItems().addListener((ListChangeListener<String>) change -> {
-            List<String> selected = List.copyOf(basicList.getSelectionModel().getSelectedItems());
-            basicOutput.setText(selected.isEmpty() ? "Nothing selected." : "Selected: " + String.join(", ", selected));
+        this.basicList.disableProperty().bind(this.disableBasic.selectedProperty());
+        this.basicList.getSelectionModel().getSelectedItems().addListener((ListChangeListener<String>) _ -> {
+            final var selected = List.copyOf(this.basicList.getSelectionModel().getSelectedItems());
+            this.basicOutput.setText(selected.isEmpty()
+                    ? "Nothing selected."
+                    : "Selected: " + String.join(", ", selected));
         });
     }
 
     private void initPersonList() {
-        personList.getItems().setAll(Person.createSamples(25));
-        personList.setCellFactory(list -> new PersonCell());
-        personList.getSelectionModel().selectedItemProperty().addListener((obs, oldPerson, person) ->
-                personOutput.setText(person == null ? "Select a person."
+        this.personList.getItems().setAll(Person.createSamples(25));
+        this.personList.setCellFactory(_ -> new PersonCell());
+        this.personList.getSelectionModel().selectedItemProperty().subscribe((_, person) ->
+                this.personOutput.setText(person == null ? "Select a person."
                         : "Selected: " + person.getFullName() + " (" + person.getDepartment() + ")"));
-        fixedCellSize.selectedProperty().addListener((obs, oldValue, fixed) ->
-                personList.setFixedCellSize(fixed ? 52 : -1));
+        this.fixedCellSize.selectedProperty().subscribe((_, fixed) ->
+                this.personList.setFixedCellSize(fixed ? 52 : -1));
     }
 
     private void initEditableList() {
-        editableList.getItems().setAll("Buy milk", "Call grandma", "Write report", "Book flights", "Water plants");
-        editableList.setCellFactory(TextFieldListCell.forListView());
-        editableList.editableProperty().bind(editableCheck.selectedProperty());
-        removeButton.disableProperty().bind(editableList.getSelectionModel().selectedItemProperty().isNull());
+        this.editableList.getItems().setAll("Buy milk", "Call grandma", "Write report", "Book flights", "Water plants");
+        this.editableList.setCellFactory(TextFieldListCell.forListView());
+        this.editableList.editableProperty().bind(this.editableCheck.selectedProperty());
+        this.removeButton.disableProperty().bind(this.editableList.getSelectionModel().selectedItemProperty().isNull());
         // addEventHandler keeps the default commit handler, which writes the new value into the items list
-        editableList.addEventHandler(ListView.<String>editCommitEvent(), event ->
-                editOutput.setText("Item " + (event.getIndex() + 1) + " changed to \"" + event.getNewValue() + "\""));
-        editableList.addEventHandler(ListView.<String>editCancelEvent(), event ->
-                editOutput.setText("Edit of item " + (event.getIndex() + 1) + " cancelled."));
+        this.editableList.addEventHandler(ListView.<String>editCommitEvent(), event ->
+                this.editOutput.setText("Item " + (event.getIndex() + 1) + " changed to \"" + event.getNewValue()
+                        + "\""));
+        this.editableList.addEventHandler(ListView.<String>editCancelEvent(), event ->
+                this.editOutput.setText("Edit of item " + (event.getIndex() + 1) + " cancelled."));
     }
 
     private void initColorList() {
-        colorList.getItems().setAll(COLOR_NAMES);
-        colorList.setOrientation(Orientation.HORIZONTAL);
-        colorList.setCellFactory(list -> new ColorCell());
-        orientation.getItems().setAll(Orientation.values());
-        orientation.setValue(Orientation.HORIZONTAL);
-        orientation.valueProperty().addListener((obs, oldValue, value) -> {
+        this.colorList.getItems().setAll(COLOR_NAMES);
+        this.colorList.setOrientation(Orientation.HORIZONTAL);
+        this.colorList.setCellFactory(_ -> new ColorCell());
+        this.orientation.getItems().setAll(Orientation.values());
+        this.orientation.setValue(Orientation.HORIZONTAL);
+        this.orientation.valueProperty().subscribe((_, value) -> {
             if (value == null) {
                 return;
             }
-            colorList.setOrientation(value);
+            this.colorList.setOrientation(value);
             if (value == Orientation.HORIZONTAL) {
-                colorList.setPrefSize(480, 110);
+                this.colorList.setPrefSize(480, 110);
             } else {
-                colorList.setPrefSize(220, 260);
+                this.colorList.setPrefSize(220, 260);
             }
         });
-        colorList.getSelectionModel().selectedItemProperty().addListener((obs, oldValue, color) ->
-                colorOutput.setText(color == null ? "Select a color." : "Selected color: " + color));
+        this.colorList.getSelectionModel().selectedItemProperty().subscribe((_, color) ->
+                this.colorOutput.setText(color == null ? "Select a color." : "Selected color: " + color));
     }
 
     @FXML
     private void onAddItem() {
-        newItemCounter++;
-        String item = "New item " + newItemCounter;
-        editableList.getItems().add(item);
-        int index = editableList.getItems().size() - 1;
-        editableList.getSelectionModel().clearAndSelect(index);
-        editableList.scrollTo(index);
-        editOutput.setText("Added \"" + item + "\"");
-        if (editableList.isEditable()) {
+        this.newItemCounter++;
+        final var item = "New item " + this.newItemCounter;
+        this.editableList.getItems().add(item);
+        final var index = this.editableList.getItems().size() - 1;
+        this.editableList.getSelectionModel().clearAndSelect(index);
+        this.editableList.scrollTo(index);
+        this.editOutput.setText("Added \"" + item + "\"");
+        if (this.editableList.isEditable()) {
             // start editing after the new cell has been laid out
             Platform.runLater(() -> {
-                editableList.requestFocus();
-                editableList.edit(index);
+                this.editableList.requestFocus();
+                this.editableList.edit(index);
             });
         }
     }
 
     @FXML
     private void onRemoveItem() {
-        int index = editableList.getSelectionModel().getSelectedIndex();
+        final var index = this.editableList.getSelectionModel().getSelectedIndex();
         if (index >= 0) {
-            String removed = editableList.getItems().remove(index);
-            editOutput.setText("Removed \"" + removed + "\"");
+            final var removed = this.editableList.getItems().remove(index);
+            this.editOutput.setText("Removed \"" + removed + "\"");
         }
     }
 
-    /** Renders a person with an avatar circle, the name and the e-mail address. */
+    /// Renders a person with an avatar circle, the name and the e-mail address.
     private static final class PersonCell extends ListCell<Person> {
 
         private final Circle avatar = new Circle(18);
@@ -177,54 +178,55 @@ public class ListViewController {
         private final HBox graphic;
 
         PersonCell() {
-            initials.setStyle("-fx-text-fill: white; -fx-font-weight: bold;");
-            name.setStyle("-fx-font-weight: bold;");
-            email.setOpacity(0.7);
-            VBox text = new VBox(2, name, email);
+            this.initials.setStyle("-fx-text-fill: white; -fx-font-weight: bold;");
+            this.name.setStyle("-fx-font-weight: bold;");
+            this.email.setOpacity(0.7);
+            final var text = new VBox(2, this.name, this.email);
             text.setAlignment(Pos.CENTER_LEFT);
-            graphic = new HBox(10, new StackPane(avatar, initials), text);
-            graphic.setAlignment(Pos.CENTER_LEFT);
-            graphic.setPadding(new Insets(2, 0, 2, 0));
+            this.graphic = new HBox(10, new StackPane(this.avatar, this.initials), text);
+            this.graphic.setAlignment(Pos.CENTER_LEFT);
+            this.graphic.setPadding(new Insets(2, 0, 2, 0));
         }
 
         @Override
-        protected void updateItem(Person person, boolean empty) {
+        protected void updateItem(final Person person, final boolean empty) {
             super.updateItem(person, empty);
             setText(null);
             if (empty || person == null) {
                 setGraphic(null);
             } else {
-                avatar.setFill(AVATAR_COLORS[Math.floorMod(person.getFullName().hashCode(), AVATAR_COLORS.length)]);
-                initials.setText(person.getInitials());
-                name.setText(person.getFullName());
-                email.setText(person.getEmail());
-                setGraphic(graphic);
+                this.avatar.setFill(
+                        AVATAR_COLORS[Math.floorMod(person.getFullName().hashCode(), AVATAR_COLORS.length)]);
+                this.initials.setText(person.getInitials());
+                this.name.setText(person.getFullName());
+                this.email.setText(person.getEmail());
+                setGraphic(this.graphic);
             }
         }
     }
 
-    /** Renders a color name with a color swatch above the text. */
+    /// Renders a color name with a color swatch above the text.
     private static final class ColorCell extends ListCell<String> {
 
         private final Rectangle swatch = new Rectangle(56, 40);
 
         ColorCell() {
-            swatch.setArcWidth(8);
-            swatch.setArcHeight(8);
+            this.swatch.setArcWidth(8);
+            this.swatch.setArcHeight(8);
             setContentDisplay(ContentDisplay.TOP);
             setAlignment(Pos.CENTER);
         }
 
         @Override
-        protected void updateItem(String color, boolean empty) {
+        protected void updateItem(final String color, final boolean empty) {
             super.updateItem(color, empty);
             if (empty || color == null) {
                 setText(null);
                 setGraphic(null);
             } else {
-                swatch.setFill(Color.web(color));
+                this.swatch.setFill(Color.web(color));
                 setText(color);
-                setGraphic(swatch);
+                setGraphic(this.swatch);
             }
         }
     }

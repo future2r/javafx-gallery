@@ -15,9 +15,9 @@ import javafx.scene.control.ToolBar;
 import javafx.scene.control.Tooltip;
 import javafx.scene.shape.SVGPath;
 
-/**
- * Controller of the ToolBar demo page: a horizontal editor toolbar, overflow handling and vertical orientation.
- */
+import java.util.Objects;
+
+/// Controller of the ToolBar demo page: a horizontal editor toolbar, overflow handling and vertical orientation.
 public class ToolBarController {
 
     private static final String ICON_NEW = "M4 1h6l3 3v11H4z M10 1v3h3";
@@ -72,47 +72,47 @@ public class ToolBarController {
     @FXML
     private void initialize() {
         // Example 1
-        decorate(newButton, ICON_NEW, "New document");
-        decorate(openButton, ICON_OPEN, "Open document");
-        decorate(saveButton, ICON_SAVE, "Save document");
-        fontSize.getItems().setAll(10, 12, 14, 16, 20, 24);
-        fontSize.setValue(14);
-        preview.styleProperty().bind(Bindings.createStringBinding(
+        decorate(this.newButton, ICON_NEW, "New document");
+        decorate(this.openButton, ICON_OPEN, "Open document");
+        decorate(this.saveButton, ICON_SAVE, "Save document");
+        this.fontSize.getItems().setAll(10, 12, 14, 16, 20, 24);
+        this.fontSize.setValue(14);
+        this.preview.styleProperty().bind(Bindings.createStringBinding(
                 () -> "-fx-font-size: %dpx; -fx-font-weight: %s; -fx-font-style: %s; -fx-underline: %s;".formatted(
-                        fontSize.getValue() == null ? 14 : fontSize.getValue(),
-                        boldToggle.isSelected() ? "bold" : "normal",
-                        italicToggle.isSelected() ? "italic" : "normal",
-                        underlineToggle.isSelected()),
-                fontSize.valueProperty(), boldToggle.selectedProperty(), italicToggle.selectedProperty(),
-                underlineToggle.selectedProperty()));
+                        Objects.requireNonNullElse(this.fontSize.getValue(), 14),
+                        this.boldToggle.isSelected() ? "bold" : "normal",
+                        this.italicToggle.isSelected() ? "italic" : "normal",
+                        this.underlineToggle.isSelected()),
+                this.fontSize.valueProperty(), this.boldToggle.selectedProperty(), this.italicToggle.selectedProperty(),
+                this.underlineToggle.selectedProperty()));
 
         // Example 2
-        String[][] commands = {
+        final String[][] commands = {
                 {"New", ICON_NEW}, {"Open", ICON_OPEN}, {"Save", ICON_SAVE}, {"Select", ICON_CURSOR},
                 {"Draw", ICON_PEN}, {"Shapes", ICON_SHAPE}, {"Erase", ICON_ERASER}
         };
-        for (int i = 0; i < commands.length; i++) {
-            String[] command = commands[i];
+        for (var i = 0; i < commands.length; i++) {
+            final var command = commands[i];
             if (i == 3) {
-                overflowToolBar.getItems().add(new Separator());
+                this.overflowToolBar.getItems().add(new Separator());
             }
-            Button button = new Button(command[0], icon(command[1]));
-            button.setOnAction(e -> overflowOutput.setText("Clicked: " + command[0]));
-            overflowToolBar.getItems().add(button);
+            final var button = new Button(command[0], icon(command[1]));
+            button.setOnAction(_ -> this.overflowOutput.setText("Clicked: " + command[0]));
+            this.overflowToolBar.getItems().add(button);
         }
-        overflowToolBar.prefWidthProperty().bind(widthSlider.valueProperty());
+        this.overflowToolBar.prefWidthProperty().bind(this.widthSlider.valueProperty());
 
         // Example 3
-        decorate(cursorButton, ICON_CURSOR, "Select");
-        decorate(penButton, ICON_PEN, "Pen");
-        decorate(shapeButton, ICON_SHAPE, "Shape");
-        decorate(eraseButton, ICON_ERASER, "Eraser");
-        orientationChoice.getItems().setAll(Orientation.values());
-        orientationChoice.setValue(Orientation.HORIZONTAL);
-        orientationChoice.valueProperty().addListener((obs, oldValue, newValue) -> {
-            Orientation orientation = newValue == null ? Orientation.HORIZONTAL : newValue;
-            orientedToolBar.setOrientation(orientation);
-            orientedToolBar.getItems().stream()
+        decorate(this.cursorButton, ICON_CURSOR, "Select");
+        decorate(this.penButton, ICON_PEN, "Pen");
+        decorate(this.shapeButton, ICON_SHAPE, "Shape");
+        decorate(this.eraseButton, ICON_ERASER, "Eraser");
+        this.orientationChoice.getItems().setAll(Orientation.values());
+        this.orientationChoice.setValue(Orientation.HORIZONTAL);
+        this.orientationChoice.valueProperty().subscribe((_, newValue) -> {
+            final var orientation = newValue == null ? Orientation.HORIZONTAL : newValue;
+            this.orientedToolBar.setOrientation(orientation);
+            this.orientedToolBar.getItems().stream()
                     .filter(Separator.class::isInstance)
                     .map(Separator.class::cast)
                     .forEach(separator -> separator.setOrientation(orientation == Orientation.HORIZONTAL
@@ -121,22 +121,22 @@ public class ToolBarController {
     }
 
     @FXML
-    private void onToolButton(ActionEvent event) {
-        editorOutput.setText("Clicked: " + ((Node) event.getSource()).getUserData());
+    private void onToolButton(final ActionEvent event) {
+        this.editorOutput.setText("Clicked: " + ((Node) event.getSource()).getUserData());
     }
 
     @FXML
-    private void onDrawTool(ActionEvent event) {
-        drawOutput.setText("Tool: " + ((Node) event.getSource()).getUserData());
+    private void onDrawTool(final ActionEvent event) {
+        this.drawOutput.setText("Tool: " + ((Node) event.getSource()).getUserData());
     }
 
-    private static void decorate(Button button, String iconPath, String tooltip) {
+    private static void decorate(final Button button, final String iconPath, final String tooltip) {
         button.setGraphic(icon(iconPath));
         button.setTooltip(new Tooltip(tooltip));
     }
 
-    private static Node icon(String content) {
-        SVGPath path = new SVGPath();
+    private static Node icon(final String content) {
+        final var path = new SVGPath();
         path.setContent(content);
         path.setStyle("-fx-fill: transparent; -fx-stroke: -fx-text-base-color; -fx-stroke-width: 1.2;");
         return path;

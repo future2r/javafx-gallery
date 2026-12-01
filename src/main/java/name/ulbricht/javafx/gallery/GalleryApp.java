@@ -1,7 +1,7 @@
 package name.ulbricht.javafx.gallery;
 
 import name.ulbricht.javafx.gallery.settings.AppSettings;
-import name.ulbricht.javafx.gallery.shell.AppIcon;
+import name.ulbricht.javafx.gallery.shell.AppIcons;
 import name.ulbricht.javafx.gallery.shell.Destination;
 import name.ulbricht.javafx.gallery.shell.Navigator;
 import name.ulbricht.javafx.gallery.shell.ShellController;
@@ -20,9 +20,7 @@ import javafx.stage.Stage;
 import java.util.Locale;
 import java.util.Objects;
 
-/**
- * The JavaFX Gallery application.
- */
+/// The JavaFX Gallery application.
 public class GalleryApp extends Application {
 
     static {
@@ -36,32 +34,34 @@ public class GalleryApp extends Application {
     private Stage stage;
     private AppSettings.WindowBounds normalBounds;
 
-    public static void main(String[] args) {
-        launch(args);
+    /// Creates the application; called by the JavaFX launcher.
+    public GalleryApp() {
+        // the stage is set up in start()
     }
 
     @Override
-    public void start(Stage stage) {
+    public void start(final Stage stage) {
         this.stage = stage;
 
-        ThemeManager themes = ThemeManager.get();
-        themes.setTheme(settings.getTheme());
-        themes.themeProperty().addListener((obs, oldTheme, newTheme) -> settings.setTheme(newTheme));
+        final var themes = ThemeManager.get();
+        themes.setTheme(this.settings.getTheme());
+        themes.themeProperty().subscribe((_, newTheme) -> this.settings.setTheme(newTheme));
 
-        navigator = new Navigator(url -> getHostServices().showDocument(url));
-        Navigator.LoadedView shell = navigator.loadFxml(
+        this.navigator = new Navigator(url -> getHostServices().showDocument(url));
+        final var shell = this.navigator.loadFxml(
                 Objects.requireNonNull(getClass().getResource("shell/Shell.fxml")));
-        ShellController shellController = (ShellController) shell.controller();
+        final var shellController = (ShellController) shell.controller();
 
-        Scene scene = new Scene(shell.root(), 1280, 820);
+        final var scene = new Scene(shell.root(), 1280, 820);
         themes.manage(scene);
         installShortcuts(scene, shellController);
 
-        navigator.currentProperty().addListener((obs, oldDest, newDest) -> settings.setLastDestination(newDest.key()));
-        navigator.navigate(Destination.fromKey(settings.getLastDestination()).orElseGet(Destination.Home::new));
+        this.navigator.currentProperty().subscribe((_, newDest) -> this.settings.setLastDestination(newDest.key()));
+        this.navigator.navigate(Destination.fromKey(this.settings.getLastDestination())
+                .orElseGet(Destination.Home::new));
 
         stage.setTitle("JavaFX Gallery");
-        stage.getIcons().setAll(AppIcon.create());
+        AppIcons.apply(stage);
         stage.setMinWidth(800);
         stage.setMinHeight(500);
         stage.setScene(scene);
@@ -71,70 +71,72 @@ public class GalleryApp extends Application {
 
     @Override
     public void stop() {
-        if (navigator != null) {
-            navigator.disposeCurrent();
+        if (this.navigator != null) {
+            this.navigator.disposeCurrent();
         }
-        if (stage != null) {
+        if (this.stage != null) {
             storeBounds();
         }
-        settings.flush();
+        this.settings.flush();
     }
 
-    private void installShortcuts(Scene scene, ShellController shellController) {
-        scene.getAccelerators().put(new KeyCodeCombination(KeyCode.LEFT, KeyCombination.ALT_DOWN), navigator::goBack);
+    private void installShortcuts(final Scene scene, final ShellController shellController) {
+        scene.getAccelerators().put(new KeyCodeCombination(KeyCode.LEFT, KeyCombination.ALT_DOWN),
+                this.navigator::goBack);
         scene.getAccelerators().put(new KeyCodeCombination(KeyCode.F, KeyCombination.SHORTCUT_DOWN),
                 shellController::focusSearch);
         scene.getAccelerators().put(new KeyCodeCombination(KeyCode.E, KeyCombination.SHORTCUT_DOWN),
                 shellController::focusSearch);
         scene.addEventFilter(MouseEvent.MOUSE_RELEASED, event -> {
             if (event.getButton() == MouseButton.BACK) {
-                navigator.goBack();
+                this.navigator.goBack();
                 event.consume();
             }
         });
     }
 
     private void restoreBounds() {
-        AppSettings.WindowBounds bounds = settings.getWindowBounds();
+        final var bounds = this.settings.getWindowBounds();
         if (bounds == null) {
-            stage.setWidth(1280);
-            stage.setHeight(820);
-            stage.centerOnScreen();
+            this.stage.setWidth(1280);
+            this.stage.setHeight(820);
+            this.stage.centerOnScreen();
         } else {
-            stage.setWidth(bounds.width());
-            stage.setHeight(bounds.height());
-            boolean visible = !Double.isNaN(bounds.x()) && !Screen.getScreensForRectangle(
+            this.stage.setWidth(bounds.width());
+            this.stage.setHeight(bounds.height());
+            final var visible = !Double.isNaN(bounds.x()) && !Screen.getScreensForRectangle(
                     new Rectangle2D(bounds.x(), bounds.y(), bounds.width(), bounds.height())).isEmpty();
             if (visible) {
-                stage.setX(bounds.x());
-                stage.setY(bounds.y());
+                this.stage.setX(bounds.x());
+                this.stage.setY(bounds.y());
             } else {
-                stage.centerOnScreen();
+                this.stage.centerOnScreen();
             }
-            stage.setMaximized(bounds.maximized());
+            this.stage.setMaximized(bounds.maximized());
         }
-        normalBounds = currentBounds();
+        this.normalBounds = currentBounds();
         // remember the bounds of the non-maximized window, so that they survive a maximized session
-        Runnable track = () -> {
-            if (!stage.isMaximized() && !stage.isIconified() && !stage.isFullScreen()) {
-                normalBounds = currentBounds();
+        final Runnable track = () -> {
+            if (!this.stage.isMaximized() && !this.stage.isIconified() && !this.stage.isFullScreen()) {
+                this.normalBounds = currentBounds();
             }
         };
-        stage.xProperty().addListener(o -> track.run());
-        stage.yProperty().addListener(o -> track.run());
-        stage.widthProperty().addListener(o -> track.run());
-        stage.heightProperty().addListener(o -> track.run());
+        this.stage.xProperty().subscribe(track);
+        this.stage.yProperty().subscribe(track);
+        this.stage.widthProperty().subscribe(track);
+        this.stage.heightProperty().subscribe(track);
     }
 
     private void storeBounds() {
-        AppSettings.WindowBounds bounds = stage.isMaximized() ? normalBounds : currentBounds();
+        final var bounds = this.stage.isMaximized() ? this.normalBounds : currentBounds();
         if (bounds != null) {
-            settings.setWindowBounds(new AppSettings.WindowBounds(bounds.x(), bounds.y(), bounds.width(),
-                    bounds.height(), stage.isMaximized()));
+            this.settings.setWindowBounds(new AppSettings.WindowBounds(bounds.x(), bounds.y(), bounds.width(),
+                    bounds.height(), this.stage.isMaximized()));
         }
     }
 
     private AppSettings.WindowBounds currentBounds() {
-        return new AppSettings.WindowBounds(stage.getX(), stage.getY(), stage.getWidth(), stage.getHeight(), false);
+        return new AppSettings.WindowBounds(this.stage.getX(), this.stage.getY(), this.stage.getWidth(),
+                this.stage.getHeight(), false);
     }
 }

@@ -1,6 +1,5 @@
 package name.ulbricht.javafx.gallery.pages.basicinput;
 
-import javafx.beans.InvalidationListener;
 import javafx.beans.binding.Bindings;
 import javafx.fxml.FXML;
 import javafx.geometry.Pos;
@@ -12,10 +11,8 @@ import javafx.scene.text.Font;
 import javafx.scene.text.FontPosture;
 import javafx.scene.text.FontWeight;
 
-/**
- * Demo page for {@link ToggleButton}: a standalone toggle, a segmented {@link ToggleGroup} and independent
- * formatting toggles.
- */
+/// Demo page for [ToggleButton]: a standalone toggle, a segmented [ToggleGroup] and independent
+/// formatting toggles.
 public class ToggleButtonController {
 
     @FXML
@@ -47,45 +44,45 @@ public class ToggleButtonController {
 
     @FXML
     private void initialize() {
-        simpleToggle.disableProperty().bind(disableSimple.selectedProperty());
-        simpleOutput.textProperty().bind(Bindings.when(simpleToggle.selectedProperty())
+        this.simpleToggle.disableProperty().bind(this.disableSimple.selectedProperty());
+        this.simpleOutput.textProperty().bind(Bindings.when(this.simpleToggle.selectedProperty())
                 .then("State: selected")
                 .otherwise("State: not selected"));
 
-        ToggleGroup group = new ToggleGroup();
-        alignLeft.setToggleGroup(group);
-        alignCenter.setToggleGroup(group);
-        alignRight.setToggleGroup(group);
-        alignLeft.setUserData(Pos.CENTER_LEFT);
-        alignCenter.setUserData(Pos.CENTER);
-        alignRight.setUserData(Pos.CENTER_RIGHT);
-        group.selectedToggleProperty().addListener((obs, oldToggle, newToggle) -> {
+        final var group = new ToggleGroup();
+        this.alignLeft.setToggleGroup(group);
+        this.alignCenter.setToggleGroup(group);
+        this.alignRight.setToggleGroup(group);
+        this.alignLeft.setUserData(Pos.CENTER_LEFT);
+        this.alignCenter.setUserData(Pos.CENTER);
+        this.alignRight.setUserData(Pos.CENTER_RIGHT);
+        group.selectedToggleProperty().subscribe((oldToggle, newToggle) -> {
             if (newToggle == null) {
-                if (requireSelection.isSelected() && oldToggle != null) {
+                if (this.requireSelection.isSelected() && oldToggle != null) {
                     oldToggle.setSelected(true);
                 } else {
-                    alignedText.setAlignment(Pos.CENTER_LEFT);
-                    groupOutput.setText("No button selected");
+                    this.alignedText.setAlignment(Pos.CENTER_LEFT);
+                    this.groupOutput.setText("No button selected");
                 }
                 return;
             }
-            alignedText.setAlignment((Pos) newToggle.getUserData());
-            groupOutput.setText("Selected: " + ((ToggleButton) newToggle).getText());
+            this.alignedText.setAlignment((Pos) newToggle.getUserData());
+            this.groupOutput.setText("Selected: " + ((ToggleButton) newToggle).getText());
         });
-        group.selectToggle(alignLeft);
+        group.selectToggle(this.alignLeft);
 
-        InvalidationListener formatting = obs -> updateFormatting();
-        boldToggle.selectedProperty().addListener(formatting);
-        italicToggle.selectedProperty().addListener(formatting);
-        underlineToggle.selectedProperty().addListener(formatting);
+        final Runnable formatting = () -> updateFormatting();
+        this.boldToggle.selectedProperty().subscribe(formatting);
+        this.italicToggle.selectedProperty().subscribe(formatting);
+        this.underlineToggle.selectedProperty().subscribe(formatting);
         updateFormatting();
     }
 
     private void updateFormatting() {
-        formattedText.setFont(Font.font(Font.getDefault().getFamily(),
-                boldToggle.isSelected() ? FontWeight.BOLD : FontWeight.NORMAL,
-                italicToggle.isSelected() ? FontPosture.ITALIC : FontPosture.REGULAR,
+        this.formattedText.setFont(Font.font(Font.getDefault().getFamily(),
+                this.boldToggle.isSelected() ? FontWeight.BOLD : FontWeight.NORMAL,
+                this.italicToggle.isSelected() ? FontPosture.ITALIC : FontPosture.REGULAR,
                 16));
-        formattedText.setUnderline(underlineToggle.isSelected());
+        this.formattedText.setUnderline(this.underlineToggle.isSelected());
     }
 }

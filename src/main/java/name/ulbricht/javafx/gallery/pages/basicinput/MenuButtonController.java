@@ -1,6 +1,5 @@
 package name.ulbricht.javafx.gallery.pages.basicinput;
 
-import javafx.beans.InvalidationListener;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.geometry.Side;
@@ -13,9 +12,7 @@ import javafx.scene.control.MenuItem;
 import javafx.scene.control.RadioMenuItem;
 import javafx.scene.control.ToggleGroup;
 
-/**
- * Demo page for {@link MenuButton}: simple commands, the different menu item types and a menu built at runtime.
- */
+/// Demo page for [MenuButton]: simple commands, the different menu item types and a menu built at runtime.
 public class MenuButtonController {
 
     @FXML
@@ -49,18 +46,18 @@ public class MenuButtonController {
 
     @FXML
     private void initialize() {
-        simpleMenuButton.disableProperty().bind(disableMenuButton.selectedProperty());
-        popupSide.getItems().setAll(Side.values());
-        popupSide.setValue(Side.BOTTOM);
-        simpleMenuButton.popupSideProperty().bind(popupSide.valueProperty());
+        this.simpleMenuButton.disableProperty().bind(this.disableMenuButton.selectedProperty());
+        this.popupSide.getItems().setAll(Side.values());
+        this.popupSide.setValue(Side.BOTTOM);
+        this.simpleMenuButton.popupSideProperty().bind(this.popupSide.valueProperty());
 
-        sortByName.setToggleGroup(sortGroup);
-        sortByDate.setToggleGroup(sortGroup);
-        sortBySize.setToggleGroup(sortGroup);
-        InvalidationListener update = obs -> updateViewOutput();
-        showStatusBar.selectedProperty().addListener(update);
-        showSidebar.selectedProperty().addListener(update);
-        sortGroup.selectedToggleProperty().addListener(update);
+        this.sortByName.setToggleGroup(this.sortGroup);
+        this.sortByDate.setToggleGroup(this.sortGroup);
+        this.sortBySize.setToggleGroup(this.sortGroup);
+        final Runnable update = () -> updateViewOutput();
+        this.showStatusBar.selectedProperty().subscribe(update);
+        this.showSidebar.selectedProperty().subscribe(update);
+        this.sortGroup.selectedToggleProperty().subscribe(update);
         updateViewOutput();
 
         onAddItem();
@@ -68,35 +65,35 @@ public class MenuButtonController {
     }
 
     @FXML
-    private void onSimpleItem(ActionEvent event) {
-        simpleOutput.setText("You clicked: " + ((MenuItem) event.getSource()).getText());
+    private void onSimpleItem(final ActionEvent event) {
+        this.simpleOutput.setText("You clicked: " + ((MenuItem) event.getSource()).getText());
     }
 
     @FXML
-    private void onZoom(ActionEvent event) {
-        zoom = ((MenuItem) event.getSource()).getText();
+    private void onZoom(final ActionEvent event) {
+        this.zoom = ((MenuItem) event.getSource()).getText();
         updateViewOutput();
     }
 
     @FXML
     private void onAddItem() {
-        fileCounter++;
-        MenuItem item = new MenuItem("Document " + fileCounter + ".txt");
-        item.setOnAction(e -> dynamicOutput.setText("Open " + item.getText()));
-        dynamicMenuButton.getItems().add(item);
-        dynamicOutput.setText(dynamicMenuButton.getItems().size() + " item(s) in the menu");
+        this.fileCounter++;
+        final var item = new MenuItem("Document " + this.fileCounter + ".txt");
+        item.setOnAction(_ -> this.dynamicOutput.setText("Open " + item.getText()));
+        this.dynamicMenuButton.getItems().add(item);
+        this.dynamicOutput.setText(this.dynamicMenuButton.getItems().size() + " item(s) in the menu");
     }
 
     @FXML
     private void onClearItems() {
-        dynamicMenuButton.getItems().clear();
-        dynamicOutput.setText("The menu is empty.");
+        this.dynamicMenuButton.getItems().clear();
+        this.dynamicOutput.setText("The menu is empty.");
     }
 
     private void updateViewOutput() {
-        String sort = sortGroup.getSelectedToggle() instanceof RadioMenuItem item ? item.getText() : "unsorted";
-        viewOutput.setText("Status bar: " + (showStatusBar.isSelected() ? "on" : "off")
-                + ", sidebar: " + (showSidebar.isSelected() ? "on" : "off")
-                + ", " + sort.toLowerCase() + ", zoom " + zoom);
+        final var sort = this.sortGroup.getSelectedToggle() instanceof RadioMenuItem item ? item.getText() : "unsorted";
+        this.viewOutput.setText("Status bar: " + (this.showStatusBar.isSelected() ? "on" : "off")
+                + ", sidebar: " + (this.showSidebar.isSelected() ? "on" : "off")
+                + ", " + sort.toLowerCase() + ", zoom " + this.zoom);
     }
 }

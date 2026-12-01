@@ -13,9 +13,7 @@ import javafx.scene.control.SpinnerValueFactory;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.TilePane;
 
-/**
- * Controller of the TilePane demo page: uniform tiles, tile alignment, fixed tile sizes and preferred columns.
- */
+/// Controller of the TilePane demo page: uniform tiles, tile alignment, fixed tile sizes and preferred columns.
 public class TilePaneController {
 
     private static final String[] ALT_CLASSES = {"", "alt-1", "alt-2", "alt-3"};
@@ -43,65 +41,66 @@ public class TilePaneController {
 
     @FXML
     private void initialize() {
-        for (int i = 0; i < 6; i++) {
+        for (var i = 0; i < 6; i++) {
             onAddTile();
         }
-        orientation.getItems().setAll(Orientation.values());
-        orientation.setValue(Orientation.HORIZONTAL);
-        tiles.orientationProperty().bind(orientation.valueProperty());
-        tileAlignment.getItems().setAll(Pos.values());
-        tileAlignment.setValue(Pos.CENTER);
-        tiles.tileAlignmentProperty().bind(tileAlignment.valueProperty());
-        tiles.hgapProperty().bind(gap.valueProperty());
-        tiles.vgapProperty().bind(gap.valueProperty());
-        gapLabel.textProperty().bind(Bindings.format("Horizontal and vertical gap: %.0f", gap.valueProperty()));
+        this.orientation.getItems().setAll(Orientation.values());
+        this.orientation.setValue(Orientation.HORIZONTAL);
+        this.tiles.orientationProperty().bind(this.orientation.valueProperty());
+        this.tileAlignment.getItems().setAll(Pos.values());
+        this.tileAlignment.setValue(Pos.CENTER);
+        this.tiles.tileAlignmentProperty().bind(this.tileAlignment.valueProperty());
+        this.tiles.hgapProperty().bind(this.gap.valueProperty());
+        this.tiles.vgapProperty().bind(this.gap.valueProperty());
+        this.gapLabel.textProperty()
+                .bind(Bindings.format("Horizontal and vertical gap: %.0f", this.gap.valueProperty()));
 
-        tileSize.disableProperty().bind(fixedTileSize.selectedProperty().not());
-        fixedTileSize.selectedProperty().addListener((obs, oldValue, fixed) -> {
+        this.tileSize.disableProperty().bind(this.fixedTileSize.selectedProperty().not());
+        this.fixedTileSize.selectedProperty().subscribe((_, fixed) -> {
             if (fixed) {
-                tiles.prefTileWidthProperty().bind(tileSize.valueProperty());
-                tiles.prefTileHeightProperty().bind(tileSize.valueProperty().multiply(0.6));
+                this.tiles.prefTileWidthProperty().bind(this.tileSize.valueProperty());
+                this.tiles.prefTileHeightProperty().bind(this.tileSize.valueProperty().multiply(0.6));
             } else {
-                tiles.prefTileWidthProperty().unbind();
-                tiles.prefTileHeightProperty().unbind();
-                tiles.setPrefTileWidth(Region.USE_COMPUTED_SIZE);
-                tiles.setPrefTileHeight(Region.USE_COMPUTED_SIZE);
+                this.tiles.prefTileWidthProperty().unbind();
+                this.tiles.prefTileHeightProperty().unbind();
+                this.tiles.setPrefTileWidth(Region.USE_COMPUTED_SIZE);
+                this.tiles.setPrefTileHeight(Region.USE_COMPUTED_SIZE);
             }
         });
 
-        for (int i = 1; i <= 12; i++) {
-            Label label = new Label(String.valueOf(i));
+        for (var i = 1; i <= 12; i++) {
+            final var label = new Label(String.valueOf(i));
             label.getStyleClass().add("demo-box");
-            String alt = ALT_CLASSES[i % ALT_CLASSES.length];
+            final var alt = ALT_CLASSES[i % ALT_CLASSES.length];
             if (!alt.isEmpty()) {
                 label.getStyleClass().add(alt);
             }
             label.setMaxSize(Double.MAX_VALUE, Double.MAX_VALUE);
-            columnTiles.getChildren().add(label);
+            this.columnTiles.getChildren().add(label);
         }
-        prefColumns.setValueFactory(new SpinnerValueFactory.IntegerSpinnerValueFactory(1, 8, 4));
-        columnTiles.prefColumnsProperty().bind(prefColumns.valueProperty());
+        this.prefColumns.setValueFactory(new SpinnerValueFactory.IntegerSpinnerValueFactory(1, 8, 4));
+        this.columnTiles.prefColumnsProperty().bind(this.prefColumns.valueProperty());
     }
 
     @FXML
     private void onAddTile() {
-        int index = tiles.getChildren().size();
+        final var index = this.tiles.getChildren().size();
         if (index >= 16) {
             return;
         }
-        Label label = new Label(TEXTS[index % TEXTS.length]);
+        final var label = new Label(TEXTS[index % TEXTS.length]);
         label.getStyleClass().add("demo-box");
-        String alt = ALT_CLASSES[index % ALT_CLASSES.length];
+        final var alt = ALT_CLASSES[index % ALT_CLASSES.length];
         if (!alt.isEmpty()) {
             label.getStyleClass().add(alt);
         }
-        tiles.getChildren().add(label);
+        this.tiles.getChildren().add(label);
     }
 
     @FXML
     private void onRemoveTile() {
-        if (!tiles.getChildren().isEmpty()) {
-            tiles.getChildren().removeLast();
+        if (!this.tiles.getChildren().isEmpty()) {
+            this.tiles.getChildren().removeLast();
         }
     }
 }

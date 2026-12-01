@@ -1,4 +1,2 @@
-/**
- * Demo page controllers of the category "Navigation".
- */
+/// Demo page controllers of the category "Navigation".
 package name.ulbricht.javafx.gallery.pages.navigation;

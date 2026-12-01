@@ -2,7 +2,7 @@ package name.ulbricht.javafx.gallery.pages.status;
 
 import javafx.concurrent.Task;
 
-/** Simulates work by sleeping in small steps and reporting the progress. */
+/// Simulates work by sleeping in small steps and reporting the progress.
 final class FakeWorkTask extends Task<Void> {
 
     private static final int STEPS = 100;
@@ -10,14 +10,14 @@ final class FakeWorkTask extends Task<Void> {
     @Override
     protected Void call() throws Exception {
         updateMessage("Preparing …");
-        for (int i = 1; i <= STEPS; i++) {
+        for (var i = 1; i <= STEPS; i++) {
             if (isCancelled()) {
                 updateMessage("Cancelled at " + (i - 1) + " %.");
                 return null;
             }
             try {
                 Thread.sleep(40);
-            } catch (InterruptedException e) {
+            } catch (final InterruptedException e) {
                 if (isCancelled()) {
                     updateMessage("Cancelled at " + (i - 1) + " %.");
                     return null;

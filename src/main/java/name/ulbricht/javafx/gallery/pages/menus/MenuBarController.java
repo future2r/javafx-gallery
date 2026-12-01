@@ -11,16 +11,13 @@ import javafx.scene.control.MenuBar;
 import javafx.scene.control.MenuItem;
 import javafx.scene.control.RadioMenuItem;
 import javafx.scene.control.Slider;
-import javafx.scene.control.Toggle;
 import javafx.scene.control.ToggleGroup;
 import javafx.scene.shape.SVGPath;
 
 import java.util.List;
 
-/**
- * Controller of the MenuBar demo page: simple menus with mnemonics, accelerators, check/radio items, sub menus and
- * custom menu items.
- */
+/// Controller of the MenuBar demo page: simple menus with mnemonics, accelerators, check/radio items, sub menus and
+/// custom menu items.
 public class MenuBarController {
 
     @FXML
@@ -87,69 +84,72 @@ public class MenuBarController {
     @FXML
     private void initialize() {
         // Example 1
-        editMenu.disableProperty().bind(disableEdit.selectedProperty());
-        pasteItem.disableProperty().bind(disablePaste.selectedProperty());
+        this.editMenu.disableProperty().bind(this.disableEdit.selectedProperty());
+        this.pasteItem.disableProperty().bind(this.disablePaste.selectedProperty());
         // MenuBar forbids a unidirectional binding of this property, so a listener is used instead.
-        useSystemMenuBar.selectedProperty().addListener(
-                (obs, oldValue, newValue) -> simpleMenuBar.setUseSystemMenuBar(newValue));
-        newItem.setGraphic(icon("M4 1h6l3 3v11H4z M10 1v3h3"));
-        undoItem.setGraphic(icon("M5 3L1 7l4 4V8h5a3 3 0 0 1 0 6H8v1h2a4 4 0 0 0 0-8H5z"));
-        cutItem.setGraphic(icon("M4 2l8 10M12 2L4 12M4 12a2 2 0 1 0 0.1 0M12 12a2 2 0 1 0 0.1 0"));
-        copyItem.setGraphic(icon("M5 1h8v10H5z M3 4v11h8v-1H4V4z"));
+        this.useSystemMenuBar.selectedProperty().subscribe(
+                (_, newValue) -> this.simpleMenuBar.setUseSystemMenuBar(newValue));
+        this.newItem.setGraphic(icon("M4 1h6l3 3v11H4z M10 1v3h3"));
+        this.undoItem.setGraphic(icon("M5 3L1 7l4 4V8h5a3 3 0 0 1 0 6H8v1h2a4 4 0 0 0 0-8H5z"));
+        this.cutItem.setGraphic(icon("M4 2l8 10M12 2L4 12M4 12a2 2 0 1 0 0.1 0M12 12a2 2 0 1 0 0.1 0"));
+        this.copyItem.setGraphic(icon("M5 1h8v10H5z M3 4v11h8v-1H4V4z"));
 
         // Example 2
-        List.of(smallItem, mediumItem, largeItem).forEach(item -> item.setToggleGroup(iconSizeGroup));
-        statusBarItem.selectedProperty().addListener((obs, oldValue, newValue) -> updateViewOutput());
-        wordWrapItem.selectedProperty().addListener((obs, oldValue, newValue) -> updateViewOutput());
-        iconSizeGroup.selectedToggleProperty().addListener((obs, oldValue, newValue) -> updateViewOutput());
+        List.of(this.smallItem, this.mediumItem, this.largeItem)
+                .forEach(item -> item.setToggleGroup(this.iconSizeGroup));
+        this.statusBarItem.selectedProperty().subscribe((_, _) -> updateViewOutput());
+        this.wordWrapItem.selectedProperty().subscribe((_, _) -> updateViewOutput());
+        this.iconSizeGroup.selectedToggleProperty().subscribe((_, _) -> updateViewOutput());
         updateViewOutput();
 
         // Example 3
-        circleItem.setGraphic(icon("M8 2a6 6 0 1 0 0.01 0z"));
-        rectangleItem.setGraphic(icon("M2 4h12v8H2z"));
-        starItem.setGraphic(icon("M8 1l2 5h5l-4 3 2 6-5-4-5 4 2-6-4-3h5z"));
-        for (String file : List.of("Report.docx", "Budget 2026.xlsx", "Notes.txt")) {
-            MenuItem item = new MenuItem(file);
+        this.circleItem.setGraphic(icon("M8 2a6 6 0 1 0 0.01 0z"));
+        this.rectangleItem.setGraphic(icon("M2 4h12v8H2z"));
+        this.starItem.setGraphic(icon("M8 1l2 5h5l-4 3 2 6-5-4-5 4 2-6-4-3h5z"));
+        for (final var file : List.of("Report.docx", "Budget 2026.xlsx", "Notes.txt")) {
+            final var item = new MenuItem(file);
             item.setMnemonicParsing(false);
-            item.setOnAction(e -> insertOutput.setText("Opened recent file: " + file));
-            recentMenu.getItems().add(item);
+            item.setOnAction(_ -> this.insertOutput.setText("Opened recent file: " + file));
+            this.recentMenu.getItems().add(item);
         }
-        zoomValue.textProperty().bind(zoomSlider.valueProperty().asString("%.0f %%"));
-        zoomSlider.valueProperty().addListener(
-                (obs, oldValue, newValue) -> insertOutput.setText("Zoom: %.0f %%".formatted(newValue.doubleValue())));
+        this.zoomValue.textProperty().bind(this.zoomSlider.valueProperty().asString("%.0f %%"));
+        this.zoomSlider.valueProperty().subscribe(
+                (_, newValue) -> this.insertOutput.setText("Zoom: %.0f %%".formatted(newValue.doubleValue())));
     }
 
     @FXML
-    private void onMenuItem(ActionEvent event) {
-        MenuItem item = (MenuItem) event.getSource();
-        simpleOutput.setText("You clicked: " + plainText(item));
+    private void onMenuItem(final ActionEvent event) {
+        final var item = (MenuItem) event.getSource();
+        this.simpleOutput.setText("You clicked: " + plainText(item));
     }
 
     @FXML
-    private void onFormatItem(ActionEvent event) {
-        MenuItem item = (MenuItem) event.getSource();
-        String accelerator = item.getAccelerator() == null ? "" : " (" + item.getAccelerator().getDisplayText() + ")";
-        formatOutput.setText("Invoked: " + plainText(item) + accelerator);
+    private void onFormatItem(final ActionEvent event) {
+        final var item = (MenuItem) event.getSource();
+        final var accelerator = item.getAccelerator() == null
+                ? ""
+                : " (" + item.getAccelerator().getDisplayText() + ")";
+        this.formatOutput.setText("Invoked: " + plainText(item) + accelerator);
     }
 
     @FXML
-    private void onInsertItem(ActionEvent event) {
-        insertOutput.setText("Inserted: " + plainText((MenuItem) event.getSource()));
+    private void onInsertItem(final ActionEvent event) {
+        this.insertOutput.setText("Inserted: " + plainText((MenuItem) event.getSource()));
     }
 
     private void updateViewOutput() {
-        Toggle selected = iconSizeGroup.getSelectedToggle();
-        String size = selected instanceof MenuItem item ? plainText(item) : "none";
-        viewOutput.setText("Status bar: %s · Word wrap: %s · %s".formatted(
-                statusBarItem.isSelected() ? "on" : "off", wordWrapItem.isSelected() ? "on" : "off", size));
+        final var selected = this.iconSizeGroup.getSelectedToggle();
+        final var size = selected instanceof MenuItem item ? plainText(item) : "none";
+        this.viewOutput.setText("Status bar: %s · Word wrap: %s · %s".formatted(
+                this.statusBarItem.isSelected() ? "on" : "off", this.wordWrapItem.isSelected() ? "on" : "off", size));
     }
 
-    private static String plainText(MenuItem item) {
+    private static String plainText(final MenuItem item) {
         return item.getText().replace("_", "");
     }
 
-    private static Node icon(String content) {
-        SVGPath path = new SVGPath();
+    private static Node icon(final String content) {
+        final var path = new SVGPath();
         path.setContent(content);
         path.setStyle("-fx-fill: transparent; -fx-stroke: -fx-text-base-color; -fx-stroke-width: 1.2;");
         return path;

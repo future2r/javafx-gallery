@@ -14,10 +14,8 @@ import javafx.scene.shape.Rectangle;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-/**
- * Demo page for {@link SplitMenuButton}: a color button remembering the last choice and a save button with a
- * default command.
- */
+/// Demo page for [SplitMenuButton]: a color button remembering the last choice and a save button with a
+/// default command.
 public class SplitMenuButtonController {
 
     private static final Map<String, Color> COLORS = new LinkedHashMap<>();
@@ -49,27 +47,27 @@ public class SplitMenuButtonController {
 
     @FXML
     private void initialize() {
-        colorButton.disableProperty().bind(disableButton.selectedProperty());
-        popupSide.getItems().setAll(Side.values());
-        popupSide.setValue(Side.BOTTOM);
-        colorButton.popupSideProperty().bind(popupSide.valueProperty());
+        this.colorButton.disableProperty().bind(this.disableButton.selectedProperty());
+        this.popupSide.getItems().setAll(Side.values());
+        this.popupSide.setValue(Side.BOTTOM);
+        this.colorButton.popupSideProperty().bind(this.popupSide.valueProperty());
 
         COLORS.forEach((name, color) -> {
-            Rectangle swatch = new Rectangle(14, 14, color);
-            MenuItem item = new MenuItem(name, swatch);
-            item.setOnAction(e -> {
-                currentColor = name;
-                currentSwatch.setFill(color);
+            final var swatch = new Rectangle(14, 14, color);
+            final var item = new MenuItem(name, swatch);
+            item.setOnAction(_ -> {
+                this.currentColor = name;
+                this.currentSwatch.setFill(color);
                 applyColor();
             });
-            colorButton.getItems().add(item);
+            this.colorButton.getItems().add(item);
         });
-        currentSwatch.setFill(COLORS.get(currentColor));
-        colorButton.setGraphic(currentSwatch);
-        colorTarget.setFill(Color.TRANSPARENT);
-        colorTarget.setStroke(Color.GRAY);
-        colorTarget.getStrokeDashArray().setAll(4.0, 4.0);
-        colorOutput.setText("Current color: " + currentColor);
+        this.currentSwatch.setFill(COLORS.get(this.currentColor));
+        this.colorButton.setGraphic(this.currentSwatch);
+        this.colorTarget.setFill(Color.TRANSPARENT);
+        this.colorTarget.setStroke(Color.GRAY);
+        this.colorTarget.getStrokeDashArray().setAll(4.0, 4.0);
+        this.colorOutput.setText("Current color: " + this.currentColor);
     }
 
     @FXML
@@ -78,17 +76,17 @@ public class SplitMenuButtonController {
     }
 
     private void applyColor() {
-        colorTarget.setFill(COLORS.get(currentColor));
-        colorOutput.setText("Applied: " + currentColor);
+        this.colorTarget.setFill(COLORS.get(this.currentColor));
+        this.colorOutput.setText("Applied: " + this.currentColor);
     }
 
     @FXML
     private void onSave() {
-        saveOutput.setText("Main part clicked: Save");
+        this.saveOutput.setText("Main part clicked: Save");
     }
 
     @FXML
-    private void onSaveItem(ActionEvent event) {
-        saveOutput.setText("Menu item clicked: " + ((MenuItem) event.getSource()).getText());
+    private void onSaveItem(final ActionEvent event) {
+        this.saveOutput.setText("Menu item clicked: " + ((MenuItem) event.getSource()).getText());
     }
 }

@@ -12,21 +12,19 @@ import javafx.scene.layout.StackPane;
 import javafx.geometry.Pos;
 import javafx.scene.layout.VBox;
 
-/**
- * One example section of a demo page: a title, an optional description, the example content and an optional
- * options panel on the right side whose controls change the example live.
- *
- * <pre>{@code
- * <Example title="A simple Button with text content">
- *     <Button fx:id="button" text="Standard JavaFX button"/>
- *     <options>
- *         <VBox><CheckBox fx:id="disable" text="Disable button"/></VBox>
- *     </options>
- * </Example>
- * }</pre>
- */
+/// One example section of a demo page: a title, an optional description, the example content and an optional
+/// options panel on the right side whose controls change the example live.
+///
+/// ```
+/// <Example title="A simple Button with text content">
+///     <Button fx:id="button" text="Standard JavaFX button"/>
+///     <options>
+///         <VBox><CheckBox fx:id="disable" text="Disable button"/></VBox>
+///     </options>
+/// </Example>
+/// ```
 @DefaultProperty("content")
-public class Example extends VBox {
+public final class Example extends VBox {
 
     private final Label titleLabel = new Label();
     private final Label descriptionLabel = new Label();
@@ -36,35 +34,36 @@ public class Example extends VBox {
     private final ObjectProperty<Node> content = new SimpleObjectProperty<>(this, "content");
     private final ObjectProperty<Node> options = new SimpleObjectProperty<>(this, "options");
 
+    /// Creates an empty example; title, description, content and options are usually set from FXML.
     public Example() {
         getStyleClass().add("example");
-        titleLabel.getStyleClass().add("example-title");
-        titleLabel.setWrapText(true);
-        descriptionLabel.getStyleClass().add("example-description");
-        descriptionLabel.setWrapText(true);
-        descriptionLabel.managedProperty().bind(descriptionLabel.textProperty().isNotEmpty());
-        descriptionLabel.visibleProperty().bind(descriptionLabel.managedProperty());
+        this.titleLabel.getStyleClass().add("example-title");
+        this.titleLabel.setWrapText(true);
+        this.descriptionLabel.getStyleClass().add("example-description");
+        this.descriptionLabel.setWrapText(true);
+        this.descriptionLabel.managedProperty().bind(this.descriptionLabel.textProperty().isNotEmpty());
+        this.descriptionLabel.visibleProperty().bind(this.descriptionLabel.managedProperty());
 
-        contentHolder.getStyleClass().add("example-content");
-        contentHolder.setAlignment(Pos.TOP_LEFT);
-        HBox.setHgrow(contentHolder, Priority.ALWAYS);
-        contentHolder.setMinWidth(0);
+        this.contentHolder.getStyleClass().add("example-content");
+        this.contentHolder.setAlignment(Pos.TOP_LEFT);
+        HBox.setHgrow(this.contentHolder, Priority.ALWAYS);
+        this.contentHolder.setMinWidth(0);
 
-        optionsHolder.getStyleClass().add("example-options");
-        optionsHolder.setAlignment(Pos.TOP_LEFT);
-        optionsHolder.managedProperty().bind(options.isNotNull());
-        optionsHolder.visibleProperty().bind(options.isNotNull());
+        this.optionsHolder.getStyleClass().add("example-options");
+        this.optionsHolder.setAlignment(Pos.TOP_LEFT);
+        this.optionsHolder.managedProperty().bind(this.options.isNotNull());
+        this.optionsHolder.visibleProperty().bind(this.options.isNotNull());
 
-        HBox card = new HBox(contentHolder, optionsHolder);
+        final var card = new HBox(this.contentHolder, this.optionsHolder);
         card.getStyleClass().add("example-card");
 
-        getChildren().addAll(titleLabel, descriptionLabel, card);
+        getChildren().addAll(this.titleLabel, this.descriptionLabel, card);
 
-        content.addListener((obs, oldNode, newNode) -> setHolderContent(contentHolder, newNode));
-        options.addListener((obs, oldNode, newNode) -> setHolderContent(optionsHolder, newNode));
+        this.content.subscribe((_, newNode) -> setHolderContent(this.contentHolder, newNode));
+        this.options.subscribe((_, newNode) -> setHolderContent(this.optionsHolder, newNode));
     }
 
-    private static void setHolderContent(StackPane holder, Node node) {
+    private static void setHolderContent(final StackPane holder, final Node node) {
         if (node == null) {
             holder.getChildren().clear();
         } else {
@@ -72,51 +71,75 @@ public class Example extends VBox {
         }
     }
 
-    public final StringProperty titleProperty() {
-        return titleLabel.textProperty();
+    /// The title shown above the example.
+    ///
+    /// @return the title property
+    public StringProperty titleProperty() {
+        return this.titleLabel.textProperty();
     }
 
-    public final String getTitle() {
-        return titleLabel.getText();
+    public String getTitle() {
+        return this.titleLabel.getText();
     }
 
-    public final void setTitle(String value) {
-        titleLabel.setText(value);
+    /// Sets the title.
+    ///
+    /// @param value the new title
+    public void setTitle(final String value) {
+        this.titleLabel.setText(value);
     }
 
-    public final StringProperty descriptionProperty() {
-        return descriptionLabel.textProperty();
+    /// The optional description shown below the title; empty hides it.
+    ///
+    /// @return the description property
+    public StringProperty descriptionProperty() {
+        return this.descriptionLabel.textProperty();
     }
 
-    public final String getDescription() {
-        return descriptionLabel.getText();
+    public String getDescription() {
+        return this.descriptionLabel.getText();
     }
 
-    public final void setDescription(String value) {
-        descriptionLabel.setText(value);
+    /// Sets the description.
+    ///
+    /// @param value the new description
+    public void setDescription(final String value) {
+        this.descriptionLabel.setText(value);
     }
 
-    public final ObjectProperty<Node> contentProperty() {
-        return content;
+    /// The example content, shown on the left side of the card.
+    ///
+    /// @return the content property
+    public ObjectProperty<Node> contentProperty() {
+        return this.content;
     }
 
-    public final Node getContent() {
-        return content.get();
+    public Node getContent() {
+        return this.content.get();
     }
 
-    public final void setContent(Node value) {
-        content.set(value);
+    /// Sets the content.
+    ///
+    /// @param value the new content
+    public void setContent(final Node value) {
+        this.content.set(value);
     }
 
-    public final ObjectProperty<Node> optionsProperty() {
-        return options;
+    /// The optional options panel, shown on the right side of the card.
+    ///
+    /// @return the options property
+    public ObjectProperty<Node> optionsProperty() {
+        return this.options;
     }
 
-    public final Node getOptions() {
-        return options.get();
+    public Node getOptions() {
+        return this.options.get();
     }
 
-    public final void setOptions(Node value) {
-        options.set(value);
+    /// Sets the options.
+    ///
+    /// @param value the new options
+    public void setOptions(final Node value) {
+        this.options.set(value);
     }
 }

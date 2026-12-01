@@ -14,9 +14,7 @@ import javafx.scene.layout.BorderPane;
 
 import java.util.List;
 
-/**
- * Controller of the BorderPane demo page: toggling the five regions and a typical application layout.
- */
+/// Controller of the BorderPane demo page: toggling the five regions and a typical application layout.
 public class BorderPaneController {
 
     @FXML
@@ -55,34 +53,35 @@ public class BorderPaneController {
 
     @FXML
     private void initialize() {
-        bindRegion(showTop, regionsPane.topProperty(), topBox);
-        bindRegion(showLeft, regionsPane.leftProperty(), leftBox);
-        bindRegion(showCenter, regionsPane.centerProperty(), centerBox);
-        bindRegion(showRight, regionsPane.rightProperty(), rightBox);
-        bindRegion(showBottom, regionsPane.bottomProperty(), bottomBox);
+        bindRegion(this.showTop, this.regionsPane.topProperty(), this.topBox);
+        bindRegion(this.showLeft, this.regionsPane.leftProperty(), this.leftBox);
+        bindRegion(this.showCenter, this.regionsPane.centerProperty(), this.centerBox);
+        bindRegion(this.showRight, this.regionsPane.rightProperty(), this.rightBox);
+        bindRegion(this.showBottom, this.regionsPane.bottomProperty(), this.bottomBox);
 
-        marginLabel.textProperty().bind(Bindings.format("Margin of all regions: %.0f", margin.valueProperty()));
-        margin.valueProperty().addListener((obs, oldValue, value) -> {
-            Insets insets = new Insets(value.doubleValue());
-            for (Node node : List.of(topBox, leftBox, centerBox, rightBox, bottomBox)) {
+        this.marginLabel.textProperty()
+                .bind(Bindings.format("Margin of all regions: %.0f", this.margin.valueProperty()));
+        this.margin.valueProperty().subscribe((_, value) -> {
+            final var insets = new Insets(value.doubleValue());
+            for (final Node node : List.of(this.topBox, this.leftBox, this.centerBox, this.rightBox, this.bottomBox)) {
                 BorderPane.setMargin(node, insets);
             }
         });
 
-        navigationList.getItems().setAll("Inbox", "Drafts", "Sent", "Archive", "Trash");
-        navigationList.getSelectionModel().selectedItemProperty().addListener((obs, oldItem, item) -> {
+        this.navigationList.getItems().setAll("Inbox", "Drafts", "Sent", "Archive", "Trash");
+        this.navigationList.getSelectionModel().selectedItemProperty().subscribe((_, item) -> {
             if (item != null) {
-                editor.setText("Content of \"" + item + "\" would be shown here.");
+                this.editor.setText("Content of \"" + item + "\" would be shown here.");
             }
         });
-        navigationList.getSelectionModel().selectFirst();
-        statusLabel.textProperty().bind(Bindings.createStringBinding(
-                () -> "Characters: " + editor.getLength() + "   Folder: "
-                        + navigationList.getSelectionModel().getSelectedItem(),
-                editor.lengthProperty(), navigationList.getSelectionModel().selectedItemProperty()));
+        this.navigationList.getSelectionModel().selectFirst();
+        this.statusLabel.textProperty().bind(Bindings.createStringBinding(
+                () -> "Characters: " + this.editor.getLength() + "   Folder: "
+                        + this.navigationList.getSelectionModel().getSelectedItem(),
+                this.editor.lengthProperty(), this.navigationList.getSelectionModel().selectedItemProperty()));
     }
 
-    private static void bindRegion(CheckBox toggle, ObjectProperty<Node> region, Node node) {
-        toggle.selectedProperty().addListener((obs, oldValue, show) -> region.set(show ? node : null));
+    private static void bindRegion(final CheckBox toggle, final ObjectProperty<Node> region, final Node node) {
+        toggle.selectedProperty().subscribe((_, show) -> region.set(show ? node : null));
     }
 }

@@ -1,16 +1,23 @@
 package name.ulbricht.javafx.gallery.catalog;
 
-import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 
-import static name.ulbricht.javafx.gallery.catalog.Category.*;
+import static name.ulbricht.javafx.gallery.catalog.Category.BASIC_INPUT;
+import static name.ulbricht.javafx.gallery.catalog.Category.CHARTS;
+import static name.ulbricht.javafx.gallery.catalog.Category.COLLECTIONS;
+import static name.ulbricht.javafx.gallery.catalog.Category.DIALOGS_FLYOUTS;
+import static name.ulbricht.javafx.gallery.catalog.Category.LAYOUT;
+import static name.ulbricht.javafx.gallery.catalog.Category.MEDIA_WEB;
+import static name.ulbricht.javafx.gallery.catalog.Category.MENUS_TOOLBARS;
+import static name.ulbricht.javafx.gallery.catalog.Category.NAVIGATION;
+import static name.ulbricht.javafx.gallery.catalog.Category.SHAPES_GRAPHICS;
+import static name.ulbricht.javafx.gallery.catalog.Category.STATUS_INFO;
+import static name.ulbricht.javafx.gallery.catalog.Category.STYLING_MOTION;
+import static name.ulbricht.javafx.gallery.catalog.Category.TEXT;
 
-/**
- * The single source of truth for all demo pages of the gallery.
- */
+/// The single source of truth for all demo pages of the gallery.
 public final class GalleryCatalog {
 
     private static final String CONTROLS = "javafx.controls";
@@ -26,13 +33,16 @@ public final class GalleryCatalog {
             // --- Basic input -------------------------------------------------------------------------------
             page("button", "Button", BASIC_INPUT, "basicinput/Button.fxml", CONTROLS, CTL + "Button",
                     "A button gives the user a way to trigger an immediate action.", "click", "command", "action"),
-            page("toggle-button", "ToggleButton", BASIC_INPUT, "basicinput/ToggleButton.fxml", CONTROLS, CTL + "ToggleButton",
-                    "A button that can be switched between selected and unselected, optionally as part of a ToggleGroup.",
+            page("toggle-button", "ToggleButton", BASIC_INPUT, "basicinput/ToggleButton.fxml", CONTROLS,
+                    CTL + "ToggleButton",
+                    "A button that can be switched between selected and unselected, optionally as part of a "
+                            + "ToggleGroup.",
                     "toggle", "switch", "segmented"),
             page("check-box", "CheckBox", BASIC_INPUT, "basicinput/CheckBox.fxml", CONTROLS, CTL + "CheckBox",
                     "A check box is used to select or deselect action items; it supports an indeterminate state.",
                     "tri-state", "indeterminate", "option"),
-            page("radio-button", "RadioButton", BASIC_INPUT, "basicinput/RadioButton.fxml", CONTROLS, CTL + "RadioButton",
+            page("radio-button", "RadioButton", BASIC_INPUT, "basicinput/RadioButton.fxml", CONTROLS,
+                    CTL + "RadioButton",
                     "Radio buttons let users select one option from a group of mutually exclusive options.",
                     "option", "toggle group", "exclusive"),
             page("hyperlink", "Hyperlink", BASIC_INPUT, "basicinput/Hyperlink.fxml", CONTROLS, CTL + "Hyperlink",
@@ -44,7 +54,8 @@ public final class GalleryCatalog {
             page("spinner", "Spinner", BASIC_INPUT, "basicinput/Spinner.fxml", CONTROLS, CTL + "Spinner",
                     "A single-line text field that lets the user step through an ordered sequence of values.",
                     "number", "numeric", "up down", "stepper"),
-            page("color-picker", "ColorPicker", BASIC_INPUT, "basicinput/ColorPicker.fxml", CONTROLS, CTL + "ColorPicker",
+            page("color-picker", "ColorPicker", BASIC_INPUT, "basicinput/ColorPicker.fxml", CONTROLS,
+                    CTL + "ColorPicker",
                     "A control that lets the user pick a color from a palette or define a custom color.",
                     "colour", "palette", "rgb"),
             page("date-picker", "DatePicker", BASIC_INPUT, "basicinput/DatePicker.fxml", CONTROLS, CTL + "DatePicker",
@@ -166,8 +177,8 @@ public final class GalleryCatalog {
             page("popup", "Popup", DIALOGS_FLYOUTS, "dialogs/Popup.fxml", GRAPHICS, "javafx.stage.Popup",
                     "A lightweight window without decorations, e.g. for flyouts and teaching tips.",
                     "flyout", "teaching tip", "popover", "overlay"),
-            page("file-chooser", "FileChooser & DirectoryChooser", DIALOGS_FLYOUTS, "dialogs/FileChooser.fxml", GRAPHICS,
-                    "javafx.stage.FileChooser",
+            page("file-chooser", "FileChooser & DirectoryChooser", DIALOGS_FLYOUTS, "dialogs/FileChooser.fxml",
+                    GRAPHICS, "javafx.stage.FileChooser",
                     "Native dialogs for opening and saving files and selecting directories.",
                     "file picker", "open", "save", "folder", "directory"),
 
@@ -225,7 +236,8 @@ public final class GalleryCatalog {
 
             // --- Shapes & graphics -------------------------------------------------------------------------
             page("shapes", "2D shapes", SHAPES_GRAPHICS, "shapes/Shapes.fxml", GRAPHICS, "javafx.scene.shape.Shape",
-                    "Rectangles, circles, ellipses, lines, polygons, arcs, curves, paths and text as scene graph nodes.",
+                    "Rectangles, circles, ellipses, lines, polygons, arcs, curves, paths and text as scene graph "
+                            + "nodes.",
                     "shape", "rectangle", "circle", "path", "svg", "polygon", "stroke", "fill"),
             page("canvas", "Canvas", SHAPES_GRAPHICS, "shapes/Canvas.fxml", GRAPHICS, "javafx.scene.canvas.Canvas",
                     "An immediate mode drawing surface rendered through a GraphicsContext.",
@@ -240,7 +252,8 @@ public final class GalleryCatalog {
                     "shadow", "blur", "glow", "reflection", "color adjust"),
             page("transitions", "Transitions", STYLING_MOTION, "styling/Transitions.fxml", GRAPHICS,
                     "javafx.animation.Transition",
-                    "Ready-made animations for fading, moving, rotating, scaling and more – sequentially or in parallel.",
+                    "Ready-made animations for fading, moving, rotating, scaling and more – sequentially or in "
+                            + "parallel.",
                     "animation", "fade", "translate", "rotate", "scale", "motion"),
             page("timeline", "Timeline", STYLING_MOTION, "styling/Timeline.fxml", GRAPHICS, "javafx.animation.Timeline",
                     "Key frame based animations of arbitrary properties with interpolators.",
@@ -253,34 +266,50 @@ public final class GalleryCatalog {
     private GalleryCatalog() {
     }
 
-    /** All pages in catalog order. */
+    /// Returns all pages.
+    ///
+    /// @return all pages in catalog order
     public static List<ControlPage> all() {
         return PAGES;
     }
 
-    /** Pages of the given category (including pages listed under several categories). */
-    public static List<ControlPage> byCategory(Category category) {
+    /// Returns the pages of a category, including pages listed under several categories.
+    ///
+    /// @param category the category
+    /// @return the pages of the category in catalog order
+    public static List<ControlPage> byCategory(final Category category) {
         return PAGES.stream().filter(p -> p.categories().contains(category)).toList();
     }
 
-    public static Optional<ControlPage> byId(String id) {
+    /// Looks up a page by its id.
+    ///
+    /// @param id the page id
+    /// @return the page, or empty if there is no page with this id
+    public static Optional<ControlPage> byId(final String id) {
         return PAGES.stream().filter(p -> p.id().equals(id)).findFirst();
     }
 
-    /** Pages matching the query, sorted by title. */
-    public static List<ControlPage> search(String query) {
-        List<ControlPage> result = new ArrayList<>(PAGES.stream().filter(p -> p.matches(query)).toList());
-        result.sort(Comparator.comparing(ControlPage::title, String.CASE_INSENSITIVE_ORDER));
-        return result;
+    /// Searches the pages, see [ControlPage#matches(String)].
+    ///
+    /// @param query the search text; blank matches all pages
+    /// @return the matching pages as an unmodifiable list, sorted by title (case-insensitive; pages with equal titles
+    ///         keep their catalog order)
+    public static List<ControlPage> search(final String query) {
+        return PAGES.stream()
+                .filter(p -> p.matches(query))
+                .sorted(Comparator.comparing(ControlPage::title, String.CASE_INSENSITIVE_ORDER))
+                .toList();
     }
 
-    private static ControlPage page(String id, String title, Category category, String fxml, String module,
-                                    String apiClass, String description, String... keywords) {
+    private static ControlPage page(final String id, final String title, final Category category,
+                                    final String fxml, final String module,
+                                    final String apiClass, final String description, final String... keywords) {
         return page(id, title, List.of(category), fxml, module, apiClass, description, keywords);
     }
 
-    private static ControlPage page(String id, String title, List<Category> categories, String fxml, String module,
-                                    String apiClass, String description, String... keywords) {
-        return new ControlPage(id, title, categories, description, fxml, module, apiClass, Arrays.asList(keywords));
+    private static ControlPage page(final String id, final String title, final List<Category> categories,
+                                    final String fxml, final String module,
+                                    final String apiClass, final String description, final String... keywords) {
+        return new ControlPage(id, title, categories, description, fxml, module, apiClass, List.of(keywords));
     }
 }

@@ -9,6 +9,7 @@ import javafx.scene.control.ContentDisplay;
 import javafx.scene.control.Label;
 import javafx.scene.shape.SVGPath;
 
+/// Demo page for [Button]: a simple button, a button with an icon and the default and cancel buttons.
 public class ButtonController {
 
     @FXML
@@ -31,32 +32,32 @@ public class ButtonController {
 
     @FXML
     private void initialize() {
-        simpleButton.disableProperty().bind(disableSimple.selectedProperty());
+        this.simpleButton.disableProperty().bind(this.disableSimple.selectedProperty());
 
-        SVGPath heart = new SVGPath();
+        final var heart = new SVGPath();
         heart.setContent("M8 14s-6-3.8-6-8a3.5 3.5 0 0 1 6-2.4A3.5 3.5 0 0 1 14 6c0 4.2-6 8-6 8z");
         heart.setStyle("-fx-fill: #d9534f;");
-        graphicButton.setGraphic(heart);
+        this.graphicButton.setGraphic(heart);
 
-        contentDisplay.getItems().setAll(ContentDisplay.values());
-        contentDisplay.setValue(ContentDisplay.LEFT);
-        graphicButton.contentDisplayProperty().bind(contentDisplay.valueProperty());
+        this.contentDisplay.getItems().setAll(ContentDisplay.values());
+        this.contentDisplay.setValue(ContentDisplay.LEFT);
+        this.graphicButton.contentDisplayProperty().bind(this.contentDisplay.valueProperty());
     }
 
     @FXML
     private void onSimpleButton() {
-        clicks++;
-        simpleOutput.setText("You clicked: Button 1 (" + clicks + "×)");
+        this.clicks++;
+        this.simpleOutput.setText("You clicked: Button 1 (" + this.clicks + "×)");
     }
 
     @FXML
-    private void onDefaultOrCancel(ActionEvent event) {
-        defaultOutput.setText("Fired: " + ((Button) event.getSource()).getText());
+    private void onDefaultOrCancel(final ActionEvent event) {
+        this.defaultOutput.setText("Fired: " + ((Button) event.getSource()).getText());
     }
 
     @FXML
     private void onGraphicButton() {
-        likes++;
-        graphicOutput.setText(likes + (likes == 1 ? " like" : " likes"));
+        this.likes++;
+        this.graphicOutput.setText(this.likes + (this.likes == 1 ? " like" : " likes"));
     }
 }

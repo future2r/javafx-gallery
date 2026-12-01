@@ -1,9 +1,7 @@
 package name.ulbricht.javafx.gallery.pages.text;
 
-import javafx.beans.InvalidationListener;
 import javafx.fxml.FXML;
 import javafx.scene.control.CheckBox;
-import javafx.scene.control.IndexRange;
 import javafx.scene.control.Label;
 import javafx.scene.control.Slider;
 import javafx.scene.control.TextArea;
@@ -12,9 +10,7 @@ import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Locale;
 
-/**
- * Demo page for {@link TextArea}: wrapping and editability, font size and programmatic editing.
- */
+/// Demo page for [TextArea]: wrapping and editability, font size and programmatic editing.
 public class TextAreaController {
 
     private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("HH:mm:ss");
@@ -44,77 +40,75 @@ public class TextAreaController {
 
     @FXML
     private void initialize() {
-        simpleArea.wrapTextProperty().bind(wrapText.selectedProperty());
-        simpleArea.editableProperty().bind(editable.selectedProperty());
-        simpleArea.disableProperty().bind(disableArea.selectedProperty());
-        simpleArea.textProperty().addListener(obs -> updateSimpleOutput());
-        updateSimpleOutput();
+        this.simpleArea.wrapTextProperty().bind(this.wrapText.selectedProperty());
+        this.simpleArea.editableProperty().bind(this.editable.selectedProperty());
+        this.simpleArea.disableProperty().bind(this.disableArea.selectedProperty());
+        this.simpleArea.textProperty().subscribe(_ -> updateSimpleOutput());
 
-        fontSize.valueProperty().addListener(obs -> applyFontSize());
-        applyFontSize();
+        this.fontSize.valueProperty().subscribe(_ -> applyFontSize());
 
-        InvalidationListener caretListener = obs -> updateEditOutput();
-        editArea.caretPositionProperty().addListener(caretListener);
-        editArea.selectionProperty().addListener(caretListener);
+        final Runnable caretListener = () -> updateEditOutput();
+        this.editArea.caretPositionProperty().subscribe(caretListener);
+        this.editArea.selectionProperty().subscribe(caretListener);
         updateEditOutput();
     }
 
     private void updateSimpleOutput() {
-        String text = simpleArea.getText();
-        long lines = text.isEmpty() ? 0 : text.lines().count();
-        simpleOutput.setText(text.length() + " characters, " + lines + " line(s)");
+        final var text = this.simpleArea.getText();
+        final var lines = text.isEmpty() ? 0 : text.lines().count();
+        this.simpleOutput.setText(text.length() + " characters, " + lines + " line(s)");
     }
 
     private void applyFontSize() {
-        int size = (int) Math.round(fontSize.getValue());
-        fontArea.setStyle("-fx-font-size: " + size + "px;");
-        fontSizeTitle.setText("Font size: " + size + " px");
+        final var size = (int) Math.round(this.fontSize.getValue());
+        this.fontArea.setStyle("-fx-font-size: " + size + "px;");
+        this.fontSizeTitle.setText("Font size: " + size + " px");
     }
 
     private void updateEditOutput() {
-        IndexRange selection = editArea.getSelection();
-        editOutput.setText("Caret position: " + editArea.getCaretPosition()
+        final var selection = this.editArea.getSelection();
+        this.editOutput.setText("Caret position: " + this.editArea.getCaretPosition()
                 + (selection.getLength() > 0 ? ", selected: " + selection.getLength() + " character(s)" : ""));
     }
 
     @FXML
     private void onInsert() {
-        editArea.insertText(editArea.getCaretPosition(), "[" + LocalTime.now().format(TIME) + "]");
-        editArea.requestFocus();
+        this.editArea.insertText(this.editArea.getCaretPosition(), "[" + LocalTime.now().format(TIME) + "]");
+        this.editArea.requestFocus();
     }
 
     @FXML
     private void onAppend() {
-        lineCounter++;
-        editArea.appendText("\nAppended line " + lineCounter);
-        editArea.requestFocus();
+        this.lineCounter++;
+        this.editArea.appendText("\nAppended line " + this.lineCounter);
+        this.editArea.requestFocus();
     }
 
     @FXML
     private void onSelectAll() {
-        editArea.selectAll();
-        editArea.requestFocus();
+        this.editArea.selectAll();
+        this.editArea.requestFocus();
     }
 
     @FXML
     private void onUpperCase() {
-        IndexRange selection = editArea.getSelection();
+        final var selection = this.editArea.getSelection();
         if (selection.getLength() > 0) {
-            editArea.replaceSelection(editArea.getSelectedText().toUpperCase(Locale.ROOT));
-            editArea.selectRange(selection.getStart(), selection.getEnd());
+            this.editArea.replaceSelection(this.editArea.getSelectedText().toUpperCase(Locale.ROOT));
+            this.editArea.selectRange(selection.getStart(), selection.getEnd());
         }
-        editArea.requestFocus();
+        this.editArea.requestFocus();
     }
 
     @FXML
     private void onUndo() {
-        editArea.undo();
-        editArea.requestFocus();
+        this.editArea.undo();
+        this.editArea.requestFocus();
     }
 
     @FXML
     private void onClear() {
-        editArea.clear();
-        editArea.requestFocus();
+        this.editArea.clear();
+        this.editArea.requestFocus();
     }
 }

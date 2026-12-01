@@ -12,13 +12,10 @@ import javafx.stage.FileChooser.ExtensionFilter;
 import javafx.stage.Window;
 
 import java.io.File;
-import java.util.List;
 import java.util.stream.Collectors;
 
-/**
- * Controller of the FileChooser &amp; DirectoryChooser demo page: opening files, saving files and picking folders.
- * The last used directory is remembered as the initial directory of the next dialog.
- */
+/// Controller of the FileChooser & DirectoryChooser demo page: opening files, saving files and picking folders.
+/// The last used directory is remembered as the initial directory of the next dialog.
 public class FileChooserController {
 
     @FXML
@@ -38,16 +35,16 @@ public class FileChooserController {
 
     @FXML
     private void initialize() {
-        File home = new File(System.getProperty("user.home"));
-        lastDirectory = home.isDirectory() ? home : null;
+        final var home = new File(System.getProperty("user.home"));
+        this.lastDirectory = home.isDirectory() ? home : null;
     }
 
     @FXML
-    private void onOpen(ActionEvent event) {
-        FileChooser chooser = new FileChooser();
-        chooser.setTitle(multiple.isSelected() ? "Open files" : "Open file");
+    private void onOpen(final ActionEvent event) {
+        final var chooser = new FileChooser();
+        chooser.setTitle(this.multiple.isSelected() ? "Open files" : "Open file");
         chooser.setInitialDirectory(validDirectory());
-        if (useFilters.isSelected()) {
+        if (this.useFilters.isSelected()) {
             chooser.getExtensionFilters().addAll(
                     new ExtensionFilter("All files", "*.*"),
                     new ExtensionFilter("Text files", "*.txt", "*.md", "*.csv"),
@@ -55,81 +52,81 @@ public class FileChooserController {
                     new ExtensionFilter("Videos", "*.mp4", "*.m4v"));
         }
 
-        Window owner = owner(event);
-        if (multiple.isSelected()) {
-            List<File> files = chooser.showOpenMultipleDialog(owner);
+        final var owner = owner(event);
+        if (this.multiple.isSelected()) {
+            final var files = chooser.showOpenMultipleDialog(owner);
             if (files == null || files.isEmpty()) {
-                openOutput.setText("Cancelled.");
+                this.openOutput.setText("Cancelled.");
             } else {
                 remember(files.getFirst());
-                openOutput.setText(files.size() + " file(s): "
+                this.openOutput.setText(files.size() + " file(s): "
                         + files.stream().map(File::getName).collect(Collectors.joining(", ")));
             }
         } else {
-            File file = chooser.showOpenDialog(owner);
+            final var file = chooser.showOpenDialog(owner);
             if (file == null) {
-                openOutput.setText("Cancelled.");
+                this.openOutput.setText("Cancelled.");
             } else {
                 remember(file);
-                openOutput.setText("Picked: " + file.getAbsolutePath() + " (" + file.length() + " bytes)");
+                this.openOutput.setText("Picked: " + file.getAbsolutePath() + " (" + file.length() + " bytes)");
             }
         }
     }
 
     @FXML
-    private void onSave(ActionEvent event) {
-        FileChooser chooser = new FileChooser();
+    private void onSave(final ActionEvent event) {
+        final var chooser = new FileChooser();
         chooser.setTitle("Save as");
         chooser.setInitialDirectory(validDirectory());
-        chooser.setInitialFileName(initialFileName.getText());
-        ExtensionFilter text = new ExtensionFilter("Plain text", "*.txt");
+        chooser.setInitialFileName(this.initialFileName.getText());
+        final var text = new ExtensionFilter("Plain text", "*.txt");
         chooser.getExtensionFilters().addAll(
                 text,
                 new ExtensionFilter("Markdown", "*.md"),
                 new ExtensionFilter("Rich text", "*.rtf"));
         chooser.setSelectedExtensionFilter(text);
 
-        File file = chooser.showSaveDialog(owner(event));
+        final var file = chooser.showSaveDialog(owner(event));
         if (file == null) {
-            saveOutput.setText("Cancelled.");
+            this.saveOutput.setText("Cancelled.");
         } else {
             remember(file);
-            ExtensionFilter selected = chooser.getSelectedExtensionFilter();
-            saveOutput.setText("Would save to: " + file.getAbsolutePath()
+            final var selected = chooser.getSelectedExtensionFilter();
+            this.saveOutput.setText("Would save to: " + file.getAbsolutePath()
                     + (selected == null ? "" : " as " + selected.getDescription()));
         }
     }
 
     @FXML
-    private void onChooseDirectory(ActionEvent event) {
-        DirectoryChooser chooser = new DirectoryChooser();
+    private void onChooseDirectory(final ActionEvent event) {
+        final var chooser = new DirectoryChooser();
         chooser.setTitle("Choose a folder");
         chooser.setInitialDirectory(validDirectory());
 
-        File directory = chooser.showDialog(owner(event));
+        final var directory = chooser.showDialog(owner(event));
         if (directory == null) {
-            directoryOutput.setText("Cancelled.");
+            this.directoryOutput.setText("Cancelled.");
         } else {
-            lastDirectory = directory;
-            String[] entries = directory.list();
-            directoryOutput.setText("Picked: " + directory.getAbsolutePath()
+            this.lastDirectory = directory;
+            final var entries = directory.list();
+            this.directoryOutput.setText("Picked: " + directory.getAbsolutePath()
                     + (entries == null ? "" : " (" + entries.length + " entries)"));
         }
     }
 
-    private void remember(File file) {
-        File parent = file.getParentFile();
+    private void remember(final File file) {
+        final var parent = file.getParentFile();
         if (parent != null) {
-            lastDirectory = parent;
+            this.lastDirectory = parent;
         }
     }
 
-    /** The initial directory must exist, otherwise the native dialog may fail to open. */
+    /// The initial directory must exist, otherwise the native dialog may fail to open.
     private File validDirectory() {
-        return lastDirectory != null && lastDirectory.isDirectory() ? lastDirectory : null;
+        return this.lastDirectory != null && this.lastDirectory.isDirectory() ? this.lastDirectory : null;
     }
 
-    private static Window owner(ActionEvent event) {
+    private static Window owner(final ActionEvent event) {
         return ((Node) event.getSource()).getScene().getWindow();
     }
 }

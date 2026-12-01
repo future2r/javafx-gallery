@@ -21,10 +21,8 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Random;
 
-/**
- * Demo page for {@link BubbleChart}: country statistics with the population as bubble size and randomly moving
- * bubbles driven by a {@link Timeline}.
- */
+/// Demo page for [BubbleChart]: country statistics with the population as bubble size and randomly moving
+/// bubbles driven by a [Timeline].
 public class BubbleChartController implements Disposable {
 
     private record Country(String name, double gdp, double lifeExpectancy, double populationMillions) {
@@ -89,81 +87,79 @@ public class BubbleChartController implements Disposable {
                 new Country("Australia", 64.7, 83.1, 27),
                 new Country("New Zealand", 48.5, 82.1, 5)));
 
-        ChartSupport.bindCommonOptions(countryChart, countryTitle, countryAnimated, countryLegend,
-                countryLegendSide);
-        bubbleScale.valueProperty().addListener((obs, oldValue, newValue) -> updateBubbleSizes());
+        ChartSupport.bindCommonOptions(this.countryChart, this.countryTitle, this.countryAnimated, this.countryLegend,
+                this.countryLegendSide);
+        this.bubbleScale.valueProperty().subscribe((_, _) -> updateBubbleSizes());
 
-        countryChart.setOnMouseClicked(e -> ChartSupport.findData(countryChart, e.getTarget()).ifPresent(hit -> {
-            Country country = countries.get(hit.data());
-            if (country != null) {
-                countryOutput.setText(String.format(Locale.ROOT,
-                        "%s (%s): GDP per capita %.1fk US$, life expectancy %.1f years, population %.0f million",
-                        country.name(), hit.series().getName(), country.gdp(), country.lifeExpectancy(),
-                        country.populationMillions()));
-            }
-        }));
+        this.countryChart.setOnMouseClicked(e -> ChartSupport.findData(this.countryChart, e.getTarget())
+                .ifPresent(hit -> {
+                    final var country = this.countries.get(hit.data());
+                    if (country != null) {
+                        this.countryOutput.setText(String.format(Locale.ROOT,
+                                "%s (%s): GDP per capita %.1fk US$, life expectancy %.1f years, "
+                                        + "population %.0f million",
+                                country.name(), hit.series().getName(), country.gdp(), country.lifeExpectancy(),
+                                country.populationMillions()));
+                    }
+                }));
     }
 
-    private void addRegion(String region, List<Country> regionCountries) {
-        XYChart.Series<Number, Number> series = new XYChart.Series<>();
+    private void addRegion(final String region, final List<Country> regionCountries) {
+        final var series = new XYChart.Series<Number, Number>();
         series.setName(region);
-        for (Country country : regionCountries) {
-            XYChart.Data<Number, Number> data = new XYChart.Data<>(country.gdp(), country.lifeExpectancy(),
+        for (final var country : regionCountries) {
+            final var data = new XYChart.Data<Number, Number>(country.gdp(), country.lifeExpectancy(),
                     radius(country));
-            countries.put(data, country);
+            this.countries.put(data, country);
             series.getData().add(data);
         }
-        countryChart.getData().add(series);
+        this.countryChart.getData().add(series);
     }
 
-    private double radius(Country country) {
-        return Math.sqrt(country.populationMillions()) * bubbleScale.getValue();
+    private double radius(final Country country) {
+        return Math.sqrt(country.populationMillions()) * this.bubbleScale.getValue();
     }
 
     private void updateBubbleSizes() {
-        countries.forEach((data, country) -> data.setExtraValue(radius(country)));
+        this.countries.forEach((data, country) -> data.setExtraValue(radius(country)));
     }
 
     private void initLiveChart() {
-        for (String name : List.of("Red team", "Green team", "Blue team")) {
-            XYChart.Series<Number, Number> series = new XYChart.Series<>();
+        for (final var name : List.of("Red team", "Green team", "Blue team")) {
+            final var series = new XYChart.Series<Number, Number>();
             series.setName(name);
-            for (int i = 0; i < 6; i++) {
-                series.getData().add(new XYChart.Data<>(10 + random.nextInt(80), 10 + random.nextInt(80),
-                        2 + random.nextInt(5)));
+            for (var i = 0; i < 6; i++) {
+                series.getData().add(new XYChart.Data<>(10 + this.random.nextInt(80), 10 + this.random.nextInt(80),
+                        2 + this.random.nextInt(5)));
             }
-            liveChart.getData().add(series);
+            this.liveChart.getData().add(series);
         }
 
-        liveTimeline = new Timeline(new KeyFrame(Duration.seconds(1.2), e -> moveBubbles()));
-        liveTimeline.setCycleCount(Animation.INDEFINITE);
-        liveRunning.selectedProperty().addListener((obs, wasRunning, running) -> {
+        this.liveTimeline = new Timeline(new KeyFrame(Duration.seconds(1.2), _ -> moveBubbles()));
+        this.liveTimeline.setCycleCount(Animation.INDEFINITE);
+        this.liveRunning.selectedProperty().subscribe((_, running) -> {
             if (running) {
-                liveTimeline.play();
+                this.liveTimeline.play();
             } else {
-                liveTimeline.pause();
+                this.liveTimeline.pause();
             }
         });
-        liveTimeline.play();
+        this.liveTimeline.play();
     }
 
     private void moveBubbles() {
-        for (XYChart.Series<Number, Number> series : liveChart.getData()) {
-            for (XYChart.Data<Number, Number> data : series.getData()) {
-                data.setXValue(clamp(data.getXValue().doubleValue() + random.nextGaussian() * 8, 5, 95));
-                data.setYValue(clamp(data.getYValue().doubleValue() + random.nextGaussian() * 8, 5, 95));
-                double extra = ((Number) data.getExtraValue()).doubleValue();
-                data.setExtraValue(clamp(extra + random.nextGaussian(), 1.5, 8));
+        for (final var series : this.liveChart.getData()) {
+            for (final var data : series.getData()) {
+                data.setXValue(Math.clamp(data.getXValue().doubleValue() + this.random.nextGaussian() * 8, 5, 95));
+                data.setYValue(Math.clamp(data.getYValue().doubleValue() + this.random.nextGaussian() * 8, 5, 95));
+                final var extra = ((Number) data.getExtraValue()).doubleValue();
+                data.setExtraValue(Math.clamp(extra + this.random.nextGaussian(), 1.5, 8));
             }
         }
-    }
-
-    private static double clamp(double value, double min, double max) {
-        return Math.max(min, Math.min(max, value));
     }
 
     @Override
     public void dispose() {
-        liveTimeline.stop();
+        this.liveTimeline.stop();
     }
 }

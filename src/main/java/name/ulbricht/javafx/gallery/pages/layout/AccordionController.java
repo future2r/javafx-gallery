@@ -9,9 +9,7 @@ import javafx.scene.control.TitledPane;
 
 import java.util.List;
 
-/**
- * Controller of the Accordion demo page: expanded pane handling and an accordion sidebar with lists.
- */
+/// Controller of the Accordion demo page: expanded pane handling and an accordion sidebar with lists.
 public class AccordionController {
 
     @FXML
@@ -38,40 +36,42 @@ public class AccordionController {
 
     @FXML
     private void initialize() {
-        for (TitledPane pane : accordion.getPanes()) {
-            pane.animatedProperty().bind(animated.selectedProperty());
+        for (final var pane : this.accordion.getPanes()) {
+            pane.animatedProperty().bind(this.animated.selectedProperty());
         }
-        accordion.expandedPaneProperty().addListener((obs, oldPane, pane) ->
-                accordionOutput.setText(pane == null ? "All panes are collapsed." : "Expanded pane: " + pane.getText()));
-        generalPane.setExpanded(true);
-        accordion.setExpandedPane(generalPane);
+        this.accordion.expandedPaneProperty().subscribe((_, pane) ->
+                this.accordionOutput.setText(pane == null
+                        ? "All panes are collapsed."
+                        : "Expanded pane: " + pane.getText()));
+        this.generalPane.setExpanded(true);
+        this.accordion.setExpandedPane(this.generalPane);
 
-        mailList.getItems().setAll("Inbox (3)", "Drafts", "Sent", "Junk", "Archive");
-        calendarList.getItems().setAll("Today", "This week", "This month", "Birthdays", "Holidays");
-        contactsList.getItems().setAll("Ada Lovelace", "Alan Turing", "Grace Hopper", "Linus Torvalds");
-        for (ListView<String> list : List.of(mailList, calendarList, contactsList)) {
-            list.getSelectionModel().selectedItemProperty().addListener((obs, oldItem, item) -> {
+        this.mailList.getItems().setAll("Inbox (3)", "Drafts", "Sent", "Junk", "Archive");
+        this.calendarList.getItems().setAll("Today", "This week", "This month", "Birthdays", "Holidays");
+        this.contactsList.getItems().setAll("Ada Lovelace", "Alan Turing", "Grace Hopper", "Linus Torvalds");
+        for (final var list : List.of(this.mailList, this.calendarList, this.contactsList)) {
+            list.getSelectionModel().selectedItemProperty().subscribe((_, item) -> {
                 if (item != null) {
-                    sidebarOutput.setText("Selected: " + item);
+                    this.sidebarOutput.setText("Selected: " + item);
                 }
             });
         }
-        mailPane.setExpanded(true);
-        sidebar.setExpandedPane(mailPane);
+        this.mailPane.setExpanded(true);
+        this.sidebar.setExpandedPane(this.mailPane);
     }
 
     @FXML
     private void onExpandNext() {
-        var panes = accordion.getPanes();
-        TitledPane current = accordion.getExpandedPane();
-        int next = current == null ? 0 : (panes.indexOf(current) + 1) % panes.size();
+        final var panes = this.accordion.getPanes();
+        final var current = this.accordion.getExpandedPane();
+        final var next = current == null ? 0 : (panes.indexOf(current) + 1) % panes.size();
         panes.get(next).setExpanded(true);
-        accordion.setExpandedPane(panes.get(next));
+        this.accordion.setExpandedPane(panes.get(next));
     }
 
     @FXML
     private void onCollapseAll() {
-        TitledPane current = accordion.getExpandedPane();
+        final var current = this.accordion.getExpandedPane();
         if (current != null) {
             current.setExpanded(false);
         }

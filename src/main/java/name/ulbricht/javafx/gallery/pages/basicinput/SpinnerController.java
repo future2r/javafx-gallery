@@ -14,10 +14,8 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 
-/**
- * Demo page for {@link Spinner}: integer, double and list value factories and an editable spinner with the
- * different arrow style classes.
- */
+/// Demo page for [Spinner]: integer, double and list value factories and an editable spinner with the
+/// different arrow style classes.
 public class SpinnerController {
 
     private static final String DEFAULT_STYLE = "(default)";
@@ -55,36 +53,36 @@ public class SpinnerController {
 
     @FXML
     private void initialize() {
-        SpinnerValueFactory.IntegerSpinnerValueFactory intFactory =
+        final var intFactory =
                 new SpinnerValueFactory.IntegerSpinnerValueFactory(0, 100, 50, 5);
-        intFactory.wrapAroundProperty().bind(wrapInt.selectedProperty());
-        intSpinner.setValueFactory(intFactory);
-        intSpinner.disableProperty().bind(disableInt.selectedProperty());
-        intOutput.textProperty().bind(intSpinner.valueProperty().asString("Value: %d"));
+        intFactory.wrapAroundProperty().bind(this.wrapInt.selectedProperty());
+        this.intSpinner.setValueFactory(intFactory);
+        this.intSpinner.disableProperty().bind(this.disableInt.selectedProperty());
+        this.intOutput.textProperty().bind(this.intSpinner.valueProperty().asString("Value: %d"));
 
-        doubleSpinner.setValueFactory(new SpinnerValueFactory.DoubleSpinnerValueFactory(0, 10, 2.5, 0.25));
-        doubleOutput.textProperty().bind(doubleSpinner.valueProperty().asString("Value: %.2f"));
+        this.doubleSpinner.setValueFactory(new SpinnerValueFactory.DoubleSpinnerValueFactory(0, 10, 2.5, 0.25));
+        this.doubleOutput.textProperty().bind(this.doubleSpinner.valueProperty().asString("Value: %.2f"));
 
-        List<String> days = Arrays.stream(DayOfWeek.values())
+        final var days = Arrays.stream(DayOfWeek.values())
                 .map(day -> day.getDisplayName(TextStyle.FULL, Locale.ENGLISH))
                 .toList();
-        SpinnerValueFactory.ListSpinnerValueFactory<String> listFactory =
-                new SpinnerValueFactory.ListSpinnerValueFactory<>(FXCollections.observableArrayList(days));
+        final var listFactory =
+                new SpinnerValueFactory.ListSpinnerValueFactory<String>(FXCollections.observableArrayList(days));
         listFactory.setWrapAround(true);
-        listSpinner.setValueFactory(listFactory);
-        listOutput.textProperty().bind(listSpinner.valueProperty().asString("Selected: %s"));
+        this.listSpinner.setValueFactory(listFactory);
+        this.listOutput.textProperty().bind(this.listSpinner.valueProperty().asString("Selected: %s"));
 
-        editableSpinner.setValueFactory(new SpinnerValueFactory.IntegerSpinnerValueFactory(0, 1000, 42));
-        editableSpinner.editableProperty().bind(editable.selectedProperty());
-        editableOutput.textProperty().bind(editableSpinner.valueProperty().asString("Committed value: %d"));
+        this.editableSpinner.setValueFactory(new SpinnerValueFactory.IntegerSpinnerValueFactory(0, 1000, 42));
+        this.editableSpinner.editableProperty().bind(this.editable.selectedProperty());
+        this.editableOutput.textProperty().bind(this.editableSpinner.valueProperty().asString("Committed value: %d"));
 
-        arrowStyle.getItems().add(DEFAULT_STYLE);
-        arrowStyle.getItems().addAll(ARROW_STYLES);
-        arrowStyle.setValue(DEFAULT_STYLE);
-        arrowStyle.valueProperty().addListener((obs, oldStyle, newStyle) -> {
-            editableSpinner.getStyleClass().removeAll(ARROW_STYLES);
+        this.arrowStyle.getItems().add(DEFAULT_STYLE);
+        this.arrowStyle.getItems().addAll(ARROW_STYLES);
+        this.arrowStyle.setValue(DEFAULT_STYLE);
+        this.arrowStyle.valueProperty().subscribe((_, newStyle) -> {
+            this.editableSpinner.getStyleClass().removeAll(ARROW_STYLES);
             if (newStyle != null && !DEFAULT_STYLE.equals(newStyle)) {
-                editableSpinner.getStyleClass().add(newStyle);
+                this.editableSpinner.getStyleClass().add(newStyle);
             }
         });
     }

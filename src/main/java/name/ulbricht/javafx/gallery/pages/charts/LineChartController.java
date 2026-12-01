@@ -19,14 +19,12 @@ import javafx.util.Duration;
 
 import java.util.Random;
 
-/**
- * Demo page for {@link LineChart}: a static multi-series chart, live editing of series and data points and a
- * chart updated by a {@link Timeline}.
- */
+/// Demo page for [LineChart]: a static multi-series chart, live editing of series and data points and a
+/// chart updated by a [Timeline].
 public class LineChartController implements Disposable {
 
-    private static final String[] MONTHS =
-            {"Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"};
+    private static final String[] MONTHS = {
+        "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"};
     private static final int LIVE_WINDOW = 60;
 
     @FXML
@@ -87,91 +85,91 @@ public class LineChartController implements Disposable {
     }
 
     private void initTemperatureChart() {
-        temperatureChart.getData().add(temperatureSeries("Berlin",
+        this.temperatureChart.getData().add(temperatureSeries("Berlin",
                 0.6, 1.8, 5.2, 10.0, 14.6, 17.9, 19.9, 19.4, 15.2, 10.2, 5.3, 1.9));
-        temperatureChart.getData().add(temperatureSeries("Madrid",
+        this.temperatureChart.getData().add(temperatureSeries("Madrid",
                 6.3, 7.9, 11.2, 12.9, 16.7, 22.4, 25.6, 25.1, 20.9, 15.1, 9.9, 6.9));
-        temperatureChart.getData().add(temperatureSeries("Oslo",
+        this.temperatureChart.getData().add(temperatureSeries("Oslo",
                 -4.3, -4.0, -0.2, 4.5, 10.8, 15.2, 16.4, 15.2, 10.8, 6.3, 0.7, -3.1));
 
-        ChartSupport.bindCommonOptions(temperatureChart, temperatureTitle, temperatureAnimated, temperatureLegend,
-                temperatureLegendSide);
-        ChartSupport.bindAxisLabel(temperatureXAxis, temperatureXLabel);
-        ChartSupport.bindAxisLabel(temperatureYAxis, temperatureYLabel);
-        temperatureSymbols.setSelected(temperatureChart.getCreateSymbols());
-        temperatureChart.createSymbolsProperty().bind(temperatureSymbols.selectedProperty());
+        ChartSupport.bindCommonOptions(this.temperatureChart, this.temperatureTitle, this.temperatureAnimated,
+                this.temperatureLegend, this.temperatureLegendSide);
+        ChartSupport.bindAxisLabel(this.temperatureXAxis, this.temperatureXLabel);
+        ChartSupport.bindAxisLabel(this.temperatureYAxis, this.temperatureYLabel);
+        this.temperatureSymbols.setSelected(this.temperatureChart.getCreateSymbols());
+        this.temperatureChart.createSymbolsProperty().bind(this.temperatureSymbols.selectedProperty());
 
-        temperatureChart.setOnMouseClicked(e -> ChartSupport.findData(temperatureChart, e.getTarget())
-                .ifPresent(hit -> temperatureOutput.setText(hit.series().getName() + ", " + hit.data().getXValue()
+        this.temperatureChart.setOnMouseClicked(e -> ChartSupport.findData(this.temperatureChart, e.getTarget())
+                .ifPresent(hit -> this.temperatureOutput.setText(hit.series().getName() + ", " + hit.data().getXValue()
                         + ": " + ChartSupport.format(hit.data().getYValue()) + " °C")));
     }
 
-    private static XYChart.Series<String, Number> temperatureSeries(String city, double... values) {
-        XYChart.Series<String, Number> series = new XYChart.Series<>();
+    private static XYChart.Series<String, Number> temperatureSeries(final String city, final double... values) {
+        final var series = new XYChart.Series<String, Number>();
         series.setName(city);
-        for (int i = 0; i < values.length; i++) {
+        for (var i = 0; i < values.length; i++) {
             series.getData().add(new XYChart.Data<>(MONTHS[i], values[i]));
         }
         return series;
     }
 
     private void initSalesChart() {
-        nextWeek = 9;
+        this.nextWeek = 9;
         onAddSeries();
         onAddSeries();
-        salesXAxis.setTickUnit(1);
+        this.salesXAxis.setTickUnit(1);
     }
 
     @FXML
     private void onAddSeries() {
-        seriesCounter++;
-        XYChart.Series<Number, Number> series = new XYChart.Series<>();
-        series.setName("Product " + (char) ('A' + (seriesCounter - 1) % 26));
-        int firstWeek = salesChart.getData().isEmpty() ? 1 : firstWeek();
-        double value = 40 + random.nextInt(60);
-        for (int week = firstWeek; week < nextWeek; week++) {
+        this.seriesCounter++;
+        final var series = new XYChart.Series<Number, Number>();
+        series.setName("Product " + (char) ('A' + (this.seriesCounter - 1) % 26));
+        final var firstWeek = this.salesChart.getData().isEmpty() ? 1 : firstWeek();
+        double value = 40 + this.random.nextInt(60);
+        for (var week = firstWeek; week < this.nextWeek; week++) {
             value = nextValue(value);
             series.getData().add(new XYChart.Data<>(week, value));
         }
-        salesChart.getData().add(series);
-        salesOutput.setText("Added series \"" + series.getName() + "\".");
+        this.salesChart.getData().add(series);
+        this.salesOutput.setText("Added series \"" + series.getName() + "\".");
     }
 
     @FXML
     private void onRemoveSeries() {
-        if (salesChart.getData().isEmpty()) {
-            salesOutput.setText("There is no series left to remove.");
+        if (this.salesChart.getData().isEmpty()) {
+            this.salesOutput.setText("There is no series left to remove.");
             return;
         }
-        XYChart.Series<Number, Number> removed = salesChart.getData().removeLast();
-        salesOutput.setText("Removed series \"" + removed.getName() + "\".");
+        final var removed = this.salesChart.getData().removeLast();
+        this.salesOutput.setText("Removed series \"" + removed.getName() + "\".");
     }
 
     @FXML
     private void onAddPoint() {
-        for (XYChart.Series<Number, Number> series : salesChart.getData()) {
-            double last = series.getData().isEmpty() ? 60 : series.getData().getLast().getYValue().doubleValue();
-            series.getData().add(new XYChart.Data<>(nextWeek, nextValue(last)));
+        for (final var series : this.salesChart.getData()) {
+            final var last = series.getData().isEmpty() ? 60 : series.getData().getLast().getYValue().doubleValue();
+            series.getData().add(new XYChart.Data<>(this.nextWeek, nextValue(last)));
         }
-        salesOutput.setText("Added week " + nextWeek + ".");
-        nextWeek++;
+        this.salesOutput.setText("Added week " + this.nextWeek + ".");
+        this.nextWeek++;
     }
 
     @FXML
     private void onRemovePoint() {
-        boolean removed = false;
-        for (XYChart.Series<Number, Number> series : salesChart.getData()) {
+        var removed = false;
+        for (final var series : this.salesChart.getData()) {
             if (!series.getData().isEmpty()) {
                 series.getData().removeFirst();
                 removed = true;
             }
         }
-        salesOutput.setText(removed ? "Removed the first data point of every series." : "No data points left.");
+        this.salesOutput.setText(removed ? "Removed the first data point of every series." : "No data points left.");
     }
 
     private int firstWeek() {
-        int first = nextWeek;
-        for (XYChart.Series<Number, Number> series : salesChart.getData()) {
+        var first = this.nextWeek;
+        for (final var series : this.salesChart.getData()) {
             if (!series.getData().isEmpty()) {
                 first = Math.min(first, series.getData().getFirst().getXValue().intValue());
             }
@@ -179,52 +177,48 @@ public class LineChartController implements Disposable {
         return first;
     }
 
-    private double nextValue(double previous) {
-        return Math.max(5, Math.round(previous + random.nextGaussian() * 12));
+    private double nextValue(final double previous) {
+        return Math.max(5, Math.round(previous + this.random.nextGaussian() * 12));
     }
 
     private void initLiveChart() {
-        cpuSeries.setName("CPU");
-        memorySeries.setName("Memory");
-        for (int i = 0; i < LIVE_WINDOW; i++) {
+        this.cpuSeries.setName("CPU");
+        this.memorySeries.setName("Memory");
+        for (var i = 0; i < LIVE_WINDOW; i++) {
             addLiveSample();
         }
-        liveChart.getData().add(cpuSeries);
-        liveChart.getData().add(memorySeries);
+        this.liveChart.getData().add(this.cpuSeries);
+        this.liveChart.getData().add(this.memorySeries);
 
-        liveTimeline = new Timeline(new KeyFrame(Duration.millis(250), e -> addLiveSample()));
-        liveTimeline.setCycleCount(Animation.INDEFINITE);
-        liveTimeline.rateProperty().bind(liveSpeed.valueProperty());
-        liveRunning.selectedProperty().addListener((obs, wasRunning, running) -> {
+        this.liveTimeline = new Timeline(new KeyFrame(Duration.millis(250), _ -> addLiveSample()));
+        this.liveTimeline.setCycleCount(Animation.INDEFINITE);
+        this.liveTimeline.rateProperty().bind(this.liveSpeed.valueProperty());
+        this.liveRunning.selectedProperty().subscribe((_, running) -> {
             if (running) {
-                liveTimeline.play();
+                this.liveTimeline.play();
             } else {
-                liveTimeline.pause();
+                this.liveTimeline.pause();
             }
         });
-        liveTimeline.play();
+        this.liveTimeline.play();
     }
 
     private void addLiveSample() {
-        liveX++;
-        cpu = clamp(cpu + random.nextGaussian() * 8, 2, 98);
-        memory = clamp(memory + random.nextGaussian() * 2, 20, 95);
-        cpuSeries.getData().add(new XYChart.Data<>(liveX, cpu));
-        memorySeries.getData().add(new XYChart.Data<>(liveX, memory));
-        if (cpuSeries.getData().size() > LIVE_WINDOW) {
-            cpuSeries.getData().removeFirst();
-            memorySeries.getData().removeFirst();
+        this.liveX++;
+        this.cpu = Math.clamp(this.cpu + this.random.nextGaussian() * 8, 2, 98);
+        this.memory = Math.clamp(this.memory + this.random.nextGaussian() * 2, 20, 95);
+        this.cpuSeries.getData().add(new XYChart.Data<>(this.liveX, this.cpu));
+        this.memorySeries.getData().add(new XYChart.Data<>(this.liveX, this.memory));
+        if (this.cpuSeries.getData().size() > LIVE_WINDOW) {
+            this.cpuSeries.getData().removeFirst();
+            this.memorySeries.getData().removeFirst();
         }
-        liveXAxis.setLowerBound(Math.max(0, liveX - LIVE_WINDOW));
-        liveXAxis.setUpperBound(Math.max(LIVE_WINDOW, liveX));
-    }
-
-    private static double clamp(double value, double min, double max) {
-        return Math.max(min, Math.min(max, value));
+        this.liveXAxis.setLowerBound(Math.max(0, this.liveX - LIVE_WINDOW));
+        this.liveXAxis.setUpperBound(Math.max(LIVE_WINDOW, this.liveX));
     }
 
     @Override
     public void dispose() {
-        liveTimeline.stop();
+        this.liveTimeline.stop();
     }
 }

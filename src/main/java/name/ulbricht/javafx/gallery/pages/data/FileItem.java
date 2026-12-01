@@ -5,38 +5,36 @@ import javafx.scene.control.TreeItem;
 import java.time.LocalDate;
 import java.util.Locale;
 
-/**
- * An entry of a fake file system, used by the tree demos.
- *
- * @param name      file or folder name
- * @param directory {@code true} for folders
- * @param size      size in bytes (for folders the sum of all contained files)
- * @param modified  last modification date
- */
+/// An entry of a fake file system, used by the tree demos.
+///
+/// @param name      file or folder name
+/// @param directory `true` for folders
+/// @param size      size in bytes (for folders the sum of all contained files)
+/// @param modified  last modification date
 public record FileItem(String name, boolean directory, long size, LocalDate modified) {
 
-    /** A human-readable type description derived from the file extension. */
+    /// A human-readable type description derived from the file extension.
     public String type() {
-        if (directory) {
+        if (this.directory) {
             return "Folder";
         }
-        int dot = name.lastIndexOf('.');
-        return dot < 0 ? "File" : name.substring(dot + 1).toUpperCase(Locale.ROOT) + " file";
+        final var dot = this.name.lastIndexOf('.');
+        return dot < 0 ? "File" : this.name.substring(dot + 1).toUpperCase(Locale.ROOT) + " file";
     }
 
-    /** The size formatted as B, KB, MB or GB. */
+    /// The size formatted as B, KB, MB or GB.
     public String formattedSize() {
-        return formatSize(size);
+        return formatSize(this.size);
     }
 
-    /** Formats a byte count as B, KB, MB or GB. */
-    public static String formatSize(long bytes) {
+    /// Formats a byte count as B, KB, MB or GB.
+    public static String formatSize(final long bytes) {
         if (bytes < 1024) {
             return bytes + " B";
         }
-        String[] units = {"KB", "MB", "GB", "TB"};
+        final String[] units = {"KB", "MB", "GB", "TB"};
         double value = bytes;
-        int unit = -1;
+        var unit = -1;
         while (value >= 1024 && unit < units.length - 1) {
             value /= 1024;
             unit++;
@@ -46,17 +44,15 @@ public record FileItem(String name, boolean directory, long size, LocalDate modi
 
     @Override
     public String toString() {
-        return name;
+        return this.name;
     }
 
-    /**
-     * Builds a small sample file system tree. Folder sizes are the sums of their contents.
-     *
-     * @return the expanded root item
-     */
+    /// Builds a small sample file system tree. Folder sizes are the sums of their contents.
+    ///
+    /// @return the expanded root item
     public static TreeItem<FileItem> createSampleTree() {
-        LocalDate d = LocalDate.of(2025, 9, 15);
-        TreeItem<FileItem> root = dir("This PC", d,
+        final var d = LocalDate.of(2025, 9, 15);
+        final var root = dir("This PC", d,
                 dir("Documents", d.minusDays(3),
                         dir("Projects", d.minusDays(5),
                                 dir("javafx-gallery", d.minusDays(1),
@@ -92,17 +88,20 @@ public record FileItem(String name, boolean directory, long size, LocalDate modi
     }
 
     @SafeVarargs
-    private static TreeItem<FileItem> dir(String name, LocalDate modified, TreeItem<FileItem>... children) {
+    private static TreeItem<FileItem> dir(final String name, final LocalDate modified,
+                                          final TreeItem<FileItem>... children) {
         long size = 0;
-        for (TreeItem<FileItem> child : children) {
+        for (final var child : children) {
             size += child.getValue().size();
         }
-        TreeItem<FileItem> item = new TreeItem<>(new FileItem(name, true, size, modified));
-        item.getChildren().setAll(java.util.Arrays.asList(children));
+        final var item = new TreeItem<FileItem>(new FileItem(name, true, size, modified));
+        for (final var child : children) {
+            item.getChildren().add(child);
+        }
         return item;
     }
 
-    private static TreeItem<FileItem> file(String name, long size, LocalDate modified) {
+    private static TreeItem<FileItem> file(final String name, final long size, final LocalDate modified) {
         return new TreeItem<>(new FileItem(name, false, size, modified));
     }
 }

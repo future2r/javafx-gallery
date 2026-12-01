@@ -3,7 +3,6 @@ package name.ulbricht.javafx.gallery.pages.dialogs;
 import name.ulbricht.javafx.gallery.shell.Disposable;
 import name.ulbricht.javafx.gallery.theme.ThemeManager;
 import javafx.fxml.FXML;
-import javafx.geometry.Bounds;
 import javafx.geometry.Pos;
 import javafx.geometry.Side;
 import javafx.scene.Node;
@@ -20,10 +19,10 @@ import javafx.scene.paint.Color;
 import javafx.stage.Popup;
 import javafx.stage.PopupWindow.AnchorLocation;
 
-/**
- * Controller of the Popup demo page: a flyout card with auto-hide options and a teaching tip that can be placed on
- * any side of its target.
- */
+import java.util.Objects;
+
+/// Controller of the Popup demo page: a flyout card with auto-hide options and a teaching tip that can be placed on
+/// any side of its target.
 public class PopupController implements Disposable {
 
     private static final double GAP = 6;
@@ -53,116 +52,116 @@ public class PopupController implements Disposable {
 
     @FXML
     private void initialize() {
-        placement.getItems().setAll(Side.values());
-        placement.setValue(Side.RIGHT);
+        this.placement.getItems().setAll(Side.values());
+        this.placement.setValue(Side.RIGHT);
     }
 
     // --- Example 1 ---------------------------------------------------------------------------------------------
 
     @FXML
     private void onShowFlyout() {
-        if (flyout == null) {
-            Label title = new Label("All items will be removed. Do you want to continue?");
+        if (this.flyout == null) {
+            final var title = new Label("All items will be removed. Do you want to continue?");
             title.setWrapText(true);
-            Button confirm = new Button("Yes, empty my cart");
+            final var confirm = new Button("Yes, empty my cart");
             confirm.setDefaultButton(true);
-            confirm.setOnAction(e -> {
-                flyoutOutput.setText("Cart emptied.");
-                flyout.hide();
+            confirm.setOnAction(_ -> {
+                this.flyoutOutput.setText("Cart emptied.");
+                this.flyout.hide();
             });
-            flyoutCard = card(title, confirm);
-            flyoutCard.setPrefWidth(260);
+            this.flyoutCard = card(title, confirm);
+            this.flyoutCard.setPrefWidth(260);
 
-            flyout = new Popup();
-            flyout.getContent().add(flyoutCard);
-            flyout.setOnHidden(e -> {
-                if (!"Cart emptied.".equals(flyoutOutput.getText())) {
-                    flyoutOutput.setText("Flyout closed without confirming.");
+            this.flyout = new Popup();
+            this.flyout.getContent().add(this.flyoutCard);
+            this.flyout.setOnHidden(_ -> {
+                if (!"Cart emptied.".equals(this.flyoutOutput.getText())) {
+                    this.flyoutOutput.setText("Flyout closed without confirming.");
                 }
             });
         }
-        if (flyout.isShowing()) {
-            flyout.hide();
+        if (this.flyout.isShowing()) {
+            this.flyout.hide();
             return;
         }
-        flyout.setAutoHide(autoHide.isSelected());
-        flyout.setHideOnEscape(hideOnEscape.isSelected());
-        flyout.setConsumeAutoHidingEvents(consumeAutoHiding.isSelected());
-        ThemeManager.get().style(flyoutCard);
+        this.flyout.setAutoHide(this.autoHide.isSelected());
+        this.flyout.setHideOnEscape(this.hideOnEscape.isSelected());
+        this.flyout.setConsumeAutoHidingEvents(this.consumeAutoHiding.isSelected());
+        ThemeManager.get().style(this.flyoutCard);
 
-        flyoutOutput.setText(autoHide.isSelected()
+        this.flyoutOutput.setText(this.autoHide.isSelected()
                 ? "Flyout open – click outside to close it."
                 : "Flyout open – click the button again to close it.");
-        Bounds bounds = flyoutButton.localToScreen(flyoutButton.getBoundsInLocal());
-        flyout.show(flyoutButton, bounds.getMinX(), bounds.getMaxY() + GAP);
+        final var bounds = this.flyoutButton.localToScreen(this.flyoutButton.getBoundsInLocal());
+        this.flyout.show(this.flyoutButton, bounds.getMinX(), bounds.getMaxY() + GAP);
     }
 
     // --- Example 2 ---------------------------------------------------------------------------------------------
 
     @FXML
     private void onShowTip() {
-        if (tip == null) {
-            Label title = new Label("Did you know?");
+        if (this.tip == null) {
+            final var title = new Label("Did you know?");
             title.setStyle("-fx-font-weight: bold;");
-            Region spacer = new Region();
+            final var spacer = new Region();
             HBox.setHgrow(spacer, Priority.ALWAYS);
-            Button close = new Button("✕");
-            close.setOnAction(e -> tip.hide());
-            HBox header = new HBox(8, title, spacer, close);
+            final var close = new Button("✕");
+            close.setOnAction(_ -> this.tip.hide());
+            final var header = new HBox(8, title, spacer, close);
             header.setAlignment(Pos.CENTER_LEFT);
 
-            Label text = new Label("Teaching tips point at a specific element. "
+            final var text = new Label("Teaching tips point at a specific element. "
                     + "Choose another placement in the options to move this one.");
             text.setWrapText(true);
-            Button gotIt = new Button("Got it");
-            gotIt.setOnAction(e -> {
-                tipOutput.setText("Tip dismissed.");
-                tip.hide();
+            final var gotIt = new Button("Got it");
+            gotIt.setOnAction(_ -> {
+                this.tipOutput.setText("Tip dismissed.");
+                this.tip.hide();
             });
-            tipCard = card(header, text, gotIt);
-            tipCard.setPrefWidth(280);
+            this.tipCard = card(header, text, gotIt);
+            this.tipCard.setPrefWidth(280);
 
-            tip = new Popup();
-            tip.setAutoHide(true);
-            tip.setHideOnEscape(true);
-            tip.getContent().add(tipCard);
+            this.tip = new Popup();
+            this.tip.setAutoHide(true);
+            this.tip.setHideOnEscape(true);
+            this.tip.getContent().add(this.tipCard);
         }
-        tip.hide();
-        ThemeManager.get().style(tipCard);
+        this.tip.hide();
+        ThemeManager.get().style(this.tipCard);
 
-        Side side = placement.getValue() == null ? Side.RIGHT : placement.getValue();
-        Bounds b = tipTarget.localToScreen(tipTarget.getBoundsInLocal());
-        double x;
-        double y;
+        final var side = Objects.requireNonNullElse(this.placement.getValue(), Side.RIGHT);
+        final var b = this.tipTarget.localToScreen(this.tipTarget.getBoundsInLocal());
+        final double x;
+        final double y;
         switch (side) {
             case TOP -> {
-                tip.setAnchorLocation(AnchorLocation.CONTENT_BOTTOM_LEFT);
+                this.tip.setAnchorLocation(AnchorLocation.CONTENT_BOTTOM_LEFT);
                 x = b.getMinX();
                 y = b.getMinY() - GAP;
             }
             case BOTTOM -> {
-                tip.setAnchorLocation(AnchorLocation.CONTENT_TOP_LEFT);
+                this.tip.setAnchorLocation(AnchorLocation.CONTENT_TOP_LEFT);
                 x = b.getMinX();
                 y = b.getMaxY() + GAP;
             }
             case LEFT -> {
-                tip.setAnchorLocation(AnchorLocation.CONTENT_TOP_RIGHT);
+                this.tip.setAnchorLocation(AnchorLocation.CONTENT_TOP_RIGHT);
                 x = b.getMinX() - GAP;
                 y = b.getMinY();
             }
             default -> {
-                tip.setAnchorLocation(AnchorLocation.CONTENT_TOP_LEFT);
+                this.tip.setAnchorLocation(AnchorLocation.CONTENT_TOP_LEFT);
                 x = b.getMaxX() + GAP;
                 y = b.getMinY();
             }
         }
-        tip.show(tipTarget, x, y);
-        tipOutput.setText("Placed at " + side + " with anchor location " + tip.getAnchorLocation() + ".");
+        this.tip.show(this.tipTarget, x, y);
+        this.tipOutput.setText("Placed at " + side + " with anchor location " + this.tip.getAnchorLocation() + ".");
     }
 
-    /** Creates a card styled like the example cards; the "root" style class gives it the theme's base colors. */
-    private static VBox card(Node... children) {
-        VBox card = new VBox(12, children);
+    /// Creates a card styled like the example cards; the "root" style class gives it the theme's base colors.
+    private static VBox card(final Node... children) {
+        final var card = new VBox(12, children);
         card.getStyleClass().addAll("root", "example-card");
         card.setStyle("-fx-padding: 16;");
         card.setEffect(new DropShadow(12, Color.rgb(0, 0, 0, 0.35)));
@@ -171,11 +170,11 @@ public class PopupController implements Disposable {
 
     @Override
     public void dispose() {
-        if (flyout != null) {
-            flyout.hide();
+        if (this.flyout != null) {
+            this.flyout.hide();
         }
-        if (tip != null) {
-            tip.hide();
+        if (this.tip != null) {
+            this.tip.hide();
         }
     }
 }

@@ -1,15 +1,17 @@
-# Normalize text files to LF in the repository
-* text=auto
+# Text files are stored with LF; the shell wrapper must stay LF on every platform
+* text=auto eol=lf
 
-# Windows batch files need CRLF line endings
+# Windows batch files need CRLF
 *.cmd text eol=crlf
 *.bat text eol=crlf
 
-# Unix shell scripts need LF line endings
-mvnw text eol=lf
-*.sh text eol=lf
-
 # Binary files
 *.png binary
-*.mp4 binary
+*.jpg binary
+*.gif binary
+*.ico binary
+*.icns binary
 *.jar binary
+*.zip binary
+*.mp4 binary
+*.wav binary

@@ -17,10 +17,8 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Random;
 
-/**
- * Demo page for {@link ScatterChart}: two point clouds with layout options and a chart that adds points where the
- * user clicks.
- */
+/// Demo page for [ScatterChart]: two point clouds with layout options and a chart that adds points where the
+/// user clicks.
 public class ScatterChartController {
 
     @FXML
@@ -67,42 +65,43 @@ public class ScatterChartController {
 
     @FXML
     private void initialize() {
-        women.setName("Women");
-        men.setName("Men");
-        women.getData().setAll(generate(165, 7, 62, 9));
-        men.getData().setAll(generate(179, 7, 80, 11));
-        bodyChart.getData().add(women);
-        bodyChart.getData().add(men);
+        this.women.setName("Women");
+        this.men.setName("Men");
+        this.women.getData().setAll(generate(165, 7, 62, 9));
+        this.men.getData().setAll(generate(179, 7, 80, 11));
+        this.bodyChart.getData().add(this.women);
+        this.bodyChart.getData().add(this.men);
 
-        ChartSupport.bindCommonOptions(bodyChart, bodyTitle, bodyAnimated, bodyLegend, bodyLegendSide);
-        ChartSupport.bindAxisLabel(bodyXAxis, bodyXLabel);
-        ChartSupport.bindAxisLabel(bodyYAxis, bodyYLabel);
-        bodyChart.verticalGridLinesVisibleProperty().bind(verticalGridLines.selectedProperty());
-        bodyChart.horizontalGridLinesVisibleProperty().bind(horizontalGridLines.selectedProperty());
-        bodyChart.alternativeRowFillVisibleProperty().bind(alternativeRows.selectedProperty());
-        bodyChart.setOnMouseClicked(e -> ChartSupport.findData(bodyChart, e.getTarget())
-                .ifPresent(hit -> bodyOutput.setText(hit.series().getName() + ": "
+        ChartSupport.bindCommonOptions(this.bodyChart, this.bodyTitle, this.bodyAnimated, this.bodyLegend,
+                this.bodyLegendSide);
+        ChartSupport.bindAxisLabel(this.bodyXAxis, this.bodyXLabel);
+        ChartSupport.bindAxisLabel(this.bodyYAxis, this.bodyYLabel);
+        this.bodyChart.verticalGridLinesVisibleProperty().bind(this.verticalGridLines.selectedProperty());
+        this.bodyChart.horizontalGridLinesVisibleProperty().bind(this.horizontalGridLines.selectedProperty());
+        this.bodyChart.alternativeRowFillVisibleProperty().bind(this.alternativeRows.selectedProperty());
+        this.bodyChart.setOnMouseClicked(e -> ChartSupport.findData(this.bodyChart, e.getTarget())
+                .ifPresent(hit -> this.bodyOutput.setText(hit.series().getName() + ": "
                         + ChartSupport.format(hit.data().getXValue()) + " cm, "
                         + ChartSupport.format(hit.data().getYValue()) + " kg")));
 
-        for (String name : List.of("Series A", "Series B", "Series C")) {
-            XYChart.Series<Number, Number> series = new XYChart.Series<>();
+        for (final var name : List.of("Series A", "Series B", "Series C")) {
+            final var series = new XYChart.Series<Number, Number>();
             series.setName(name);
-            drawChart.getData().add(series);
-            drawSeries.getItems().add(name);
+            this.drawChart.getData().add(series);
+            this.drawSeries.getItems().add(name);
         }
-        drawSeries.getSelectionModel().selectFirst();
-        drawChart.setOnMouseClicked(this::onDrawChartClicked);
+        this.drawSeries.getSelectionModel().selectFirst();
+        this.drawChart.setOnMouseClicked(this::onDrawChartClicked);
     }
 
-    private List<XYChart.Data<Number, Number>> generate(double meanHeight, double sdHeight, double meanWeight,
-                                                         double sdWeight) {
-        List<XYChart.Data<Number, Number>> points = new ArrayList<>();
-        for (int i = 0; i < 40; i++) {
-            double z = random.nextGaussian();
-            double height = meanHeight + z * sdHeight;
+    private List<XYChart.Data<Number, Number>> generate(final double meanHeight, final double sdHeight,
+                                                         final double meanWeight, final double sdWeight) {
+        final var points = new ArrayList<XYChart.Data<Number, Number>>();
+        for (var i = 0; i < 40; i++) {
+            final var z = this.random.nextGaussian();
+            final var height = meanHeight + z * sdHeight;
             // weight correlates with height
-            double weight = meanWeight + (0.7 * z + 0.7 * random.nextGaussian()) * sdWeight;
+            final var weight = meanWeight + (0.7 * z + 0.7 * this.random.nextGaussian()) * sdWeight;
             points.add(new XYChart.Data<>(Math.round(height * 10) / 10.0, Math.round(weight * 10) / 10.0));
         }
         return points;
@@ -110,45 +109,45 @@ public class ScatterChartController {
 
     @FXML
     private void onRegenerate() {
-        women.getData().setAll(generate(165, 7, 62, 9));
-        men.getData().setAll(generate(179, 7, 80, 11));
-        bodyOutput.setText("New random samples generated.");
+        this.women.getData().setAll(generate(165, 7, 62, 9));
+        this.men.getData().setAll(generate(179, 7, 80, 11));
+        this.bodyOutput.setText("New random samples generated.");
     }
 
-    private void onDrawChartClicked(MouseEvent event) {
+    private void onDrawChartClicked(final MouseEvent event) {
         if (event.getButton() != MouseButton.PRIMARY) {
             return;
         }
-        var hit = ChartSupport.findData(drawChart, event.getTarget());
+        final var hit = ChartSupport.findData(this.drawChart, event.getTarget());
         if (hit.isPresent()) {
             hit.get().series().getData().remove(hit.get().data());
-            drawOutput.setText("Removed a point from " + hit.get().series().getName() + ".");
+            this.drawOutput.setText("Removed a point from " + hit.get().series().getName() + ".");
             return;
         }
-        double x = drawXAxis.getValueForDisplay(
-                drawXAxis.sceneToLocal(event.getSceneX(), event.getSceneY()).getX()).doubleValue();
-        double y = drawYAxis.getValueForDisplay(
-                drawYAxis.sceneToLocal(event.getSceneX(), event.getSceneY()).getY()).doubleValue();
-        if (x < drawXAxis.getLowerBound() || x > drawXAxis.getUpperBound()
-                || y < drawYAxis.getLowerBound() || y > drawYAxis.getUpperBound()) {
+        final var x = this.drawXAxis.getValueForDisplay(
+                this.drawXAxis.sceneToLocal(event.getSceneX(), event.getSceneY()).getX()).doubleValue();
+        final var y = this.drawYAxis.getValueForDisplay(
+                this.drawYAxis.sceneToLocal(event.getSceneX(), event.getSceneY()).getY()).doubleValue();
+        if (x < this.drawXAxis.getLowerBound() || x > this.drawXAxis.getUpperBound()
+                || y < this.drawYAxis.getLowerBound() || y > this.drawYAxis.getUpperBound()) {
             return;
         }
-        int index = Math.max(0, drawSeries.getSelectionModel().getSelectedIndex());
-        XYChart.Series<Number, Number> series = drawChart.getData().get(index);
+        final var index = Math.max(0, this.drawSeries.getSelectionModel().getSelectedIndex());
+        final var series = this.drawChart.getData().get(index);
         series.getData().add(new XYChart.Data<>(x, y));
-        drawOutput.setText(String.format(Locale.ROOT, "Added (%.1f, %.1f) to %s – %d points in total.",
+        this.drawOutput.setText(String.format(Locale.ROOT, "Added (%.1f, %.1f) to %s – %d points in total.",
                 x, y, series.getName(), pointCount()));
     }
 
     private int pointCount() {
-        return drawChart.getData().stream().mapToInt(series -> series.getData().size()).sum();
+        return this.drawChart.getData().stream().mapToInt(series -> series.getData().size()).sum();
     }
 
     @FXML
     private void onClearPoints() {
-        for (XYChart.Series<Number, Number> series : drawChart.getData()) {
+        for (final var series : this.drawChart.getData()) {
             series.getData().clear();
         }
-        drawOutput.setText("All points removed.");
+        this.drawOutput.setText("All points removed.");
     }
 }

@@ -2,7 +2,6 @@ package name.ulbricht.javafx.gallery.pages.status;
 
 import name.ulbricht.javafx.gallery.shell.Disposable;
 import javafx.beans.binding.Bindings;
-import javafx.beans.binding.DoubleBinding;
 import javafx.concurrent.Task;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
@@ -13,9 +12,7 @@ import javafx.scene.control.Slider;
 
 import java.util.List;
 
-/**
- * Controller of the ProgressIndicator demo page: determinate, indeterminate and Task-driven progress.
- */
+/// Controller of the ProgressIndicator demo page: determinate, indeterminate and Task-driven progress.
 public class ProgressIndicatorController implements Disposable {
 
     @FXML
@@ -53,15 +50,15 @@ public class ProgressIndicatorController implements Disposable {
 
     @FXML
     private void initialize() {
-        determinate.progressProperty().bind(progress.valueProperty().divide(100));
-        determinateOutput.textProperty().bind(Bindings.format("Progress: %.0f %%", progress.valueProperty()));
-        determinate.prefWidthProperty().bind(size.valueProperty());
-        determinate.prefHeightProperty().bind(size.valueProperty());
-        sizeLabel.textProperty().bind(Bindings.format("Size: %.0f px", size.valueProperty()));
+        this.determinate.progressProperty().bind(this.progress.valueProperty().divide(100));
+        this.determinateOutput.textProperty().bind(Bindings.format("Progress: %.0f %%", this.progress.valueProperty()));
+        this.determinate.prefWidthProperty().bind(this.size.valueProperty());
+        this.determinate.prefHeightProperty().bind(this.size.valueProperty());
+        this.sizeLabel.textProperty().bind(Bindings.format("Size: %.0f px", this.size.valueProperty()));
 
-        DoubleBinding indeterminateProgress = Bindings.when(active.selectedProperty())
+        final var indeterminateProgress = Bindings.when(this.active.selectedProperty())
                 .then(ProgressIndicator.INDETERMINATE_PROGRESS).otherwise(0.0);
-        for (ProgressIndicator indicator : List.of(small, medium, large)) {
+        for (final var indicator : List.of(this.small, this.medium, this.large)) {
             indicator.progressProperty().bind(indeterminateProgress);
         }
     }
@@ -69,17 +66,17 @@ public class ProgressIndicatorController implements Disposable {
     @FXML
     private void onStart() {
         cancelTask();
-        task = new FakeWorkTask();
-        taskIndicator.progressProperty().bind(task.progressProperty());
-        taskMessage.textProperty().bind(task.messageProperty());
-        startButton.disableProperty().bind(task.runningProperty());
-        cancelButton.disableProperty().bind(task.runningProperty().not());
-        task.setOnSucceeded(event -> taskOutput.setText("Task succeeded."));
-        task.setOnCancelled(event -> taskOutput.setText("Task cancelled."));
-        task.setOnFailed(event -> taskOutput.setText("Task failed: " + task.getException()));
-        taskOutput.setText("Task running …");
+        this.task = new FakeWorkTask();
+        this.taskIndicator.progressProperty().bind(this.task.progressProperty());
+        this.taskMessage.textProperty().bind(this.task.messageProperty());
+        this.startButton.disableProperty().bind(this.task.runningProperty());
+        this.cancelButton.disableProperty().bind(this.task.runningProperty().not());
+        this.task.setOnSucceeded(_ -> this.taskOutput.setText("Task succeeded."));
+        this.task.setOnCancelled(_ -> this.taskOutput.setText("Task cancelled."));
+        this.task.setOnFailed(_ -> this.taskOutput.setText("Task failed: " + this.task.getException()));
+        this.taskOutput.setText("Task running …");
 
-        Thread thread = new Thread(task, "progress-indicator-demo");
+        final var thread = new Thread(this.task, "progress-indicator-demo");
         thread.setDaemon(true);
         thread.start();
     }
@@ -90,8 +87,8 @@ public class ProgressIndicatorController implements Disposable {
     }
 
     private void cancelTask() {
-        if (task != null && task.isRunning()) {
-            task.cancel();
+        if (this.task != null && this.task.isRunning()) {
+            this.task.cancel();
         }
     }
 

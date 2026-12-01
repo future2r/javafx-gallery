@@ -9,10 +9,8 @@ import javafx.scene.web.WebView;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 
-/**
- * Demo page for {@link HTMLEditor}: editing, reading and writing the HTML text and rendering it in a
- * {@link WebView}.
- */
+/// Demo page for [HTMLEditor]: editing, reading and writing the HTML text and rendering it in a
+/// [WebView].
 public class HTMLEditorController {
 
     private static final String SAMPLE = """
@@ -39,29 +37,30 @@ public class HTMLEditorController {
 
     @FXML
     private void initialize() {
-        editor.setHtmlText(SAMPLE);
+        this.editor.setHtmlText(SAMPLE);
     }
 
     @FXML
     private void onShowHtml() {
-        htmlSource.setText(editor.getHtmlText());
+        this.htmlSource.setText(this.editor.getHtmlText());
     }
 
     @FXML
     private void onLoadSample() {
-        editor.setHtmlText(SAMPLE);
-        htmlSource.clear();
+        this.editor.setHtmlText(SAMPLE);
+        this.htmlSource.clear();
     }
 
     @FXML
     private void onClear() {
-        editor.setHtmlText("");
-        htmlSource.clear();
+        this.editor.setHtmlText("");
+        this.htmlSource.clear();
     }
 
     @FXML
     private void onUpdatePreview() {
-        preview.getEngine().loadContent(editor.getHtmlText());
-        previewOutput.setText("Preview updated at " + LocalTime.now().format(DateTimeFormatter.ofPattern("HH:mm:ss")));
+        this.preview.getEngine().loadContent(this.editor.getHtmlText());
+        this.previewOutput.setText("Preview updated at "
+                + LocalTime.now().format(DateTimeFormatter.ofPattern("HH:mm:ss")));
     }
 }

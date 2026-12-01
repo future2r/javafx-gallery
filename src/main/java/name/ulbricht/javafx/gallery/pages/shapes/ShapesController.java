@@ -43,10 +43,8 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/**
- * Demo page for the 2D shapes of {@code javafx.scene.shape}: all shape types with common stroke and fill options,
- * rounded rectangles and arcs, and shape operations.
- */
+/// Demo page for the 2D shapes of `javafx.scene.shape`: all shape types with common stroke and fill options,
+/// rounded rectangles and arcs, and shape operations.
 public class ShapesController {
 
     private static final Map<String, List<Double>> DASH_STYLES = new LinkedHashMap<>();
@@ -117,7 +115,7 @@ public class ShapesController {
     // --- Example 1 -----------------------------------------------------------------------------------------
 
     private void initGallery() {
-        Rectangle rectangle = new Rectangle(90, 60);
+        final var rectangle = new Rectangle(90, 60);
         rectangle.setArcWidth(16);
         rectangle.setArcHeight(16);
         addClosed("Rectangle", rectangle);
@@ -126,87 +124,87 @@ public class ShapesController {
         addOpen("Line", new Line(0, 0, 90, 60));
         addOpen("Polyline", new Polyline(0, 60, 20, 10, 45, 50, 70, 0, 90, 40));
         addClosed("Polygon", star(35, 15, 5));
-        Arc pie = new Arc(0, 0, 40, 40, 30, 300);
+        final var pie = new Arc(0, 0, 40, 40, 30, 300);
         pie.setType(ArcType.ROUND);
         addClosed("Arc", pie);
         addOpen("QuadCurve", new QuadCurve(0, 60, 45, -30, 90, 60));
         addOpen("CubicCurve", new CubicCurve(0, 30, 30, -30, 60, 90, 90, 30));
-        Path house = new Path(new MoveTo(0, 70), new VLineTo(30), new LineTo(45, 0), new LineTo(90, 30),
+        final var house = new Path(new MoveTo(0, 70), new VLineTo(30), new LineTo(45, 0), new LineTo(90, 30),
                 new VLineTo(70), new HLineTo(60), new ArcTo(15, 15, 0, 30, 70, false, false), new ClosePath());
         addClosed("Path", house);
-        SVGPath heart = new SVGPath();
+        final var heart = new SVGPath();
         heart.setContent("M45 75 C15 55 0 40 0 22 A22 22 0 0 1 45 12 A22 22 0 0 1 90 22 C90 40 75 55 45 75 Z");
         addClosed("SVGPath", heart);
-        Text text = new Text("Text");
+        final var text = new Text("Text");
         text.setFont(Font.font("System", FontWeight.BOLD, 44));
         addClosed("Text", text);
 
-        fillColor.setValue(Color.web("#3d8fd1"));
-        strokeColor.setValue(Color.web("#1b4f7a"));
-        dashStyle.getItems().setAll(DASH_STYLES.keySet());
-        dashStyle.setValue("Solid");
-        lineCap.getItems().setAll(StrokeLineCap.values());
-        lineCap.setValue(StrokeLineCap.SQUARE);
-        lineJoin.getItems().setAll(StrokeLineJoin.values());
-        lineJoin.setValue(StrokeLineJoin.MITER);
-        strokeType.getItems().setAll(StrokeType.values());
-        strokeType.setValue(StrokeType.CENTERED);
+        this.fillColor.setValue(Color.web("#3d8fd1"));
+        this.strokeColor.setValue(Color.web("#1b4f7a"));
+        this.dashStyle.getItems().setAll(DASH_STYLES.keySet());
+        this.dashStyle.setValue("Solid");
+        this.lineCap.getItems().setAll(StrokeLineCap.values());
+        this.lineCap.setValue(StrokeLineCap.SQUARE);
+        this.lineJoin.getItems().setAll(StrokeLineJoin.values());
+        this.lineJoin.setValue(StrokeLineJoin.MITER);
+        this.strokeType.getItems().setAll(StrokeType.values());
+        this.strokeType.setValue(StrokeType.CENTERED);
 
-        fillColor.valueProperty().addListener((obs, o, n) -> applyStyle());
-        strokeColor.valueProperty().addListener((obs, o, n) -> applyStyle());
-        strokeWidth.valueProperty().addListener((obs, o, n) -> applyStyle());
-        dashStyle.valueProperty().addListener((obs, o, n) -> applyStyle());
-        lineCap.valueProperty().addListener((obs, o, n) -> applyStyle());
-        lineJoin.valueProperty().addListener((obs, o, n) -> applyStyle());
-        strokeType.valueProperty().addListener((obs, o, n) -> applyStyle());
+        this.fillColor.valueProperty().subscribe((_, _) -> applyStyle());
+        this.strokeColor.valueProperty().subscribe((_, _) -> applyStyle());
+        this.strokeWidth.valueProperty().subscribe((_, _) -> applyStyle());
+        this.dashStyle.valueProperty().subscribe((_, _) -> applyStyle());
+        this.lineCap.valueProperty().subscribe((_, _) -> applyStyle());
+        this.lineJoin.valueProperty().subscribe((_, _) -> applyStyle());
+        this.strokeType.valueProperty().subscribe((_, _) -> applyStyle());
         applyStyle();
     }
 
-    private void addClosed(String name, Shape shape) {
-        closedShapes.add(shape);
+    private void addClosed(final String name, final Shape shape) {
+        this.closedShapes.add(shape);
         addToGallery(name, shape);
     }
 
-    private void addOpen(String name, Shape shape) {
-        openShapes.add(shape);
+    private void addOpen(final String name, final Shape shape) {
+        this.openShapes.add(shape);
         addToGallery(name, shape);
     }
 
-    private void addToGallery(String name, Node shape) {
-        StackPane holder = new StackPane(shape);
+    private void addToGallery(final String name, final Node shape) {
+        final var holder = new StackPane(shape);
         holder.setPrefSize(110, 90);
         holder.setMinSize(110, 90);
-        VBox cell = new VBox(6, holder, new Label(name));
+        final var cell = new VBox(6, holder, new Label(name));
         cell.setAlignment(Pos.CENTER);
-        shapeGallery.getChildren().add(cell);
+        this.shapeGallery.getChildren().add(cell);
     }
 
-    private static Polygon star(double outerRadius, double innerRadius, int points) {
-        Polygon polygon = new Polygon();
-        for (int i = 0; i < points * 2; i++) {
-            double radius = i % 2 == 0 ? outerRadius : innerRadius;
-            double angle = Math.PI * i / points - Math.PI / 2;
+    private static Polygon star(final double outerRadius, final double innerRadius, final int points) {
+        final var polygon = new Polygon();
+        for (var i = 0; i < points * 2; i++) {
+            final var radius = i % 2 == 0 ? outerRadius : innerRadius;
+            final var angle = Math.PI * i / points - Math.PI / 2;
             polygon.getPoints().addAll(Math.cos(angle) * radius, Math.sin(angle) * radius);
         }
         return polygon;
     }
 
     private void applyStyle() {
-        List<Double> dashes = DASH_STYLES.getOrDefault(dashStyle.getValue(), List.of());
-        List<Shape> all = new ArrayList<>(closedShapes);
-        all.addAll(openShapes);
-        for (Shape shape : all) {
-            shape.setStroke(strokeColor.getValue());
-            shape.setStrokeWidth(strokeWidth.getValue());
+        final var dashes = DASH_STYLES.getOrDefault(this.dashStyle.getValue(), List.of());
+        final var all = new ArrayList<Shape>(this.closedShapes);
+        all.addAll(this.openShapes);
+        for (final var shape : all) {
+            shape.setStroke(this.strokeColor.getValue());
+            shape.setStrokeWidth(this.strokeWidth.getValue());
             shape.getStrokeDashArray().setAll(dashes);
-            shape.setStrokeLineCap(lineCap.getValue());
-            shape.setStrokeLineJoin(lineJoin.getValue());
-            shape.setStrokeType(strokeType.getValue());
+            shape.setStrokeLineCap(this.lineCap.getValue());
+            shape.setStrokeLineJoin(this.lineJoin.getValue());
+            shape.setStrokeType(this.strokeType.getValue());
         }
-        for (Shape shape : closedShapes) {
-            shape.setFill(fillColor.getValue());
+        for (final var shape : this.closedShapes) {
+            shape.setFill(this.fillColor.getValue());
         }
-        for (Shape shape : openShapes) {
+        for (final var shape : this.openShapes) {
             shape.setFill(null);
         }
     }
@@ -214,22 +212,22 @@ public class ShapesController {
     // --- Example 2 -----------------------------------------------------------------------------------------
 
     private void initArcs() {
-        roundRect.arcWidthProperty().bind(arcWidth.valueProperty());
-        roundRect.arcHeightProperty().bind(arcHeight.valueProperty());
-        arc.startAngleProperty().bind(arcStart.valueProperty());
-        arc.lengthProperty().bind(arcLength.valueProperty());
-        arcType.getItems().setAll(ArcType.values());
-        arcType.setValue(ArcType.ROUND);
-        arc.typeProperty().bind(arcType.valueProperty());
+        this.roundRect.arcWidthProperty().bind(this.arcWidth.valueProperty());
+        this.roundRect.arcHeightProperty().bind(this.arcHeight.valueProperty());
+        this.arc.startAngleProperty().bind(this.arcStart.valueProperty());
+        this.arc.lengthProperty().bind(this.arcLength.valueProperty());
+        this.arcType.getItems().setAll(ArcType.values());
+        this.arcType.setValue(ArcType.ROUND);
+        this.arc.typeProperty().bind(this.arcType.valueProperty());
     }
 
     // --- Example 3 -----------------------------------------------------------------------------------------
 
     private void initCombine() {
-        combinePane.getChildren().addAll(operandOutline(circleOperand()), operandOutline(rectangleOperand()));
-        combineOperation.getItems().setAll(UNION, INTERSECT, SUBTRACT_AB, SUBTRACT_BA);
-        combineOperation.valueProperty().addListener((obs, o, n) -> updateCombine());
-        combineOperation.setValue(UNION);
+        this.combinePane.getChildren().addAll(operandOutline(circleOperand()), operandOutline(rectangleOperand()));
+        this.combineOperation.getItems().setAll(UNION, INTERSECT, SUBTRACT_AB, SUBTRACT_BA);
+        this.combineOperation.valueProperty().subscribe((_, _) -> updateCombine());
+        this.combineOperation.setValue(UNION);
     }
 
     private static Circle circleOperand() {
@@ -240,7 +238,7 @@ public class ShapesController {
         return new Rectangle(160, 40, 200, 120);
     }
 
-    private static Shape operandOutline(Shape shape) {
+    private static Shape operandOutline(final Shape shape) {
         shape.setFill(null);
         shape.setStroke(Color.GRAY);
         shape.getStrokeDashArray().setAll(6.0, 4.0);
@@ -248,10 +246,10 @@ public class ShapesController {
     }
 
     private void updateCombine() {
-        String operation = combineOperation.getValue();
-        Shape a = circleOperand();
-        Shape b = rectangleOperand();
-        Shape result = switch (operation) {
+        final var operation = this.combineOperation.getValue();
+        final Shape a = circleOperand();
+        final Shape b = rectangleOperand();
+        final var result = switch (operation) {
             case INTERSECT -> Shape.intersect(a, b);
             case SUBTRACT_AB -> Shape.subtract(a, b);
             case SUBTRACT_BA -> Shape.subtract(b, a);
@@ -260,12 +258,12 @@ public class ShapesController {
         result.setFill(Color.web("#b06ad1", 0.75));
         result.setStroke(Color.web("#5d2a78"));
         result.setStrokeWidth(2);
-        if (combineResult != null) {
-            combinePane.getChildren().remove(combineResult);
+        if (this.combineResult != null) {
+            this.combinePane.getChildren().remove(this.combineResult);
         }
-        combineResult = result;
-        combinePane.getChildren().add(0, result);
-        combineOutput.setText(operation + " → " + result.getClass().getSimpleName() + " with "
+        this.combineResult = result;
+        this.combinePane.getChildren().add(0, result);
+        this.combineOutput.setText(operation + " → " + result.getClass().getSimpleName() + " with "
                 + (result instanceof Path path ? path.getElements().size() : 0) + " path elements");
     }
 }

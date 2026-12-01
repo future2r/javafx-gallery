@@ -15,9 +15,7 @@ import javafx.scene.layout.GridPane;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Controller of the GridPane demo page: spans, gaps, constraints, a form layout and runtime children.
- */
+/// Controller of the GridPane demo page: spans, gaps, constraints, a form layout and runtime children.
 public class GridPaneController {
 
     private static final String[] ALT_CLASSES = {"", "alt-1", "alt-2", "alt-3"};
@@ -57,57 +55,59 @@ public class GridPaneController {
 
     @FXML
     private void initialize() {
-        spanGrid.hgapProperty().bind(hgap.valueProperty());
-        hgapLabel.textProperty().bind(Bindings.format("Horizontal gap: %.0f", hgap.valueProperty()));
-        spanGrid.vgapProperty().bind(vgap.valueProperty());
-        vgapLabel.textProperty().bind(Bindings.format("Vertical gap: %.0f", vgap.valueProperty()));
-        paddingLabel.textProperty().bind(Bindings.format("Padding: %.0f", padding.valueProperty()));
-        padding.valueProperty().addListener((obs, oldValue, value) -> spanGrid.setPadding(new Insets(value.doubleValue())));
-        spanGrid.gridLinesVisibleProperty().bind(gridLines.selectedProperty());
+        this.spanGrid.hgapProperty().bind(this.hgap.valueProperty());
+        this.hgapLabel.textProperty().bind(Bindings.format("Horizontal gap: %.0f", this.hgap.valueProperty()));
+        this.spanGrid.vgapProperty().bind(this.vgap.valueProperty());
+        this.vgapLabel.textProperty().bind(Bindings.format("Vertical gap: %.0f", this.vgap.valueProperty()));
+        this.paddingLabel.textProperty().bind(Bindings.format("Padding: %.0f", this.padding.valueProperty()));
+        this.padding.valueProperty().subscribe((_, value) ->
+                this.spanGrid.setPadding(new Insets(value.doubleValue())));
+        this.spanGrid.gridLinesVisibleProperty().bind(this.gridLines.selectedProperty());
 
-        labelAlignment.getItems().setAll(HPos.values());
-        labelAlignment.setValue(labelColumn.getHalignment());
-        labelColumn.halignmentProperty().bind(labelAlignment.valueProperty());
+        this.labelAlignment.getItems().setAll(HPos.values());
+        this.labelAlignment.setValue(this.labelColumn.getHalignment());
+        this.labelColumn.halignmentProperty().bind(this.labelAlignment.valueProperty());
 
-        columnsLabel.textProperty().bind(Bindings.format("Columns: %.0f", columns.valueProperty()));
-        columns.valueProperty().addListener((obs, oldValue, value) -> relayoutCells());
-        for (int i = 0; i < 6; i++) {
+        this.columnsLabel.textProperty().bind(Bindings.format("Columns: %.0f", this.columns.valueProperty()));
+        this.columns.valueProperty().subscribe((_, _) -> relayoutCells());
+        for (var i = 0; i < 6; i++) {
             onAddCell();
         }
     }
 
     @FXML
     private void onAddCell() {
-        if (cells.size() >= 24) {
+        if (this.cells.size() >= 24) {
             return;
         }
-        int index = cells.size();
-        Label label = new Label("Item " + (index + 1));
+        final var index = this.cells.size();
+        final var label = new Label("Item " + (index + 1));
         label.getStyleClass().add("demo-box");
-        String alt = ALT_CLASSES[index % ALT_CLASSES.length];
+        final var alt = ALT_CLASSES[index % ALT_CLASSES.length];
         if (!alt.isEmpty()) {
             label.getStyleClass().add(alt);
         }
         label.setMaxWidth(Double.MAX_VALUE);
-        cells.add(label);
+        this.cells.add(label);
         relayoutCells();
     }
 
     @FXML
     private void onRemoveCell() {
-        if (!cells.isEmpty()) {
-            cells.removeLast();
+        if (!this.cells.isEmpty()) {
+            this.cells.removeLast();
             relayoutCells();
         }
     }
 
     private void relayoutCells() {
-        int columnCount = Math.max(1, (int) Math.round(columns.getValue()));
-        dynamicGrid.getChildren().clear();
-        for (int i = 0; i < cells.size(); i++) {
-            dynamicGrid.add(cells.get(i), i % columnCount, i / columnCount);
+        final var columnCount = Math.max(1, (int) Math.round(this.columns.getValue()));
+        this.dynamicGrid.getChildren().clear();
+        for (var i = 0; i < this.cells.size(); i++) {
+            this.dynamicGrid.add(this.cells.get(i), i % columnCount, i / columnCount);
         }
-        int rows = (cells.size() + columnCount - 1) / columnCount;
-        dynamicOutput.setText(cells.size() + " children in " + columnCount + " column(s) and " + rows + " row(s).");
+        final var rows = (this.cells.size() + columnCount - 1) / columnCount;
+        this.dynamicOutput.setText(this.cells.size() + " children in " + columnCount + " column(s) and " + rows
+                + " row(s).");
     }
 }

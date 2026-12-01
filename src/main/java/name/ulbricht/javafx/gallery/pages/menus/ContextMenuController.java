@@ -21,10 +21,8 @@ import javafx.scene.input.MouseEvent;
 
 import java.util.Locale;
 
-/**
- * Controller of the ContextMenu demo page: a custom context menu for a TextArea, a context menu on a plain node and
- * a programmatically shown context menu.
- */
+/// Controller of the ContextMenu demo page: a custom context menu for a TextArea, a context menu on a plain node and
+/// a programmatically shown context menu.
 public class ContextMenuController {
 
     private static final String[][] COLORS = {
@@ -74,137 +72,139 @@ public class ContextMenuController {
     @FXML
     private void initialize() {
         // Example 1
-        cutItem.disableProperty().bind(textArea.selectedTextProperty().isEmpty());
-        copyItem.disableProperty().bind(textArea.selectedTextProperty().isEmpty());
-        caseMenu.disableProperty().bind(textArea.selectedTextProperty().isEmpty());
-        useCustomMenu.selectedProperty().addListener((obs, oldValue, newValue) -> {
-            textArea.setContextMenu(newValue ? textContextMenu : null);
-            textOutput.setText(newValue ? "Custom context menu active." : "Built-in context menu active.");
+        this.cutItem.disableProperty().bind(this.textArea.selectedTextProperty().isEmpty());
+        this.copyItem.disableProperty().bind(this.textArea.selectedTextProperty().isEmpty());
+        this.caseMenu.disableProperty().bind(this.textArea.selectedTextProperty().isEmpty());
+        this.useCustomMenu.selectedProperty().subscribe((_, newValue) -> {
+            this.textArea.setContextMenu(newValue ? this.textContextMenu : null);
+            this.textOutput.setText(newValue ? "Custom context menu active." : "Built-in context menu active.");
         });
 
         // Example 2
-        target.setContextMenu(createTargetMenu());
-        target.addEventHandler(MouseEvent.MOUSE_CLICKED, event -> {
-            if (leftClickToo.isSelected() && event.getButton() == MouseButton.PRIMARY) {
-                target.getContextMenu().show(target, event.getScreenX(), event.getScreenY());
+        this.target.setContextMenu(createTargetMenu());
+        this.target.addEventHandler(MouseEvent.MOUSE_CLICKED, event -> {
+            if (this.leftClickToo.isSelected() && event.getButton() == MouseButton.PRIMARY) {
+                this.target.getContextMenu().show(this.target, event.getScreenX(), event.getScreenY());
             }
         });
         updateTarget();
 
         // Example 3
-        sideChoice.getItems().setAll(Side.values());
-        sideChoice.setValue(Side.BOTTOM);
+        this.sideChoice.getItems().setAll(Side.values());
+        this.sideChoice.setValue(Side.BOTTOM);
     }
 
     // --- Example 1 ---------------------------------------------------------------------------------------------
 
     @FXML
     private void onCut() {
-        textArea.cut();
-        textOutput.setText("Cut to clipboard.");
+        this.textArea.cut();
+        this.textOutput.setText("Cut to clipboard.");
     }
 
     @FXML
     private void onCopy() {
-        textArea.copy();
-        textOutput.setText("Copied to clipboard.");
+        this.textArea.copy();
+        this.textOutput.setText("Copied to clipboard.");
     }
 
     @FXML
     private void onPaste() {
         if (Clipboard.getSystemClipboard().hasString()) {
-            textArea.paste();
-            textOutput.setText("Pasted from clipboard.");
+            this.textArea.paste();
+            this.textOutput.setText("Pasted from clipboard.");
         } else {
-            textOutput.setText("The clipboard contains no text.");
+            this.textOutput.setText("The clipboard contains no text.");
         }
     }
 
     @FXML
     private void onUpperCase() {
-        textArea.replaceSelection(textArea.getSelectedText().toUpperCase(Locale.ROOT));
-        textOutput.setText("Converted to upper case.");
+        this.textArea.replaceSelection(this.textArea.getSelectedText().toUpperCase(Locale.ROOT));
+        this.textOutput.setText("Converted to upper case.");
     }
 
     @FXML
     private void onLowerCase() {
-        textArea.replaceSelection(textArea.getSelectedText().toLowerCase(Locale.ROOT));
-        textOutput.setText("Converted to lower case.");
+        this.textArea.replaceSelection(this.textArea.getSelectedText().toLowerCase(Locale.ROOT));
+        this.textOutput.setText("Converted to lower case.");
     }
 
     @FXML
     private void onSelectAll() {
-        textArea.selectAll();
-        textOutput.setText("Selected all text.");
+        this.textArea.selectAll();
+        this.textOutput.setText("Selected all text.");
     }
 
     // --- Example 2 ---------------------------------------------------------------------------------------------
 
     private ContextMenu createTargetMenu() {
-        Menu colorMenu = new Menu("Color");
-        for (String[] color : COLORS) {
-            RadioMenuItem item = new RadioMenuItem(color[0]);
-            item.setToggleGroup(colorGroup);
-            item.setSelected(color[1].equals(fillColor));
-            item.setOnAction(e -> {
-                fillColor = color[1];
+        final var colorMenu = new Menu("Color");
+        for (final var color : COLORS) {
+            final var item = new RadioMenuItem(color[0]);
+            item.setToggleGroup(this.colorGroup);
+            item.setSelected(color[1].equals(this.fillColor));
+            item.setOnAction(_ -> {
+                this.fillColor = color[1];
                 updateTarget();
-                targetOutput.setText("Color: " + color[0]);
+                this.targetOutput.setText("Color: " + color[0]);
             });
             colorMenu.getItems().add(item);
         }
-        roundedItem.setOnAction(e -> {
+        this.roundedItem.setOnAction(_ -> {
             updateTarget();
-            targetOutput.setText("Rounded corners: " + (roundedItem.isSelected() ? "on" : "off"));
+            this.targetOutput.setText("Rounded corners: " + (this.roundedItem.isSelected() ? "on" : "off"));
         });
-        largeTextItem.setOnAction(e -> {
+        this.largeTextItem.setOnAction(_ -> {
             updateTarget();
-            targetOutput.setText("Large text: " + (largeTextItem.isSelected() ? "on" : "off"));
+            this.targetOutput.setText("Large text: " + (this.largeTextItem.isSelected() ? "on" : "off"));
         });
-        MenuItem reset = new MenuItem("Reset");
-        reset.setOnAction(e -> {
-            fillColor = COLORS[0][1];
-            colorGroup.selectToggle(colorGroup.getToggles().getFirst());
-            roundedItem.setSelected(false);
-            largeTextItem.setSelected(false);
+        final var reset = new MenuItem("Reset");
+        reset.setOnAction(_ -> {
+            this.fillColor = COLORS[0][1];
+            this.colorGroup.selectToggle(this.colorGroup.getToggles().getFirst());
+            this.roundedItem.setSelected(false);
+            this.largeTextItem.setSelected(false);
             updateTarget();
-            targetOutput.setText("Reset to defaults.");
+            this.targetOutput.setText("Reset to defaults.");
         });
-        return new ContextMenu(colorMenu, roundedItem, largeTextItem, new SeparatorMenuItem(), reset);
+        return new ContextMenu(colorMenu, this.roundedItem, this.largeTextItem, new SeparatorMenuItem(), reset);
     }
 
     private void updateTarget() {
-        target.setStyle("-fx-background-color: %s; -fx-background-radius: %d; -fx-font-size: %s;".formatted(
-                fillColor, roundedItem.isSelected() ? 40 : 4, largeTextItem.isSelected() ? "1.6em" : "1em"));
+        this.target.setStyle("-fx-background-color: %s; -fx-background-radius: %d; -fx-font-size: %s;".formatted(
+                this.fillColor, this.roundedItem.isSelected() ? 40 : 4,
+                this.largeTextItem.isSelected() ? "1.6em" : "1em"));
     }
 
     // --- Example 3 ---------------------------------------------------------------------------------------------
 
     @FXML
     private void onShowMenu() {
-        if (programmaticMenu == null) {
-            programmaticMenu = new ContextMenu();
-            for (String text : new String[] {"Share", "Rename", "Duplicate", "Delete"}) {
-                MenuItem item = new MenuItem(text);
-                item.setOnAction(e -> eventOutput.setText("Chose: " + text));
-                programmaticMenu.getItems().add(item);
+        if (this.programmaticMenu == null) {
+            this.programmaticMenu = new ContextMenu();
+            for (final var text : new String[] {"Share", "Rename", "Duplicate", "Delete"}) {
+                final var item = new MenuItem(text);
+                item.setOnAction(_ -> this.eventOutput.setText("Chose: " + text));
+                this.programmaticMenu.getItems().add(item);
             }
-            programmaticMenu.setOnShowing(this::logEvent);
-            programmaticMenu.setOnShown(this::logEvent);
-            programmaticMenu.setOnHiding(this::logEvent);
-            programmaticMenu.setOnHidden(this::logEvent);
+            this.programmaticMenu.setOnShowing(this::logEvent);
+            this.programmaticMenu.setOnShown(this::logEvent);
+            this.programmaticMenu.setOnHiding(this::logEvent);
+            this.programmaticMenu.setOnHidden(this::logEvent);
         }
-        if (programmaticMenu.isShowing()) {
-            programmaticMenu.hide();
+        if (this.programmaticMenu.isShowing()) {
+            this.programmaticMenu.hide();
         }
-        programmaticMenu.setAutoHide(autoHide.isSelected());
-        programmaticMenu.show(showButton, sideChoice.getValue(), 0, 0);
+        this.programmaticMenu.setAutoHide(this.autoHide.isSelected());
+        this.programmaticMenu.show(this.showButton, this.sideChoice.getValue(), 0, 0);
     }
 
-    private void logEvent(Event event) {
-        String previous = eventOutput.getText();
-        String line = "Event: " + event.getEventType().getName();
-        eventOutput.setText(previous != null && previous.startsWith("Event:") && !previous.contains("WINDOW_HIDDEN")
+    private void logEvent(final Event event) {
+        final var previous = this.eventOutput.getText();
+        final var line = "Event: " + event.getEventType().getName();
+        this.eventOutput.setText(previous != null && previous.startsWith("Event:")
+                && !previous.contains("WINDOW_HIDDEN")
                 ? previous + " → " + event.getEventType().getName()
                 : line);
     }

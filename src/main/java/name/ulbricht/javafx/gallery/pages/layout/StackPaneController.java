@@ -15,9 +15,7 @@ import javafx.scene.paint.LinearGradient;
 import javafx.scene.paint.Stop;
 import javafx.scene.shape.Rectangle;
 
-/**
- * Controller of the StackPane demo page: z-order, alignment and overlays.
- */
+/// Controller of the StackPane demo page: z-order, alignment and overlays.
 public class StackPaneController {
 
     @FXML
@@ -42,31 +40,32 @@ public class StackPaneController {
 
     @FXML
     private void initialize() {
-        alignment.getItems().setAll(Pos.values());
-        alignment.setValue(Pos.CENTER);
-        stack.alignmentProperty().bind(alignment.valueProperty());
+        this.alignment.getItems().setAll(Pos.values());
+        this.alignment.setValue(Pos.CENTER);
+        this.stack.alignmentProperty().bind(this.alignment.valueProperty());
 
-        picture.setFill(new LinearGradient(0, 0, 1, 1, true, CycleMethod.NO_CYCLE,
-                new Stop(0, Color.web("#3d8fd1")), new Stop(0.6, Color.web("#7a5fc7")), new Stop(1, Color.web("#e5734b"))));
-        StackPane.setMargin(badge, new Insets(10));
-        badge.visibleProperty().bind(showBadge.selectedProperty());
-        busyOverlay.visibleProperty().bind(showBusy.selectedProperty());
-        badgeAlignment.getItems().setAll(Pos.values());
-        badgeAlignment.setValue(Pos.TOP_RIGHT);
-        badgeAlignment.valueProperty().addListener((obs, oldPos, pos) -> StackPane.setAlignment(badge, pos));
+        this.picture.setFill(new LinearGradient(0, 0, 1, 1, true, CycleMethod.NO_CYCLE,
+                new Stop(0, Color.web("#3d8fd1")), new Stop(0.6, Color.web("#7a5fc7")),
+                new Stop(1, Color.web("#e5734b"))));
+        StackPane.setMargin(this.badge, new Insets(10));
+        this.badge.visibleProperty().bind(this.showBadge.selectedProperty());
+        this.busyOverlay.visibleProperty().bind(this.showBusy.selectedProperty());
+        this.badgeAlignment.getItems().setAll(Pos.values());
+        this.badgeAlignment.setValue(Pos.TOP_RIGHT);
+        this.badgeAlignment.valueProperty().subscribe((_, pos) -> StackPane.setAlignment(this.badge, pos));
     }
 
     @FXML
-    private void onBoxClicked(MouseEvent event) {
-        Node box = (Node) event.getSource();
+    private void onBoxClicked(final MouseEvent event) {
+        final var box = (Node) event.getSource();
         box.toFront();
-        stackOutput.setText("\"" + ((Label) box).getText() + "\" is now at the front.");
+        this.stackOutput.setText("\"" + ((Label) box).getText() + "\" is now at the front.");
     }
 
     @FXML
     private void onSendToBack() {
-        Node front = stack.getChildren().getLast();
+        final var front = this.stack.getChildren().getLast();
         front.toBack();
-        stackOutput.setText("\"" + ((Label) front).getText() + "\" was sent to the back.");
+        this.stackOutput.setText("\"" + ((Label) front).getText() + "\" was sent to the back.");
     }
 }

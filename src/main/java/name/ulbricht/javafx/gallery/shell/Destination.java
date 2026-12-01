@@ -7,18 +7,20 @@ import name.ulbricht.javafx.gallery.catalog.GalleryCatalog;
 import java.util.Objects;
 import java.util.Optional;
 
-/**
- * A navigation target of the gallery shell.
- */
+/// A navigation target of the gallery shell.
 public sealed interface Destination {
 
-    /** Stable key, used to persist the last visited destination. */
+    /// Returns the stable key of the destination, used to persist the last visited destination.
+    ///
+    /// @return the key, e.g. `page:button`
     String key();
 
-    /** Display title, e.g. for the navigation tree. */
+    /// Returns the display title, e.g. for the navigation tree.
+    ///
+    /// @return the title
     String title();
 
-    /** The start page with tiles for all categories and controls. */
+    /// The start page with tiles for all categories and controls.
     record Home() implements Destination {
         @Override
         public String key() {
@@ -31,7 +33,7 @@ public sealed interface Destination {
         }
     }
 
-    /** The settings page. */
+    /// The settings page.
     record Settings() implements Destination {
         @Override
         public String key() {
@@ -44,42 +46,51 @@ public sealed interface Destination {
         }
     }
 
-    /** The tile overview of a category. */
+    /// The tile overview of a category.
+    ///
+    /// @param category the category to show
     record CategoryOverview(Category category) implements Destination {
+        /// Checks that the category is not `null`.
         public CategoryOverview {
             Objects.requireNonNull(category);
         }
 
         @Override
         public String key() {
-            return "category:" + category.name();
+            return "category:" + this.category.name();
         }
 
         @Override
         public String title() {
-            return category.getTitle();
+            return this.category.getTitle();
         }
     }
 
-    /** A control demo page. */
+    /// A control demo page.
+    ///
+    /// @param page the catalog entry of the page to show
     record Demo(ControlPage page) implements Destination {
+        /// Checks that the page is not `null`.
         public Demo {
             Objects.requireNonNull(page);
         }
 
         @Override
         public String key() {
-            return "page:" + page.id();
+            return "page:" + this.page.id();
         }
 
         @Override
         public String title() {
-            return page.title();
+            return this.page.title();
         }
     }
 
-    /** Resolves a key created by {@link #key()}. */
-    static Optional<Destination> fromKey(String key) {
+    /// Resolves a key created by [#key()].
+    ///
+    /// @param key the key, may be `null`
+    /// @return the destination, or empty if the key is `null` or unknown
+    static Optional<Destination> fromKey(final String key) {
         if (key == null) {
             return Optional.empty();
         }
@@ -92,7 +103,7 @@ public sealed interface Destination {
         if (key.startsWith("category:")) {
             try {
                 return Optional.of(new CategoryOverview(Category.valueOf(key.substring("category:".length()))));
-            } catch (IllegalArgumentException e) {
+            } catch (IllegalArgumentException _) {
                 return Optional.empty();
             }
         }

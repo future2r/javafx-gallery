@@ -10,9 +10,7 @@ import javafx.scene.layout.AnchorPane;
 
 import java.util.function.BiConsumer;
 
-/**
- * Controller of the AnchorPane demo page: toggling anchors and a resizable anchored layout.
- */
+/// Controller of the AnchorPane demo page: toggling anchors and a resizable anchored layout.
 public class AnchorPaneController {
 
     @FXML
@@ -45,37 +43,37 @@ public class AnchorPaneController {
 
     @FXML
     private void initialize() {
-        offsetLabel.textProperty().bind(Bindings.format("Offset: %.0f", offset.valueProperty()));
-        anchorTop.selectedProperty().addListener((obs, oldValue, value) -> updateAnchors());
-        anchorLeft.selectedProperty().addListener((obs, oldValue, value) -> updateAnchors());
-        anchorRight.selectedProperty().addListener((obs, oldValue, value) -> updateAnchors());
-        anchorBottom.selectedProperty().addListener((obs, oldValue, value) -> updateAnchors());
-        offset.valueProperty().addListener((obs, oldValue, value) -> updateAnchors());
+        this.offsetLabel.textProperty().bind(Bindings.format("Offset: %.0f", this.offset.valueProperty()));
+        this.anchorTop.selectedProperty().subscribe((_, _) -> updateAnchors());
+        this.anchorLeft.selectedProperty().subscribe((_, _) -> updateAnchors());
+        this.anchorRight.selectedProperty().subscribe((_, _) -> updateAnchors());
+        this.anchorBottom.selectedProperty().subscribe((_, _) -> updateAnchors());
+        this.offset.valueProperty().subscribe((_, _) -> updateAnchors());
         updateAnchors();
 
-        dialogPane.prefWidthProperty().bind(paneWidth.valueProperty());
-        dialogPane.prefHeightProperty().bind(paneHeight.valueProperty());
-        paneWidthLabel.textProperty().bind(Bindings.format("Width: %.0f", paneWidth.valueProperty()));
-        paneHeightLabel.textProperty().bind(Bindings.format("Height: %.0f", paneHeight.valueProperty()));
+        this.dialogPane.prefWidthProperty().bind(this.paneWidth.valueProperty());
+        this.dialogPane.prefHeightProperty().bind(this.paneHeight.valueProperty());
+        this.paneWidthLabel.textProperty().bind(Bindings.format("Width: %.0f", this.paneWidth.valueProperty()));
+        this.paneHeightLabel.textProperty().bind(Bindings.format("Height: %.0f", this.paneHeight.valueProperty()));
     }
 
     private void updateAnchors() {
-        Double value = offset.getValue();
-        apply(anchorTop, AnchorPane::setTopAnchor, value);
-        apply(anchorLeft, AnchorPane::setLeftAnchor, value);
-        apply(anchorRight, AnchorPane::setRightAnchor, value);
-        apply(anchorBottom, AnchorPane::setBottomAnchor, value);
+        final Double value = this.offset.getValue();
+        apply(this.anchorTop, AnchorPane::setTopAnchor, value);
+        apply(this.anchorLeft, AnchorPane::setLeftAnchor, value);
+        apply(this.anchorRight, AnchorPane::setRightAnchor, value);
+        apply(this.anchorBottom, AnchorPane::setBottomAnchor, value);
         // a child without anchors is placed at its layout position
-        if (!anchorTop.isSelected() && !anchorBottom.isSelected()) {
-            anchoredBox.setLayoutY(0);
+        if (!this.anchorTop.isSelected() && !this.anchorBottom.isSelected()) {
+            this.anchoredBox.setLayoutY(0);
         }
-        if (!anchorLeft.isSelected() && !anchorRight.isSelected()) {
-            anchoredBox.setLayoutX(0);
+        if (!this.anchorLeft.isSelected() && !this.anchorRight.isSelected()) {
+            this.anchoredBox.setLayoutX(0);
         }
-        anchorPane.requestLayout();
+        this.anchorPane.requestLayout();
     }
 
-    private void apply(CheckBox toggle, BiConsumer<Node, Double> setter, Double value) {
-        setter.accept(anchoredBox, toggle.isSelected() ? value : null);
+    private void apply(final CheckBox toggle, final BiConsumer<Node, Double> setter, final Double value) {
+        setter.accept(this.anchoredBox, toggle.isSelected() ? value : null);
     }
 }

@@ -1,12 +1,10 @@
-/**
- * JavaFX Gallery – a showcase of the standard JavaFX controls.
- */
+/// JavaFX Gallery – a showcase of the standard JavaFX controls.
 module name.ulbricht.javafx.gallery {
-    requires javafx.controls;
+    requires transitive javafx.controls;
     requires javafx.fxml;
     requires javafx.web;
     requires javafx.media;
-    requires java.prefs;
+    requires transitive java.prefs;
 
     exports name.ulbricht.javafx.gallery;
     exports name.ulbricht.javafx.gallery.catalog;
