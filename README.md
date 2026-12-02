@@ -4,6 +4,8 @@ A desktop application that showcases the standard controls of JavaFX – inspire
 [WinUI Gallery](https://github.com/microsoft/WinUI-Gallery), but built with Java, JavaFX and Maven and styled with
 JavaFX's own Modena theme.
 
+![JavaFX Gallery: the navigation on the left, the LineChart page with a live chart and its options panel on the right](docs/screenshot.png)
+
 Every page demonstrates one control with live examples, an options panel that changes the example on the fly, and a
 link to the official API documentation.
 
@@ -141,6 +143,8 @@ generated icons (all window icon sizes and the `.ico`, `.png` and `.icns` for jp
 
 The TestFX tests need a display; without one (e.g. in the GitHub Actions build) they are skipped. With
 `-Dgallery.snapshots=<directory>` the smoke test also renders every page to PNG files, in the light and in the dark theme.
+`ReadmeScreenshotTest` renders the picture at the top of this file, the whole window with the LineChart page:
+`./mvnw test -Dtest=ReadmeScreenshotTest -Dscreenshot=docs/screenshot.png`.
 
 ## License
 
