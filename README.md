@@ -11,7 +11,7 @@ link to the official API documentation.
 
 ## Features
 
-- **69 demo pages in 12 categories**
+- **65 demo pages in 12 categories**
   - **Basic input** – Button, ToggleButton, CheckBox, RadioButton, Hyperlink, Slider, Spinner, ColorPicker,
     DatePicker, ComboBox, ChoiceBox, MenuButton, SplitMenuButton
   - **Text** – Label, TextField, PasswordField, TextArea, HTMLEditor
