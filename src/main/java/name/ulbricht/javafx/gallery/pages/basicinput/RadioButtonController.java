@@ -37,6 +37,10 @@ public class RadioButtonController {
     @FXML
     private Region colorBox;
 
+    /// Creates the controller; called by the FXML loader.
+    public RadioButtonController() {
+    }
+
     @FXML
     private void initialize() {
         this.option1.disableProperty().bind(this.disableOptions.selectedProperty());

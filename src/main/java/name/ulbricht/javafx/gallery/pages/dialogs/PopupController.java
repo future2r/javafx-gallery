@@ -50,6 +50,10 @@ public class PopupController implements Disposable {
     private Popup tip;
     private VBox tipCard;
 
+    /// Creates the controller; called by the FXML loader.
+    public PopupController() {
+    }
+
     @FXML
     private void initialize() {
         this.placement.getItems().setAll(Side.values());

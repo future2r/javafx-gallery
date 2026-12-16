@@ -63,6 +63,10 @@ public class ScatterChartController {
     private final XYChart.Series<Number, Number> women = new XYChart.Series<>();
     private final XYChart.Series<Number, Number> men = new XYChart.Series<>();
 
+    /// Creates the controller; called by the FXML loader.
+    public ScatterChartController() {
+    }
+
     @FXML
     private void initialize() {
         this.women.setName("Women");

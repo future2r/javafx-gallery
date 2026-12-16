@@ -58,6 +58,10 @@ public class WebViewController implements Disposable {
     @FXML
     private TextField titleField;
 
+    /// Creates the controller; called by the FXML loader.
+    public WebViewController() {
+    }
+
     @FXML
     private void initialize() {
         // Example 1

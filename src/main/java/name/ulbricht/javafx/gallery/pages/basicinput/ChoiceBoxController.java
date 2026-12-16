@@ -30,6 +30,10 @@ public class ChoiceBoxController {
     @FXML
     private Label separatorOutput;
 
+    /// Creates the controller; called by the FXML loader.
+    public ChoiceBoxController() {
+    }
+
     @FXML
     private void initialize() {
         this.simpleChoice.getItems().setAll("Small", "Medium", "Large", "Extra large");

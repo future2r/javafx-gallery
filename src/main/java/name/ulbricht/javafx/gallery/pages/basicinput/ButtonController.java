@@ -30,6 +30,10 @@ public class ButtonController {
     private int clicks;
     private int likes;
 
+    /// Creates the controller; called by the FXML loader.
+    public ButtonController() {
+    }
+
     @FXML
     private void initialize() {
         this.simpleButton.disableProperty().bind(this.disableSimple.selectedProperty());

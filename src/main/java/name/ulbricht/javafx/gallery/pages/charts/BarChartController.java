@@ -72,6 +72,10 @@ public class BarChartController implements Disposable {
     private final Random random = new Random(11);
     private Timeline loadTimeline;
 
+    /// Creates the controller; called by the FXML loader.
+    public BarChartController() {
+    }
+
     @FXML
     private void initialize() {
         initRevenueChart();

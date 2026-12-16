@@ -33,6 +33,10 @@ public class TitledPaneController {
     @FXML
     private Label graphicOutput;
 
+    /// Creates the controller; called by the FXML loader.
+    public TitledPaneController() {
+    }
+
     @FXML
     private void initialize() {
         this.basicPane.expandedProperty().bindBidirectional(this.expanded.selectedProperty());

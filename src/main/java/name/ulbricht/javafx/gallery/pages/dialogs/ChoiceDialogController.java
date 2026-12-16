@@ -41,6 +41,10 @@ public class ChoiceDialogController {
 
     private DayOfWeek meetingDay = DayOfWeek.WEDNESDAY;
 
+    /// Creates the controller; called by the FXML loader.
+    public ChoiceDialogController() {
+    }
+
     @FXML
     private void initialize() {
         this.defaultChoice.getItems().setAll(COLORS.keySet());

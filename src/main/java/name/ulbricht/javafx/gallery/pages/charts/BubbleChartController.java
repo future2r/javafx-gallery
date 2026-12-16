@@ -52,6 +52,10 @@ public class BubbleChartController implements Disposable {
     private final Random random = new Random(17);
     private Timeline liveTimeline;
 
+    /// Creates the controller; called by the FXML loader.
+    public BubbleChartController() {
+    }
+
     @FXML
     private void initialize() {
         initCountryChart();

@@ -62,6 +62,10 @@ public class BoxesController {
     @FXML
     private ComboBox<Priority> growThirdPriority;
 
+    /// Creates the controller; called by the FXML loader.
+    public BoxesController() {
+    }
+
     @FXML
     private void initialize() {
         this.hbox.spacingProperty().bind(this.hSpacing.valueProperty());

@@ -28,6 +28,10 @@ public class HyperlinkController {
     @FXML
     private Label inlineOutput;
 
+    /// Creates the controller; called by the FXML loader.
+    public HyperlinkController() {
+    }
+
     @FXML
     private void initialize() {
         this.simpleLink.disableProperty().bind(this.disableLink.selectedProperty());

@@ -63,6 +63,10 @@ public class PaginationController implements Disposable {
 
     private Timeline autoAdvanceTimeline;
 
+    /// Creates the controller; called by the FXML loader.
+    public PaginationController() {
+    }
+
     @FXML
     private void initialize() {
         initBasicPagination();

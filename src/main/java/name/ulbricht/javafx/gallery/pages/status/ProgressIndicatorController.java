@@ -48,6 +48,10 @@ public class ProgressIndicatorController implements Disposable {
 
     private Task<Void> task;
 
+    /// Creates the controller; called by the FXML loader.
+    public ProgressIndicatorController() {
+    }
+
     @FXML
     private void initialize() {
         this.determinate.progressProperty().bind(this.progress.valueProperty().divide(100));

@@ -115,6 +115,10 @@ public class TimelineController implements Disposable {
         }
     }
 
+    /// Creates the controller; called by the FXML loader.
+    public TimelineController() {
+    }
+
     @FXML
     private void initialize() {
         initKeyFrames();

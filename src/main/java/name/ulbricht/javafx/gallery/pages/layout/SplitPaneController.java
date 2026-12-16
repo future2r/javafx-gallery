@@ -44,6 +44,10 @@ public class SplitPaneController {
     private final Map<SplitPane.Divider, Subscription> dividerSubscriptions = new IdentityHashMap<>();
     private int addedPanes;
 
+    /// Creates the controller; called by the FXML loader.
+    public SplitPaneController() {
+    }
+
     @FXML
     private void initialize() {
         this.orientation.getItems().setAll(Orientation.values());

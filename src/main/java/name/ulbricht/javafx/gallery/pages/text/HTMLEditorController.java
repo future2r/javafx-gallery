@@ -35,6 +35,10 @@ public class HTMLEditorController {
     @FXML
     private Label previewOutput;
 
+    /// Creates the controller; called by the FXML loader.
+    public HTMLEditorController() {
+    }
+
     @FXML
     private void initialize() {
         this.editor.setHtmlText(SAMPLE);

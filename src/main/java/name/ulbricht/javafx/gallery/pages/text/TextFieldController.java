@@ -42,6 +42,10 @@ public class TextFieldController {
     @FXML
     private Label upperOutput;
 
+    /// Creates the controller; called by the FXML loader.
+    public TextFieldController() {
+    }
+
     @FXML
     private void initialize() {
         this.simpleField.disableProperty().bind(this.disableField.selectedProperty());

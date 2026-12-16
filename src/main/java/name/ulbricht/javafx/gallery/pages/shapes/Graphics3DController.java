@@ -34,7 +34,7 @@ import javafx.util.Duration;
 
 import java.util.List;
 
-/// Demo page for 3D graphics: [Shape3D] nodes with [PhongMaterial]s, lights and a
+/// Demo page for 3D graphics: [javafx.scene.shape.Shape3D] nodes with [PhongMaterial]s, lights and a
 /// [PerspectiveCamera] inside a [SubScene].
 public class Graphics3DController implements Disposable {
 
@@ -78,6 +78,10 @@ public class Graphics3DController implements Disposable {
     private double dragAnchorY;
     private double dragAngleX;
     private double dragAngleY;
+
+    /// Creates the controller; called by the FXML loader.
+    public Graphics3DController() {
+    }
 
     @FXML
     private void initialize() {

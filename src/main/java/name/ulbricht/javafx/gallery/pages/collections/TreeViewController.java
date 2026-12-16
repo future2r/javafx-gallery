@@ -46,6 +46,10 @@ public class TreeViewController {
 
     private int loadedNodes;
 
+    /// Creates the controller; called by the FXML loader.
+    public TreeViewController() {
+    }
+
     @FXML
     private void initialize() {
         initFileTree();

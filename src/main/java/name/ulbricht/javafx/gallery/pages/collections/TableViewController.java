@@ -88,6 +88,10 @@ public class TableViewController {
 
     private FilteredList<Person> filteredPersons;
 
+    /// Creates the controller; called by the FXML loader.
+    public TableViewController() {
+    }
+
     @FXML
     private void initialize() {
         initBasicTable();

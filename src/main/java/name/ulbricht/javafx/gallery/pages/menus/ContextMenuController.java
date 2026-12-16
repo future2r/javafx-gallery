@@ -69,6 +69,10 @@ public class ContextMenuController {
     private String fillColor = COLORS[0][1];
     private ContextMenu programmaticMenu;
 
+    /// Creates the controller; called by the FXML loader.
+    public ContextMenuController() {
+    }
+
     @FXML
     private void initialize() {
         // Example 1

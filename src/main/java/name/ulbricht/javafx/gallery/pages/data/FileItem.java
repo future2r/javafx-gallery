@@ -13,7 +13,7 @@ import java.util.Locale;
 /// @param modified  last modification date
 public record FileItem(String name, boolean directory, long size, LocalDate modified) {
 
-    /// A human-readable type description derived from the file extension.
+    /// {@return a human-readable type description derived from the file extension}
     public String type() {
         if (this.directory) {
             return "Folder";
@@ -22,12 +22,15 @@ public record FileItem(String name, boolean directory, long size, LocalDate modi
         return dot < 0 ? "File" : this.name.substring(dot + 1).toUpperCase(Locale.ROOT) + " file";
     }
 
-    /// The size formatted as B, KB, MB or GB.
+    /// {@return the size formatted as B, KB, MB, GB or TB}
     public String formattedSize() {
         return formatSize(this.size);
     }
 
-    /// Formats a byte count as B, KB, MB or GB.
+    /// Formats a byte count as B, KB, MB, GB or TB.
+    ///
+    /// @param bytes the byte count
+    /// @return the formatted size
     public static String formatSize(final long bytes) {
         if (bytes < 1024) {
             return bytes + " B";

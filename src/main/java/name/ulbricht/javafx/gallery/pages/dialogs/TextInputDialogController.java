@@ -27,6 +27,10 @@ public class TextInputDialogController {
 
     private int age = -1;
 
+    /// Creates the controller; called by the FXML loader.
+    public TextInputDialogController() {
+    }
+
     @FXML
     private void initialize() {
         // nothing to prepare – the dialogs are created on demand

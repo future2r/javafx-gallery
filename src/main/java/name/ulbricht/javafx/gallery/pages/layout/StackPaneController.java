@@ -38,6 +38,10 @@ public class StackPaneController {
     @FXML
     private ComboBox<Pos> badgeAlignment;
 
+    /// Creates the controller; called by the FXML loader.
+    public StackPaneController() {
+    }
+
     @FXML
     private void initialize() {
         this.alignment.getItems().setAll(Pos.values());

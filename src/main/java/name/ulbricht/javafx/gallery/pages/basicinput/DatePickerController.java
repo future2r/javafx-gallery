@@ -53,6 +53,10 @@ public class DatePickerController {
     @FXML
     private ComboBox<Chronology> chronology;
 
+    /// Creates the controller; called by the FXML loader.
+    public DatePickerController() {
+    }
+
     @FXML
     private void initialize() {
         this.simplePicker.disableProperty().bind(this.disablePicker.selectedProperty());

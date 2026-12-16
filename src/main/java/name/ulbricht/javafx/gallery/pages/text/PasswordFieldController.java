@@ -33,6 +33,10 @@ public class PasswordFieldController {
     @FXML
     private Label confirmOutput;
 
+    /// Creates the controller; called by the FXML loader.
+    public PasswordFieldController() {
+    }
+
     @FXML
     private void initialize() {
         this.simpleField.disableProperty().bind(this.disableField.selectedProperty());

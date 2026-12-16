@@ -71,6 +71,10 @@ public class EffectsController {
     private Node effectTarget;
     private Node chainTarget;
 
+    /// Creates the controller; called by the FXML loader.
+    public EffectsController() {
+    }
+
     @FXML
     private void initialize() {
         this.effectTarget = createCard();

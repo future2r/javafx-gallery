@@ -41,6 +41,10 @@ public class ComboBoxController {
     @FXML
     private Label fontSample;
 
+    /// Creates the controller; called by the FXML loader.
+    public ComboBoxController() {
+    }
+
     @FXML
     private void initialize() {
         this.simpleCombo.getItems().setAll("Apple", "Banana", "Cherry", "Grape", "Kiwi", "Mango", "Orange", "Pear");

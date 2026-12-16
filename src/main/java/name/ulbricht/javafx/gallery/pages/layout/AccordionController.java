@@ -34,6 +34,10 @@ public class AccordionController {
     @FXML
     private Label sidebarOutput;
 
+    /// Creates the controller; called by the FXML loader.
+    public AccordionController() {
+    }
+
     @FXML
     private void initialize() {
         for (final var pane : this.accordion.getPanes()) {

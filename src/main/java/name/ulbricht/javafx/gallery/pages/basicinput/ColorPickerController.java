@@ -38,6 +38,10 @@ public class ColorPickerController {
     @FXML
     private Rectangle customSwatch;
 
+    /// Creates the controller; called by the FXML loader.
+    public ColorPickerController() {
+    }
+
     @FXML
     private void initialize() {
         this.simplePicker.setValue(Color.web("#3d8fd1"));

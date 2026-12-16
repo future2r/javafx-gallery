@@ -45,6 +45,10 @@ public class ScrollPaneController {
     @FXML
     private Slider zoom;
 
+    /// Creates the controller; called by the FXML loader.
+    public ScrollPaneController() {
+    }
+
     @FXML
     private void initialize() {
         for (var i = 0; i < 120; i++) {

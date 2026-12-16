@@ -47,6 +47,10 @@ public class LabelController {
     @FXML
     private TextField ellipsisString;
 
+    /// Creates the controller; called by the FXML loader.
+    public LabelController() {
+    }
+
     @FXML
     private void initialize() {
         this.wrapLabel.wrapTextProperty().bind(this.wrapText.selectedProperty());

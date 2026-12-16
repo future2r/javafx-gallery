@@ -44,6 +44,10 @@ public class FlowPaneController {
     @FXML
     private Label tagOutput;
 
+    /// Creates the controller; called by the FXML loader.
+    public FlowPaneController() {
+    }
+
     @FXML
     private void initialize() {
         for (var i = 0; i < WORDS.length; i++) {

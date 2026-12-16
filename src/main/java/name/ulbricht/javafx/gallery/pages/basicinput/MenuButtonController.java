@@ -44,6 +44,10 @@ public class MenuButtonController {
     private String zoom = "100 %";
     private int fileCounter;
 
+    /// Creates the controller; called by the FXML loader.
+    public MenuButtonController() {
+    }
+
     @FXML
     private void initialize() {
         this.simpleMenuButton.disableProperty().bind(this.disableMenuButton.selectedProperty());

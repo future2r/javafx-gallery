@@ -39,6 +39,10 @@ public class TilePaneController {
     @FXML
     private Spinner<Integer> prefColumns;
 
+    /// Creates the controller; called by the FXML loader.
+    public TilePaneController() {
+    }
+
     @FXML
     private void initialize() {
         for (var i = 0; i < 6; i++) {

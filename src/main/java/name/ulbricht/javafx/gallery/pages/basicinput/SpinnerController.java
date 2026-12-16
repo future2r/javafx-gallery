@@ -51,6 +51,10 @@ public class SpinnerController {
     @FXML
     private ComboBox<String> arrowStyle;
 
+    /// Creates the controller; called by the FXML loader.
+    public SpinnerController() {
+    }
+
     @FXML
     private void initialize() {
         final var intFactory =

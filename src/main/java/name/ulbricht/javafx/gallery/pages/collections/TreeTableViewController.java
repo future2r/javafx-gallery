@@ -64,6 +64,10 @@ public class TreeTableViewController {
     @FXML
     private CheckBox cellSelection;
 
+    /// Creates the controller; called by the FXML loader.
+    public TreeTableViewController() {
+    }
+
     @FXML
     private void initialize() {
         initFileTable();

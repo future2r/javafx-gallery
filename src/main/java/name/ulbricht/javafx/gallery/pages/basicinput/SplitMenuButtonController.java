@@ -45,6 +45,10 @@ public class SplitMenuButtonController {
     private final Rectangle currentSwatch = new Rectangle(14, 14);
     private String currentColor = "Blue";
 
+    /// Creates the controller; called by the FXML loader.
+    public SplitMenuButtonController() {
+    }
+
     @FXML
     private void initialize() {
         this.colorButton.disableProperty().bind(this.disableButton.selectedProperty());

@@ -117,6 +117,10 @@ public class TransitionsController implements Disposable {
             box(Color.web("#3d8fd1"), 20), box(Color.web("#e5734b"), 85), box(Color.web("#56b16a"), 150));
     private Transition groupTransition;
 
+    /// Creates the controller; called by the FXML loader.
+    public TransitionsController() {
+    }
+
     @FXML
     private void initialize() {
         initSingle();

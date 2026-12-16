@@ -69,6 +69,10 @@ public class ToolBarController {
     @FXML
     private ComboBox<Orientation> orientationChoice;
 
+    /// Creates the controller; called by the FXML loader.
+    public ToolBarController() {
+    }
+
     @FXML
     private void initialize() {
         // Example 1

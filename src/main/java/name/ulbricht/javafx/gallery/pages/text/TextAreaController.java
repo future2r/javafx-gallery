@@ -38,6 +38,10 @@ public class TextAreaController {
 
     private int lineCounter;
 
+    /// Creates the controller; called by the FXML loader.
+    public TextAreaController() {
+    }
+
     @FXML
     private void initialize() {
         this.simpleArea.wrapTextProperty().bind(this.wrapText.selectedProperty());

@@ -49,6 +49,10 @@ public class StackedBarChartController {
 
     private final Random random = new Random(3);
 
+    /// Creates the controller; called by the FXML loader.
+    public StackedBarChartController() {
+    }
+
     @FXML
     private void initialize() {
         this.energyXAxis.setCategories(FXCollections.observableArrayList(YEARS));

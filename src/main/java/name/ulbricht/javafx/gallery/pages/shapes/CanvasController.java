@@ -20,8 +20,8 @@ import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
 import javafx.scene.text.TextAlignment;
 
-/// Demo page for [Canvas]: drawing primitives through a [GraphicsContext], a freehand drawing surface
-/// and pixel level access with a [PixelWriter].
+/// Demo page for [Canvas]: drawing primitives through a [javafx.scene.canvas.GraphicsContext], a freehand
+/// drawing surface and pixel level access with a [javafx.scene.image.PixelWriter].
 public class CanvasController {
 
     private static final Color PAPER = Color.web("#fbfbfd");
@@ -56,6 +56,10 @@ public class CanvasController {
     private Slider hueShift;
 
     private int strokes;
+
+    /// Creates the controller; called by the FXML loader.
+    public CanvasController() {
+    }
 
     @FXML
     private void initialize() {

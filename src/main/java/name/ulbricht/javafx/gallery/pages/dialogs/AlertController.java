@@ -42,6 +42,10 @@ public class AlertController {
     @FXML
     private Label expandableOutput;
 
+    /// Creates the controller; called by the FXML loader.
+    public AlertController() {
+    }
+
     @FXML
     private void initialize() {
         this.alertType.getItems().setAll(AlertType.values());

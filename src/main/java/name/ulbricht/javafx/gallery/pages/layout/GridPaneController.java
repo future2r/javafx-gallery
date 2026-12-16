@@ -53,6 +53,10 @@ public class GridPaneController {
 
     private final List<Node> cells = new ArrayList<>();
 
+    /// Creates the controller; called by the FXML loader.
+    public GridPaneController() {
+    }
+
     @FXML
     private void initialize() {
         this.spanGrid.hgapProperty().bind(this.hgap.valueProperty());

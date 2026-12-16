@@ -34,6 +34,10 @@ public class CheckBoxController {
 
     private List<CheckBox> options;
 
+    /// Creates the controller; called by the FXML loader.
+    public CheckBoxController() {
+    }
+
     @FXML
     private void initialize() {
         this.twoState.disableProperty().bind(this.disableTwoState.selectedProperty());

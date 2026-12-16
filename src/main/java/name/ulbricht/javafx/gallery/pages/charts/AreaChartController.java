@@ -51,6 +51,10 @@ public class AreaChartController {
     private record SeriesToggle(CheckBox toggle, XYChart.Series<Number, Number> series) {
     }
 
+    /// Creates the controller; called by the FXML loader.
+    public AreaChartController() {
+    }
+
     @FXML
     private void initialize() {
         this.visitorsChart.getData().add(monthlySeries("Desktop", 42, 45, 48, 44, 40, 36, 33, 35, 43, 47, 50, 53));

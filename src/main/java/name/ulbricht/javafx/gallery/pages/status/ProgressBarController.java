@@ -38,6 +38,10 @@ public class ProgressBarController implements Disposable {
 
     private Task<Void> task;
 
+    /// Creates the controller; called by the FXML loader.
+    public ProgressBarController() {
+    }
+
     @FXML
     private void initialize() {
         this.determinateBar.progressProperty().bind(this.progress.valueProperty().divide(100));

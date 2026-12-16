@@ -43,6 +43,10 @@ public class TabPaneController {
 
     private int tabCounter = 3;
 
+    /// Creates the controller; called by the FXML loader.
+    public TabPaneController() {
+    }
+
     @FXML
     private void initialize() {
         this.closingPolicy.getItems().setAll(TabPane.TabClosingPolicy.values());

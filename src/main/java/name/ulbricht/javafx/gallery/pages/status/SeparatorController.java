@@ -20,6 +20,10 @@ public class SeparatorController {
     @FXML
     private ComboBox<VPos> valignment;
 
+    /// Creates the controller; called by the FXML loader.
+    public SeparatorController() {
+    }
+
     @FXML
     private void initialize() {
         this.valignment.getItems().setAll(VPos.TOP, VPos.CENTER, VPos.BOTTOM);

@@ -33,6 +33,10 @@ public class FileChooserController {
 
     private File lastDirectory;
 
+    /// Creates the controller; called by the FXML loader.
+    public FileChooserController() {
+    }
+
     @FXML
     private void initialize() {
         final var home = new File(System.getProperty("user.home"));

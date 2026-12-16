@@ -72,6 +72,10 @@ public class MediaViewController implements Disposable {
     private boolean updatingSlider;
     private int finishedCycles;
 
+    /// Creates the controller; called by the FXML loader.
+    public MediaViewController() {
+    }
+
     @FXML
     private void initialize() {
         this.mediaView.setFitHeight(270);

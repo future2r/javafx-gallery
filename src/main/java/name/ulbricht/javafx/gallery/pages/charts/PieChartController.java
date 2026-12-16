@@ -55,6 +55,10 @@ public class PieChartController {
     private PieChart.Data boundSlice;
     private int extraSliceIndex;
 
+    /// Creates the controller; called by the FXML loader.
+    public PieChartController() {
+    }
+
     @FXML
     private void initialize() {
         initBrowserChart();

@@ -42,6 +42,10 @@ public class ToggleButtonController {
     @FXML
     private Label formattedText;
 
+    /// Creates the controller; called by the FXML loader.
+    public ToggleButtonController() {
+    }
+
     @FXML
     private void initialize() {
         this.simpleToggle.disableProperty().bind(this.disableSimple.selectedProperty());

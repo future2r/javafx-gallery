@@ -81,6 +81,10 @@ public class MenuBarController {
 
     private final ToggleGroup iconSizeGroup = new ToggleGroup();
 
+    /// Creates the controller; called by the FXML loader.
+    public MenuBarController() {
+    }
+
     @FXML
     private void initialize() {
         // Example 1

@@ -22,8 +22,8 @@ import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
 import javafx.scene.text.Text;
 
-/// Controller of the ImageView demo page. All images are generated at runtime with a [PixelWriter] or with
-/// [javafx.scene.Node#snapshot], so the page needs no image files.
+/// Controller of the ImageView demo page. All images are generated at runtime with a
+/// [javafx.scene.image.PixelWriter] or with [javafx.scene.Node#snapshot], so the page needs no image files.
 public class ImageViewController {
 
     private static final int IMAGE_WIDTH = 480;
@@ -109,6 +109,10 @@ public class ImageViewController {
     private CheckBox mirror;
 
     private Image landscape;
+
+    /// Creates the controller; called by the FXML loader.
+    public ImageViewController() {
+    }
 
     @FXML
     private void initialize() {

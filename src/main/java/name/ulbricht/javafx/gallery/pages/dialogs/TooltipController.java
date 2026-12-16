@@ -48,6 +48,10 @@ public class TooltipController {
     @FXML
     private ComboBox<ContentDisplay> contentDisplay;
 
+    /// Creates the controller; called by the FXML loader.
+    public TooltipController() {
+    }
+
     @FXML
     private void initialize() {
         // Example 2

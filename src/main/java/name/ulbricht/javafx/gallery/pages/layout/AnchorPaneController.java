@@ -41,6 +41,10 @@ public class AnchorPaneController {
     @FXML
     private Slider paneHeight;
 
+    /// Creates the controller; called by the FXML loader.
+    public AnchorPaneController() {
+    }
+
     @FXML
     private void initialize() {
         this.offsetLabel.textProperty().bind(Bindings.format("Offset: %.0f", this.offset.valueProperty()));

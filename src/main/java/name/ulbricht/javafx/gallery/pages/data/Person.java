@@ -36,6 +36,14 @@ public class Person {
     private final IntegerProperty age = new SimpleIntegerProperty(this, "age");
     private final BooleanProperty active = new SimpleBooleanProperty(this, "active");
 
+    /// Creates a person.
+    ///
+    /// @param firstName  first name
+    /// @param lastName   last name
+    /// @param email      e-mail address
+    /// @param department department
+    /// @param age        age in years
+    /// @param active     `true` if the person is active
     public Person(final String firstName, final String lastName, final String email, final String department,
                   final int age, final boolean active) {
         setFirstName(firstName);
@@ -63,6 +71,7 @@ public class Person {
         return persons;
     }
 
+    /// {@return the first and the last name, separated by a space}
     public String getFullName() {
         return getFirstName() + " " + getLastName();
     }

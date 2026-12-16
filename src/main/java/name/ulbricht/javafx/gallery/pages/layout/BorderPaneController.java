@@ -51,6 +51,10 @@ public class BorderPaneController {
     @FXML
     private Label statusLabel;
 
+    /// Creates the controller; called by the FXML loader.
+    public BorderPaneController() {
+    }
+
     @FXML
     private void initialize() {
         bindRegion(this.showTop, this.regionsPane.topProperty(), this.topBox);

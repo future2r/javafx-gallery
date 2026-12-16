@@ -34,6 +34,10 @@ public class SliderController {
     @FXML
     private CheckBox verticalTicks;
 
+    /// Creates the controller; called by the FXML loader.
+    public SliderController() {
+    }
+
     @FXML
     private void initialize() {
         this.simpleSlider.disableProperty().bind(this.disableSlider.selectedProperty());

@@ -27,6 +27,9 @@ import java.util.regex.Pattern;
 public class DialogController {
 
     /// Result of the login dialog.
+    ///
+    /// @param userName the entered user name
+    /// @param password the entered password
     public record Credentials(String userName, String password) {
     }
 
@@ -44,6 +47,10 @@ public class DialogController {
     private Label optionsOutput;
     @FXML
     private Label subscribeOutput;
+
+    /// Creates the controller; called by the FXML loader.
+    public DialogController() {
+    }
 
     @FXML
     private void initialize() {

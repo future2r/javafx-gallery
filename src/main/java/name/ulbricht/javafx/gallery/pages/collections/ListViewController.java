@@ -71,6 +71,10 @@ public class ListViewController {
 
     private int newItemCounter;
 
+    /// Creates the controller; called by the FXML loader.
+    public ListViewController() {
+    }
+
     @FXML
     private void initialize() {
         initBasicList();

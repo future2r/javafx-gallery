@@ -77,6 +77,10 @@ public class LineChartController implements Disposable {
     private double cpu = 35;
     private double memory = 55;
 
+    /// Creates the controller; called by the FXML loader.
+    public LineChartController() {
+    }
+
     @FXML
     private void initialize() {
         initTemperatureChart();

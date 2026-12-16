@@ -105,6 +105,10 @@ public class ShapesController {
 
     private Shape combineResult;
 
+    /// Creates the controller; called by the FXML loader.
+    public ShapesController() {
+    }
+
     @FXML
     private void initialize() {
         initGallery();

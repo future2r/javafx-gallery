@@ -132,6 +132,10 @@ public class CssController {
     @FXML
     private ColorPicker accentColor;
 
+    /// Creates the controller; called by the FXML loader.
+    public CssController() {
+    }
+
     @FXML
     private void initialize() {
         initInlineStyles();
