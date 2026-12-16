@@ -82,6 +82,7 @@ import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 /// Changes option controls on a few pages and checks how the examples react, with the state that the page shows right
 /// after loading as starting point.
@@ -443,18 +444,23 @@ class PageInteractionTest {
         });
     }
 
-    /// The video has no sound, so the test plays none.
     @Test
-    void mediaViewSeeksAndStops() throws Exception {
+    void mediaViewIsDisabledUntilThePlayerIsReady() throws Exception {
         FxThread.call(() -> {
             load("media-view");
             assertTrue(node("playButton").isDisabled());
             assertTrue(node("stopButton").isDisabled());
             assertTrue(node("seekSlider").isDisabled());
-            assertEquals("Status: UNKNOWN", this.<Label>node("statusLabel").getText());
+            final var player = this.<MediaView>node("mediaView").getMediaPlayer();
+            assertEquals(player == null ? "Status: (no player yet)" : "Status: UNKNOWN",
+                    this.<Label>node("statusLabel").getText());
             return null;
         });
-        disposePage();
+    }
+
+    /// The video has no sound, so the test plays none.
+    @Test
+    void mediaViewSeeksAndStops() throws Exception {
         loadMediaView();
         final var playing = FxThread.call(() -> {
             final var slider = this.<Slider>node("seekSlider");
@@ -856,6 +862,8 @@ class PageInteractionTest {
 
     /// Loads the MediaView page and waits until its player is ready. The media library of JavaFX sometimes rejects the
     /// valid video (`ERROR_MEDIA_INVALID`), with any player; the page is then loaded again.
+    ///
+    /// Skips the test if JavaFX cannot create any player, as on the Linux machines of GitHub; on Windows it must.
     private void loadMediaView() throws Exception {
         for (var attempt = 1; true; attempt++) {
             final var loading = FxThread.call(() -> {
@@ -866,6 +874,8 @@ class PageInteractionTest {
             if (output.startsWith("Loaded ")) {
                 return;
             }
+            assumeTrue(System.getProperty("os.name").startsWith("Windows")
+                    || !output.contains("Could not create player"), output);
             assertTrue(attempt < 60, output);
             disposePage();
             Thread.sleep(250);

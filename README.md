@@ -143,6 +143,7 @@ navigation tree, history), `GalleryAppTest` restoring the window and the last pa
 `ThemeManagerTest` the themes of scenes and dialogs, `GalleryCatalogTest` searching and sorting the catalog and the
 documentation links, `DestinationTest` and `AppSettingsTest` the stored settings. `AppIconsTest` checks the
 generated icons (all window icon sizes and the `.ico`, `.png` and `.icns` for jpackage).
+The tests that play the video are skipped outside Windows if JavaFX cannot create a media player there.
 
 No test needs a display or opens a window: JavaFX runs on its headless platform. With `-Dgallery.snapshots=<directory>`
 the smoke test also renders every page to PNG files, in the light and in the dark theme.
