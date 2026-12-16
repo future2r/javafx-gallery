@@ -138,11 +138,12 @@ The smoke test loads every page of the catalog, so a new page is tested automati
 
 `PageSmokeTest` loads every page with its controller and stylesheets, checks the catalog, and navigates through the
 overview pages in every theme. `PageInteractionTest` changes options on a few pages (CheckBox, TextField, TextArea,
-PasswordField, DatePicker, SplitPane) and checks that the examples react exactly once. `AppIconsTest` checks the
-generated icons (all window icon sizes and the `.ico`, `.png` and `.icns` for jpackage) and runs without a display.
+PasswordField, DatePicker, SplitPane) and checks that the examples react exactly once. It also checks that the
+WebView page shows its sample page. `AppIconsTest` checks the generated icons (all window icon sizes and the `.ico`,
+`.png` and `.icns` for jpackage).
 
-The TestFX tests need a display; without one (e.g. in the GitHub Actions build) they are skipped. With
-`-Dgallery.snapshots=<directory>` the smoke test also renders every page to PNG files, in the light and in the dark theme.
+No test needs a display or opens a window: JavaFX runs on its headless platform. With `-Dgallery.snapshots=<directory>`
+the smoke test also renders every page to PNG files, in the light and in the dark theme.
 `ReadmeScreenshotTest` renders the picture at the top of this file, the whole window with the LineChart page:
 `./mvnw test -Dtest=ReadmeScreenshotTest -Dscreenshot=docs/screenshot.png`.
 

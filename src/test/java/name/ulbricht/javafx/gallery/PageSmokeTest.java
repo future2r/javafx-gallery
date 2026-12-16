@@ -20,11 +20,8 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.MethodSource;
-import org.testfx.api.FxToolkit;
-import org.testfx.util.WaitForAsyncUtils;
 
 import javax.imageio.ImageIO;
-import java.awt.GraphicsEnvironment;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -32,14 +29,12 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.HashSet;
 import java.util.List;
-import java.util.concurrent.TimeUnit;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assumptions.assumeFalse;
 
 /// Loads every page of the catalog and checks that FXML, controller and CSS work together.
 ///
@@ -52,11 +47,8 @@ class PageSmokeTest {
     private static Navigator navigator;
 
     @BeforeAll
-    static void startToolkit() throws Exception {
-        // CI runs without a display (and there is no headless JavaFX platform for this version): skip there
-        assumeFalse(GraphicsEnvironment.isHeadless(), "No display available");
-        FxToolkit.registerPrimaryStage();
-        navigator = new Navigator(_ -> { });
+    static void createNavigator() throws Exception {
+        navigator = FxThread.call(() -> new Navigator(_ -> { }));
     }
 
     static Stream<String> pageIds() {
@@ -81,7 +73,7 @@ class PageSmokeTest {
     @MethodSource("pageIds")
     void pageLoads(final String id) throws Exception {
         final var page = GalleryCatalog.byId(id).orElseThrow();
-        final var view = onFx(() -> {
+        final var view = FxThread.call(() -> {
             final var loaded = navigator.loadPage(page);
             final var scene = render(loaded.root());
             if (SNAPSHOT_DIR != null) {
@@ -101,7 +93,7 @@ class PageSmokeTest {
     @ParameterizedTest
     @EnumSource(Theme.class)
     void navigationWorksInEveryTheme(final Theme theme) throws Exception {
-        onFx(() -> {
+        FxThread.call(() -> {
             ThemeManager.get().setTheme(theme);
             final var destinations = Stream.<Destination>concat(
                     Stream.of(new Destination.Home(), new Destination.Settings()),
@@ -122,7 +114,7 @@ class PageSmokeTest {
 
     @Test
     void shellRendersAfterThemeSwitch() throws Exception {
-        onFx(() -> {
+        FxThread.call(() -> {
             final var shellNavigator = new Navigator(_ -> { });
             final var shell = shellNavigator.loadFxml(
                     GalleryApp.class.getResource("shell/Shell.fxml"));
@@ -194,9 +186,5 @@ class PageSmokeTest {
         } catch (final IOException e) {
             throw new UncheckedIOException(e);
         }
-    }
-
-    private static <T> T onFx(final java.util.concurrent.Callable<T> action) throws Exception {
-        return WaitForAsyncUtils.asyncFx(action).get(60, TimeUnit.SECONDS);
     }
 }

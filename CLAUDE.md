@@ -5,7 +5,7 @@ FXML, WebView and MediaView. Features, keyboard shortcuts and project structure:
 
 ## Build
 
-- Maven Wrapper (Maven 3.10.2). Maven runs on JDK 27 (`JAVA_HOME`); compiling, tests, `exec:exec`,
+- Maven Wrapper (Maven 3.10.3). Maven runs on JDK 27 (`JAVA_HOME`); compiling, tests, `exec:exec`,
   jlink and jpackage use the JDK 27 toolchain from `~/.m2/toolchains.xml`.
 - `mvnw verify`: compiles with `-Xlint:all -Werror`, runs Checkstyle (`config/checkstyle/checkstyle.xml`,
   also on test code), all tests, and javadoc with doclint on the main code (every public and
@@ -52,12 +52,16 @@ FXML, WebView and MediaView. Features, keyboard shortcuts and project structure:
   documented API class). The page header is filled from the catalog entry. Steps: `README.md`, "Adding a page".
 - A new page package needs `opens ... to javafx.fxml` in `module-info.java`. Controllers that start animations,
   media players or tasks implement `Disposable`; the `Navigator` disposes them when the user leaves the page.
-- `PageSmokeTest` (TestFX) loads every catalog page, so new pages are tested automatically. It is skipped without a
-  display (CI). Look at the pages without opening a window: `mvnw test -Dgallery.snapshots=<directory>` renders
-  every page as PNG in the light and dark theme. `PageInteractionTest` changes options on a few pages and checks
-  that the examples react exactly once.
+- Tests need no display: JavaFX runs on its headless platform (`test.jvm.options`); keep it that way. Do not set
+  `prism.order` to `sw`: the software pipeline cannot draw the 3D page. `FxThread` starts JavaFX and, on
+  Windows, initializes COM on its thread: the headless platform does not, and disposing a media player would crash.
+- `PageSmokeTest` loads every catalog page, so new pages are tested automatically. Look at the pages without
+  opening a window: `mvnw test -Dgallery.snapshots=<directory>` renders every page as PNG in the light and dark
+  theme. `PageInteractionTest` changes options on a few pages, checks that the examples react exactly once, and that
+  the WebView page shows its sample.
 - The tests run on the module path; `test.jvm.options` adds `--add-reads` to `java.desktop` for the PNG export and
   sets `java.util.prefs.PreferencesFactory` to the in-memory `InMemoryPreferencesFactory` (src/test, package
-  `settings`), so tests never touch the real user preferences.
+  `settings`), so tests never touch the real user preferences. It also enables native access for the main
+  module, which `FxThread` needs.
 - `jvm.options` enables native access for `javafx.graphics`, `javafx.media` and `javafx.web`; all three load native
   code and warn otherwise.

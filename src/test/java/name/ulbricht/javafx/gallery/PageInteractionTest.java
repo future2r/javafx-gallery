@@ -3,6 +3,7 @@ package name.ulbricht.javafx.gallery;
 import name.ulbricht.javafx.gallery.catalog.GalleryCatalog;
 import name.ulbricht.javafx.gallery.shell.Disposable;
 import name.ulbricht.javafx.gallery.shell.Navigator;
+import javafx.concurrent.Worker;
 import javafx.scene.Node;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
@@ -17,41 +18,41 @@ import javafx.scene.control.SplitPane;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
 import javafx.scene.control.TextFormatter;
+import javafx.scene.web.WebView;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
-import org.testfx.api.FxToolkit;
-import org.testfx.util.WaitForAsyncUtils;
 
-import java.awt.GraphicsEnvironment;
 import java.time.LocalDate;
+import java.util.EnumSet;
 import java.util.Map;
-import java.util.concurrent.Callable;
+import java.util.Set;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assumptions.assumeFalse;
 
 /// Changes option controls on a few pages and checks that the examples react exactly once, with the state that
 /// the page shows right after loading as starting point.
 class PageInteractionTest {
+
+    private static final Set<Worker.State> LOAD_ENDED = EnumSet.of(Worker.State.SUCCEEDED, Worker.State.FAILED,
+            Worker.State.CANCELLED);
 
     private static Navigator navigator;
 
     private Navigator.LoadedView loaded;
 
     @BeforeAll
-    static void startToolkit() throws Exception {
-        assumeFalse(GraphicsEnvironment.isHeadless(), "No display available");
-        FxToolkit.registerPrimaryStage();
-        navigator = new Navigator(_ -> { });
+    static void createNavigator() throws Exception {
+        navigator = FxThread.call(() -> new Navigator(_ -> { }));
     }
 
     @AfterEach
     void disposePage() throws Exception {
-        onFx(() -> {
+        FxThread.call(() -> {
             if (this.loaded != null && this.loaded.controller() instanceof Disposable disposable) {
                 disposable.dispose();
             }
@@ -61,7 +62,7 @@ class PageInteractionTest {
 
     @Test
     void checkBoxOutputsReactOnce() throws Exception {
-        onFx(() -> {
+        FxThread.call(() -> {
             load("check-box");
             final var output = this.<Label>node("twoStateOutput");
             assertEquals("Click the CheckBox.", output.getText());
@@ -83,7 +84,7 @@ class PageInteractionTest {
 
     @Test
     void textAreaOutputsReactOnce() throws Exception {
-        onFx(() -> {
+        FxThread.call(() -> {
             load("text-area");
             final var area = this.<TextArea>node("simpleArea");
             final var output = this.<Label>node("simpleOutput");
@@ -109,7 +110,7 @@ class PageInteractionTest {
 
     @Test
     void textFieldNumericOutputReactsOnce() throws Exception {
-        onFx(() -> {
+        FxThread.call(() -> {
             load("text-field");
             final var output = this.<Label>node("numericOutput");
             final var initial = output.getText();
@@ -127,7 +128,7 @@ class PageInteractionTest {
 
     @Test
     void datePickerFormatOutputReactsOnce() throws Exception {
-        onFx(() -> {
+        FxThread.call(() -> {
             load("date-picker");
             final var picker = this.<DatePicker>node("formatPicker");
             final var output = this.<Label>node("formatOutput");
@@ -142,7 +143,7 @@ class PageInteractionTest {
 
     @Test
     void passwordFieldValidationReactsOnce() throws Exception {
-        onFx(() -> {
+        FxThread.call(() -> {
             load("password-field");
             final var confirmOutput = this.<Label>node("confirmOutput");
             assertEquals("Repeat the password.", confirmOutput.getText());
@@ -157,7 +158,7 @@ class PageInteractionTest {
 
     @Test
     void splitPaneWatchesExactlyTheCurrentDividers() throws Exception {
-        onFx(() -> {
+        FxThread.call(() -> {
             load("split-pane");
             final var outer = this.<SplitPane>node("outerSplit");
             final var inner = this.<SplitPane>node("innerSplit");
@@ -174,6 +175,27 @@ class PageInteractionTest {
             assertEquals(outer.getDividers().size() + inner.getDividers().size(), subscriptionCount());
             return null;
         });
+    }
+
+    @Test
+    void webViewsShowTheSamplePage() throws Exception {
+        for (final var id : new String[] {"browser", "scriptView"}) {
+            final var ended = new CompletableFuture<Worker.State>();
+            FxThread.call(() -> {
+                if (this.loaded == null) {
+                    load("web-view");
+                }
+                this.<WebView>node(id).getEngine().getLoadWorker().stateProperty().subscribe(state -> {
+                    if (LOAD_ENDED.contains(state)) {
+                        ended.complete(state);
+                    }
+                });
+                return null;
+            });
+            assertEquals(Worker.State.SUCCEEDED, ended.get(30, TimeUnit.SECONDS), id);
+            assertEquals("Hello from WebView", FxThread.call(() -> this.<WebView>node(id).getEngine()
+                    .executeScript("document.getElementById('title').textContent")));
+        }
     }
 
     private void load(final String id) {
@@ -211,9 +233,5 @@ class PageInteractionTest {
         final var count = new AtomicInteger();
         labeled.textProperty().subscribe((_, _) -> count.incrementAndGet());
         return count;
-    }
-
-    private static <T> T onFx(final Callable<T> action) throws Exception {
-        return WaitForAsyncUtils.asyncFx(action).get(60, TimeUnit.SECONDS);
     }
 }
