@@ -267,12 +267,16 @@ public class TransitionsController implements Disposable {
             this.groupTransition.stop();
             this.groupTransition = null;
         }
+        resetBoxes();
+        this.groupOutput.textProperty().unbind();
+        this.groupOutput.setText(modeName() + " – press Play.");
+    }
+
+    private void resetBoxes() {
         for (final var box : this.boxes) {
             box.setTranslateX(30);
             box.setRotate(0);
         }
-        this.groupOutput.textProperty().unbind();
-        this.groupOutput.setText(modeName() + " – press Play.");
     }
 
     private String modeName() {
@@ -304,6 +308,7 @@ public class TransitionsController implements Disposable {
     @FXML
     private void onPlayGroup() {
         if (this.groupTransition == null || this.groupTransition.getStatus() == Animation.Status.STOPPED) {
+            resetBoxes();
             this.groupTransition = createGroup();
             this.groupOutput.textProperty().bind(Bindings.concat(modeName(), " – status: ",
                     this.groupTransition.statusProperty()));

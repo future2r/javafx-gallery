@@ -60,10 +60,8 @@ public class TabPaneController {
         this.tabPane.tabDragPolicyProperty().bind(this.dragPolicy.valueProperty());
 
         this.tabPane.getTabs().forEach(this::registerClosedHandler);
-        this.tabPane.getSelectionModel().selectedItemProperty().subscribe((_, tab) ->
+        this.tabPane.getSelectionModel().selectedItemProperty().subscribe(tab ->
                 this.tabOutput.setText(tab == null ? "No tab selected." : "Selected tab: " + tab.getText()));
-        final var selected = this.tabPane.getSelectionModel().getSelectedItem();
-        this.tabOutput.setText(selected == null ? "No tab selected." : "Selected tab: " + selected.getText());
 
         this.homeTab.setGraphic(icon("M8 1.5 1 7.5h2v7h4v-4h2v4h4v-7h2z", "#3d8fd1"));
         this.mailTab.setGraphic(new Circle(5, Color.web("#e5734b")));

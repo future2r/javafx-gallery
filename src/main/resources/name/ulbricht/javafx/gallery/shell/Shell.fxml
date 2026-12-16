@@ -12,8 +12,7 @@
 <?import javafx.scene.layout.VBox?>
 
 <BorderPane xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
-            fx:controller="name.ulbricht.javafx.gallery.shell.ShellController"
-            styleClass="shell">
+            fx:controller="name.ulbricht.javafx.gallery.shell.ShellController">
     <top>
         <HBox styleClass="title-bar" alignment="CENTER_LEFT" spacing="10">
             <Button fx:id="backButton" styleClass="back-button" onAction="#goBack"
@@ -29,7 +28,7 @@
     </top>
     <left>
         <VBox styleClass="sidebar" spacing="8" prefWidth="270" minWidth="220">
-            <TextField fx:id="searchField" promptText="Search controls (Ctrl+F)" styleClass="search-field"/>
+            <TextField fx:id="searchField" promptText="Search controls (Ctrl+F)"/>
             <TreeView fx:id="navTree" VBox.vgrow="ALWAYS" styleClass="nav-tree"/>
             <Separator/>
             <Button fx:id="settingsButton" text="Settings" onAction="#openSettings" maxWidth="Infinity"

@@ -16,6 +16,7 @@ import javafx.scene.control.Label;
 import javafx.scene.control.Slider;
 import javafx.scene.control.TextField;
 import javafx.util.Duration;
+import javafx.util.StringConverter;
 
 import java.util.Random;
 
@@ -67,7 +68,7 @@ public class LineChartController implements Disposable {
     private Slider liveSpeed;
 
     private final Random random = new Random(42);
-    private int nextWeek = 1;
+    private int nextWeek = 9;
     private int seriesCounter;
 
     private final XYChart.Series<Number, Number> cpuSeries = new XYChart.Series<>();
@@ -118,10 +119,21 @@ public class LineChartController implements Disposable {
     }
 
     private void initSalesChart() {
-        this.nextWeek = 9;
+        // auto ranging may choose half weeks as tick unit; only whole weeks get a label
+        this.salesXAxis.setTickLabelFormatter(new StringConverter<>() {
+            @Override
+            public String toString(final Number week) {
+                final var value = week.doubleValue();
+                return value == Math.rint(value) ? String.valueOf((long) value) : "";
+            }
+
+            @Override
+            public Number fromString(final String string) {
+                return Long.valueOf(string);
+            }
+        });
         onAddSeries();
         onAddSeries();
-        this.salesXAxis.setTickUnit(1);
     }
 
     @FXML
@@ -151,6 +163,10 @@ public class LineChartController implements Disposable {
 
     @FXML
     private void onAddPoint() {
+        if (this.salesChart.getData().isEmpty()) {
+            this.salesOutput.setText("There is no series to add a data point to.");
+            return;
+        }
         for (final var series : this.salesChart.getData()) {
             final var last = series.getData().isEmpty() ? 60 : series.getData().getLast().getYValue().doubleValue();
             series.getData().add(new XYChart.Data<>(this.nextWeek, nextValue(last)));

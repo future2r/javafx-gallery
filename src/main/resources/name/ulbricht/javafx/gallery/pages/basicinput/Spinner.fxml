@@ -12,7 +12,7 @@
           fx:controller="name.ulbricht.javafx.gallery.pages.basicinput.SpinnerController">
 
     <Example title="An integer Spinner"
-             description="IntegerSpinnerValueFactory from 0 to 100 in steps of 5. Arrow keys and the mouse wheel work, too.">
+             description="IntegerSpinnerValueFactory from 0 to 100 in steps of 5. The arrow keys work, too.">
         <VBox spacing="12">
             <Spinner fx:id="intSpinner" prefWidth="140"/>
             <Label fx:id="intOutput" styleClass="example-output"/>

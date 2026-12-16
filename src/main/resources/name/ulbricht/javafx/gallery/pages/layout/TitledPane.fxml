@@ -54,7 +54,7 @@
     <Example title="A TitledPane with a graphic in the header"
              description="The header can show any node as graphic, here a CheckBox that enables or disables the content.">
         <VBox spacing="12">
-            <TitledPane fx:id="graphicPane" text="Power saving" prefWidth="340" maxWidth="-Infinity">
+            <TitledPane text="Power saving" prefWidth="340" maxWidth="-Infinity">
                 <graphic>
                     <CheckBox fx:id="powerSaving" selected="true"/>
                 </graphic>

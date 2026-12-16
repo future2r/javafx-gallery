@@ -106,7 +106,7 @@ public class AreaChartController {
         for (final var series : this.visitorsChart.getData()) {
             for (final var data : series.getData()) {
                 final var factor = 0.6 + this.random.nextDouble() * 0.8;
-                data.setYValue(Math.round(data.getYValue().doubleValue() * factor));
+                data.setYValue(Math.round((double) data.getExtraValue() * factor));
             }
         }
         this.visitorsOutput.setText("Data randomized.");
@@ -116,7 +116,8 @@ public class AreaChartController {
         final var series = new XYChart.Series<Number, Number>();
         series.setName(name);
         for (var i = 0; i < values.length; i++) {
-            series.getData().add(new XYChart.Data<>(i + 1, values[i]));
+            // the extra value keeps the original value for onRandomize()
+            series.getData().add(new XYChart.Data<>(i + 1, values[i], values[i]));
         }
         return series;
     }

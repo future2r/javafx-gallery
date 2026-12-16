@@ -140,6 +140,8 @@ public class TableViewController {
         this.basicTable.getSelectionModel().getSelectedItems().addListener(selectionListener);
         this.basicTable.getSelectionModel().getSelectedCells().addListener(selectionListener);
         this.basicTable.getSortOrder().addListener(selectionListener);
+        // clicking the header of a sorted column only changes its sort type
+        this.basicTable.getColumns().forEach(column -> column.sortTypeProperty().subscribe(() -> updateBasicOutput()));
     }
 
     private void updateBasicOutput() {
@@ -181,6 +183,7 @@ public class TableViewController {
                 this.editTable.refresh();
             } else {
                 event.getRowValue().setAge(age);
+                this.editOutput.setText("Age of " + event.getRowValue().getFullName() + " changed to " + age);
             }
         });
 
@@ -197,12 +200,6 @@ public class TableViewController {
                             + (event.getTablePosition().getRow() + 1)
                             + " changed to \"" + event.getNewValue() + "\""));
         }
-        this.editAge.addEventHandler(TableColumn.<Person, Integer>editCommitEvent(), event -> {
-            if (event.getNewValue() != null) {
-                this.editOutput.setText("Age of " + event.getRowValue().getFullName() + " changed to "
-                        + event.getNewValue());
-            }
-        });
         for (final var person : persons) {
             person.activeProperty().subscribe((_, active) ->
                     this.editOutput.setText(person.getFullName() + " is now " + (active ? "active." : "inactive.")));

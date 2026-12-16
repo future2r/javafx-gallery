@@ -2,7 +2,6 @@ package name.ulbricht.javafx.gallery.pages.status;
 
 import name.ulbricht.javafx.gallery.shell.Disposable;
 import javafx.beans.binding.Bindings;
-import javafx.concurrent.Task;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.CheckBox;
@@ -36,7 +35,7 @@ public class ProgressBarController implements Disposable {
     @FXML
     private Label taskOutput;
 
-    private Task<Void> task;
+    private TaskExample taskExample;
 
     /// Creates the controller; called by the FXML loader.
     public ProgressBarController() {
@@ -49,39 +48,23 @@ public class ProgressBarController implements Disposable {
 
         this.indeterminateBar.progressProperty().bind(Bindings.when(this.indeterminate.selectedProperty())
                 .then(ProgressBar.INDETERMINATE_PROGRESS).otherwise(0.65));
+
+        this.taskExample = new TaskExample(this.taskBar, this.taskMessage, this.startButton, this.cancelButton,
+                this.taskOutput);
     }
 
     @FXML
     private void onStart() {
-        cancelTask();
-        this.task = new FakeWorkTask();
-        this.taskBar.progressProperty().bind(this.task.progressProperty());
-        this.taskMessage.textProperty().bind(this.task.messageProperty());
-        this.startButton.disableProperty().bind(this.task.runningProperty());
-        this.cancelButton.disableProperty().bind(this.task.runningProperty().not());
-        this.task.setOnSucceeded(_ -> this.taskOutput.setText("Task succeeded."));
-        this.task.setOnCancelled(_ -> this.taskOutput.setText("Task cancelled."));
-        this.task.setOnFailed(_ -> this.taskOutput.setText("Task failed: " + this.task.getException()));
-        this.taskOutput.setText("Task running …");
-
-        final var thread = new Thread(this.task, "progress-bar-demo");
-        thread.setDaemon(true);
-        thread.start();
+        this.taskExample.start();
     }
 
     @FXML
     private void onCancel() {
-        cancelTask();
-    }
-
-    private void cancelTask() {
-        if (this.task != null && this.task.isRunning()) {
-            this.task.cancel();
-        }
+        this.taskExample.cancel();
     }
 
     @Override
     public void dispose() {
-        cancelTask();
+        this.taskExample.cancel();
     }
 }

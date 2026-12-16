@@ -57,7 +57,7 @@ FXML, WebView and MediaView. Features, keyboard shortcuts and project structure:
   Windows, initializes COM on its thread: the headless platform does not, and disposing a media player would crash.
 - `PageSmokeTest` loads every catalog page, so new pages are tested automatically. Look at the pages without
   opening a window: `mvnw test -Dgallery.snapshots=<directory>` renders every page as PNG in the light and dark
-  theme. `PageInteractionTest` changes options on a few pages, checks that the examples react exactly once, and that
+  theme. `PageInteractionTest` changes options on selected pages, checks how the examples react, and that
   the WebView page shows its sample.
 - The tests run on the module path; `test.jvm.options` adds `--add-reads` to `java.desktop` for the PNG export and
   sets `java.util.prefs.PreferencesFactory` to the in-memory `InMemoryPreferencesFactory` (src/test, package

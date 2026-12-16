@@ -39,7 +39,7 @@
 
     <Example title="Overlays and badges"
              description="StackPane is the natural choice for overlays: a badge aligned to a corner with StackPane.alignment and margin, or a busy overlay covering the whole content.">
-        <StackPane fx:id="overlayHost" prefWidth="320" prefHeight="200" maxWidth="-Infinity" maxHeight="-Infinity">
+        <StackPane prefWidth="320" prefHeight="200" maxWidth="-Infinity" maxHeight="-Infinity">
             <Rectangle fx:id="picture" width="320" height="200" arcWidth="12" arcHeight="12"/>
             <Label fx:id="badge" text="NEW" styleClass="demo-box,alt-1" StackPane.alignment="TOP_RIGHT"/>
             <Label text="Photo caption" styleClass="demo-box,alt-3" StackPane.alignment="BOTTOM_LEFT"/>

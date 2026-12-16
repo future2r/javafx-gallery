@@ -28,6 +28,10 @@ public class DatePickerController {
     private static final DateTimeFormatter LONG_FORMAT =
             DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL).withLocale(Locale.ENGLISH);
 
+    /// The date format of the calendar systems other than ISO. The default converter of the DatePicker does not convert
+    /// the date in every locale and cannot always parse its own output.
+    private static final String ERA_PATTERN = "d MMMM y G";
+
     @FXML
     private DatePicker simplePicker;
     @FXML
@@ -99,8 +103,7 @@ public class DatePickerController {
                 if (iso) {
                     applyPattern(this.pattern.getValue());
                 } else {
-                    // the pattern converter formats ISO dates only, so use the chronology-aware default converter
-                    this.formatPicker.setConverter(null);
+                    applyFormat(ERA_PATTERN, newChronology);
                 }
             }
         });
@@ -110,10 +113,13 @@ public class DatePickerController {
     }
 
     private void applyPattern(final String newPattern) {
-        if (newPattern == null) {
-            return;
+        if (newPattern != null) {
+            applyFormat(newPattern, IsoChronology.INSTANCE);
         }
-        final var formatter = DateTimeFormatter.ofPattern(newPattern, Locale.ENGLISH);
+    }
+
+    private void applyFormat(final String newPattern, final Chronology newChronology) {
+        final var formatter = DateTimeFormatter.ofPattern(newPattern, Locale.ENGLISH).withChronology(newChronology);
         this.formatPicker.setPromptText(newPattern);
         this.formatPicker.setConverter(new StringConverter<>() {
             @Override

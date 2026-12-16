@@ -167,6 +167,8 @@ public class TimelineController implements Disposable {
         timeline.currentTimeProperty().subscribe((_, time) -> showKeyFrameState(timeline, time));
         timeline.statusProperty().subscribe((_, _) ->
                 showKeyFrameState(timeline, timeline.getCurrentTime()));
+        timeline.rateProperty().subscribe((_, _) ->
+                showKeyFrameState(timeline, timeline.getCurrentTime()));
         showKeyFrameState(timeline, Duration.ZERO);
         timeline.play();
     }
@@ -279,6 +281,7 @@ public class TimelineController implements Disposable {
             public void stop() {
                 super.stop();
                 this.last = 0;
+                this.frames = 0;
             }
         };
         this.timerRunning.selectedProperty().subscribe((_, running) -> {
@@ -286,6 +289,7 @@ public class TimelineController implements Disposable {
                 this.ballTimer.start();
             } else {
                 this.ballTimer.stop();
+                this.fpsOutput.setText("Stopped.");
             }
         });
         drawBalls();

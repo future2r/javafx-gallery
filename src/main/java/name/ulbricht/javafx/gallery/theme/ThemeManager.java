@@ -7,11 +7,14 @@ import javafx.beans.binding.Bindings;
 import javafx.beans.binding.BooleanBinding;
 import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.SimpleObjectProperty;
+import javafx.beans.value.ObservableValue;
 import javafx.collections.ObservableList;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Dialog;
+import javafx.scene.control.DialogEvent;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
@@ -64,13 +67,6 @@ public final class ThemeManager {
         this.theme.set(value);
     }
 
-    /// Whether the effective theme is dark.
-    ///
-    /// @return a binding that is `true` if the effective theme is dark
-    public BooleanBinding darkProperty() {
-        return this.dark;
-    }
-
     /// Returns whether the effective theme is dark.
     ///
     /// @return `true` if the effective theme is dark
@@ -78,15 +74,20 @@ public final class ThemeManager {
         return this.dark.get();
     }
 
+    /// Whether the effective theme is dark.
+    ///
+    /// @return the observable value
+    public ObservableValue<Boolean> darkProperty() {
+        return this.dark;
+    }
+
     /// Styles a scene now and keeps it in sync with future theme changes.
     ///
     /// @param scene the scene to style
     public void manage(final Scene scene) {
-        apply(scene.getStylesheets());
-        scene.getPreferences().setColorScheme(isDark() ? ColorScheme.DARK : ColorScheme.LIGHT);
-        this.dark.subscribe((_, newValue) -> {
+        this.dark.subscribe(_ -> {
             apply(scene.getStylesheets());
-            scene.getPreferences().setColorScheme(newValue ? ColorScheme.DARK : ColorScheme.LIGHT);
+            applyColorScheme(scene);
         });
     }
 
@@ -97,16 +98,28 @@ public final class ThemeManager {
         apply(parent.getStylesheets());
     }
 
-    /// Styles a dialog with the current theme.
+    /// Styles a dialog and keeps it in sync with theme changes until it is closed; a non-modal dialog may stay open
+    /// while the user selects another theme.
     ///
     /// @param dialog the dialog to style
     public void style(final Dialog<?> dialog) {
-        style(dialog.getDialogPane());
+        final var pane = dialog.getDialogPane();
+        final var subscription = this.dark.subscribe(_ -> {
+            style(pane);
+            applyColorScheme(pane.getScene());
+        });
+        dialog.addEventHandler(DialogEvent.DIALOG_HIDDEN, _ -> subscription.unsubscribe());
     }
 
     private void apply(final ObservableList<String> stylesheets) {
-        stylesheets.removeAll(GALLERY_CSS, DARK_CSS);
-        stylesheets.addAll(0, isDark() ? List.of(GALLERY_CSS, DARK_CSS) : List.of(GALLERY_CSS));
+        final var themed = new ArrayList<String>(isDark() ? List.of(GALLERY_CSS, DARK_CSS) : List.of(GALLERY_CSS));
+        stylesheets.stream().filter(url -> !url.equals(GALLERY_CSS) && !url.equals(DARK_CSS)).forEach(themed::add);
+        // in one step, so that the looked-up colors of the gallery are never missing
+        stylesheets.setAll(themed);
+    }
+
+    private void applyColorScheme(final Scene scene) {
+        scene.getPreferences().setColorScheme(isDark() ? ColorScheme.DARK : ColorScheme.LIGHT);
     }
 
     private static String stylesheet(final String name) {

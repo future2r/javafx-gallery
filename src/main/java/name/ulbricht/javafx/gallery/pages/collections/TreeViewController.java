@@ -1,5 +1,6 @@
 package name.ulbricht.javafx.gallery.pages.collections;
 
+import name.ulbricht.javafx.gallery.pages.PageSupport;
 import name.ulbricht.javafx.gallery.pages.data.FileItem;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
@@ -76,22 +77,13 @@ public class TreeViewController {
 
     @FXML
     private void onExpandAll() {
-        setExpanded(this.fileTree.getRoot(), true);
+        PageSupport.setExpanded(this.fileTree.getRoot(), true);
     }
 
     @FXML
     private void onCollapseAll() {
-        setExpanded(this.fileTree.getRoot(), false);
+        PageSupport.setExpanded(this.fileTree.getRoot(), false);
         this.fileTree.getRoot().setExpanded(true);
-    }
-
-    private static <T> void setExpanded(final TreeItem<T> item, final boolean expanded) {
-        if (!item.isLeaf()) {
-            item.setExpanded(expanded);
-            for (final var child : item.getChildren()) {
-                setExpanded(child, expanded);
-            }
-        }
     }
 
     private void initLazyTree() {
@@ -118,7 +110,13 @@ public class TreeViewController {
         this.checkTree.setRoot(root);
         this.checkTree.setCellFactory(CheckBoxTreeCell.forTreeView());
         root.addEventHandler(CheckBoxTreeItem.<String>checkBoxSelectionChangedEvent(), _ -> updateCheckOutput());
-        this.independent.selectedProperty().subscribe((_, value) -> setIndependent(root, value));
+        this.independent.selectedProperty().subscribe((_, value) -> {
+            if (!value) {
+                // the parents did not follow their children so far
+                updateFromChildren(root);
+            }
+            setIndependent(root, value);
+        });
         updateCheckOutput();
     }
 
@@ -129,6 +127,21 @@ public class TreeViewController {
             item.getChildren().add(new CheckBoxTreeItem<>(leaf));
         }
         return item;
+    }
+
+    /// Derives the states of the parents from the leaves; the items must still be independent.
+    private static void updateFromChildren(final CheckBoxTreeItem<String> item) {
+        if (item.isLeaf()) {
+            return;
+        }
+        final var children = item.getChildren().stream()
+                .map(child -> (CheckBoxTreeItem<String>) child)
+                .toList();
+        children.forEach(TreeViewController::updateFromChildren);
+        final var all = children.stream().allMatch(CheckBoxTreeItem::isSelected);
+        final var none = children.stream().noneMatch(child -> child.isSelected() || child.isIndeterminate());
+        item.setSelected(all);
+        item.setIndeterminate(!all && !none);
     }
 
     private static void setIndependent(final TreeItem<String> item, final boolean independent) {

@@ -6,6 +6,8 @@ import javafx.scene.control.Label;
 import javafx.scene.control.Slider;
 import javafx.scene.shape.Circle;
 
+import java.util.Locale;
+
 /// Demo page for [Slider]: basic usage, tick marks with snapping and a vertical slider.
 public class SliderController {
 
@@ -41,12 +43,12 @@ public class SliderController {
     @FXML
     private void initialize() {
         this.simpleSlider.disableProperty().bind(this.disableSlider.selectedProperty());
-        this.simpleOutput.textProperty().bind(this.simpleSlider.valueProperty().asString("Value: %.1f"));
+        this.simpleOutput.textProperty().bind(this.simpleSlider.valueProperty().asString(Locale.ROOT, "Value: %.1f"));
 
         this.tickSlider.showTickMarksProperty().bind(this.showTickMarks.selectedProperty());
         this.tickSlider.showTickLabelsProperty().bind(this.showTickLabels.selectedProperty());
         this.tickSlider.snapToTicksProperty().bind(this.snapToTicks.selectedProperty());
-        this.tickOutput.textProperty().bind(this.tickSlider.valueProperty().asString("Value: %.1f"));
+        this.tickOutput.textProperty().bind(this.tickSlider.valueProperty().asString(Locale.ROOT, "Value: %.1f"));
 
         this.verticalSlider.showTickMarksProperty().bind(this.verticalTicks.selectedProperty());
         this.circle.radiusProperty().bind(this.verticalSlider.valueProperty());

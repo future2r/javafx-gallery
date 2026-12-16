@@ -1,5 +1,6 @@
 package name.ulbricht.javafx.gallery.pages.layout;
 
+import name.ulbricht.javafx.gallery.pages.PageSupport;
 import javafx.beans.binding.Bindings;
 import javafx.fxml.FXML;
 import javafx.geometry.Orientation;
@@ -16,7 +17,6 @@ import javafx.scene.layout.TilePane;
 /// Controller of the TilePane demo page: uniform tiles, tile alignment, fixed tile sizes and preferred columns.
 public class TilePaneController {
 
-    private static final String[] ALT_CLASSES = {"", "alt-1", "alt-2", "alt-3"};
     private static final String[] TEXTS = {"A", "Tile", "Larger tile", "B", "Tile 5", "Wide tile content", "C", "8"};
 
     @FXML
@@ -73,12 +73,7 @@ public class TilePaneController {
         });
 
         for (var i = 1; i <= 12; i++) {
-            final var label = new Label(String.valueOf(i));
-            label.getStyleClass().add("demo-box");
-            final var alt = ALT_CLASSES[i % ALT_CLASSES.length];
-            if (!alt.isEmpty()) {
-                label.getStyleClass().add(alt);
-            }
+            final var label = PageSupport.demoBox(String.valueOf(i), i);
             label.setMaxSize(Double.MAX_VALUE, Double.MAX_VALUE);
             this.columnTiles.getChildren().add(label);
         }
@@ -92,12 +87,7 @@ public class TilePaneController {
         if (index >= 16) {
             return;
         }
-        final var label = new Label(TEXTS[index % TEXTS.length]);
-        label.getStyleClass().add("demo-box");
-        final var alt = ALT_CLASSES[index % ALT_CLASSES.length];
-        if (!alt.isEmpty()) {
-            label.getStyleClass().add(alt);
-        }
+        final var label = PageSupport.demoBox(TEXTS[index % TEXTS.length], index);
         this.tiles.getChildren().add(label);
     }
 

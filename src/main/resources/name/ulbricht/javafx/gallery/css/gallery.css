@@ -74,6 +74,11 @@
     -fx-font-weight: bold;
 }
 
+/* The accent color of the icons is also the color of the selection. */
+.nav-tree:focused .tree-cell:selected .icon {
+    -fx-background-color: -fx-text-background-color;
+}
+
 .nav-button {
     -fx-background-color: transparent;
     -fx-padding: 8 10;

@@ -1,5 +1,6 @@
 package name.ulbricht.javafx.gallery.pages.layout;
 
+import name.ulbricht.javafx.gallery.pages.PageSupport;
 import javafx.beans.binding.Bindings;
 import javafx.fxml.FXML;
 import javafx.geometry.Insets;
@@ -16,8 +17,6 @@ import javafx.scene.layout.VBox;
 
 /// Controller of the HBox / VBox demo page: spacing, padding, alignment, fill and grow priorities.
 public class BoxesController {
-
-    private static final String[] ALT_CLASSES = {"", "alt-1", "alt-2", "alt-3"};
 
     @FXML
     private HBox hbox;
@@ -126,12 +125,7 @@ public class BoxesController {
         if (index >= 8) {
             return;
         }
-        final var label = new Label(String.valueOf(index + 1));
-        label.getStyleClass().add("demo-box");
-        final var alt = ALT_CLASSES[index % ALT_CLASSES.length];
-        if (!alt.isEmpty()) {
-            label.getStyleClass().add(alt);
-        }
+        final var label = PageSupport.demoBox(String.valueOf(index + 1), index);
         if (vertical) {
             label.setMaxWidth(Double.MAX_VALUE);
         } else {

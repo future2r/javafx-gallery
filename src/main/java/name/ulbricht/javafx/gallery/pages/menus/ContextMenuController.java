@@ -189,7 +189,7 @@ public class ContextMenuController {
             this.programmaticMenu = new ContextMenu();
             for (final var text : new String[] {"Share", "Rename", "Duplicate", "Delete"}) {
                 final var item = new MenuItem(text);
-                item.setOnAction(_ -> this.eventOutput.setText("Chose: " + text));
+                item.setOnAction(_ -> log(text + " chosen"));
                 this.programmaticMenu.getItems().add(item);
             }
             this.programmaticMenu.setOnShowing(this::logEvent);
@@ -205,11 +205,14 @@ public class ContextMenuController {
     }
 
     private void logEvent(final Event event) {
+        log(event.getEventType().getName());
+    }
+
+    /// Appends an entry to the output; the first one after the menu was hidden starts anew.
+    private void log(final String entry) {
         final var previous = this.eventOutput.getText();
-        final var line = "Event: " + event.getEventType().getName();
-        this.eventOutput.setText(previous != null && previous.startsWith("Event:")
-                && !previous.contains("WINDOW_HIDDEN")
-                ? previous + " → " + event.getEventType().getName()
-                : line);
+        this.eventOutput.setText(previous.startsWith("Events:") && !previous.contains("WINDOW_HIDDEN")
+                ? previous + " → " + entry
+                : "Events: " + entry);
     }
 }

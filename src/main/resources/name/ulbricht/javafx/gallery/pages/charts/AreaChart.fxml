@@ -47,8 +47,7 @@
         <StackedAreaChart fx:id="stackedChart" title="Energy consumption by sector" prefWidth="560" prefHeight="340"
                           animated="false">
             <xAxis>
-                <NumberAxis label="Year" autoRanging="false" lowerBound="2015" upperBound="2024" tickUnit="1"
-                            forceZeroInRange="false"/>
+                <NumberAxis label="Year" autoRanging="false" lowerBound="2015" upperBound="2024" tickUnit="1"/>
             </xAxis>
             <yAxis>
                 <NumberAxis label="Consumption (TWh)"/>

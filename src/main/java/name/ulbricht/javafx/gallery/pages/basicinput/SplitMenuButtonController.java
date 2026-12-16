@@ -38,8 +38,6 @@ public class SplitMenuButtonController {
     @FXML
     private ComboBox<Side> popupSide;
     @FXML
-    private SplitMenuButton saveButton;
-    @FXML
     private Label saveOutput;
 
     private final Rectangle currentSwatch = new Rectangle(14, 14);

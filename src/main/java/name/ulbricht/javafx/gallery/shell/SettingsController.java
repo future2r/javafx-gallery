@@ -8,6 +8,8 @@ import javafx.scene.control.Label;
 import javafx.scene.control.RadioButton;
 import javafx.scene.control.ToggleGroup;
 
+import java.util.Locale;
+
 /// Settings page: theme selection and information about the runtime.
 public class SettingsController {
 
@@ -56,7 +58,7 @@ public class SettingsController {
         });
 
         this.systemSchemeLabel.textProperty().bind(Platform.getPreferences().colorSchemeProperty()
-                .map(scheme -> "The operating system currently uses the " + scheme.name().toLowerCase()
+                .map(scheme -> "The operating system currently uses the " + scheme.name().toLowerCase(Locale.ROOT)
                         + " color scheme."));
 
         this.javaVersion.setText(System.getProperty("java.vendor") + " " + Runtime.version());

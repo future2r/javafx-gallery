@@ -13,7 +13,7 @@
           fx:controller="name.ulbricht.javafx.gallery.pages.dialogs.ChoiceDialogController">
 
     <Example title="Pick one of several strings"
-             description="A ChoiceDialog shows its choices in a ChoiceBox and returns the selected item, or an empty Optional when cancelled.">
+             description="A ChoiceDialog shows its choices in a ComboBox and returns the selected item, or an empty Optional when cancelled.">
         <VBox spacing="12">
             <HBox spacing="12" alignment="CENTER_LEFT">
                 <Button text="Choose a color…" onAction="#onChooseColor"/>

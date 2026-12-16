@@ -25,8 +25,6 @@ public class TitledPaneController {
     private ComboBox<String> country;
 
     @FXML
-    private TitledPane graphicPane;
-    @FXML
     private CheckBox powerSaving;
     @FXML
     private VBox powerSavingContent;

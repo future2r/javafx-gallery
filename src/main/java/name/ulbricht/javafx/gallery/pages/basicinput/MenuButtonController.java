@@ -12,6 +12,8 @@ import javafx.scene.control.MenuItem;
 import javafx.scene.control.RadioMenuItem;
 import javafx.scene.control.ToggleGroup;
 
+import java.util.Locale;
+
 /// Demo page for [MenuButton]: simple commands, the different menu item types and a menu built at runtime.
 public class MenuButtonController {
 
@@ -98,6 +100,6 @@ public class MenuButtonController {
         final var sort = this.sortGroup.getSelectedToggle() instanceof RadioMenuItem item ? item.getText() : "unsorted";
         this.viewOutput.setText("Status bar: " + (this.showStatusBar.isSelected() ? "on" : "off")
                 + ", sidebar: " + (this.showSidebar.isSelected() ? "on" : "off")
-                + ", " + sort.toLowerCase() + ", zoom " + this.zoom);
+                + ", " + sort.toLowerCase(Locale.ROOT) + ", zoom " + this.zoom);
     }
 }

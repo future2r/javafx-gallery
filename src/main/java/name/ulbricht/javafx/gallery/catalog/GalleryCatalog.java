@@ -289,14 +289,11 @@ public final class GalleryCatalog {
         return PAGES.stream().filter(p -> p.id().equals(id)).findFirst();
     }
 
-    /// Searches the pages, see [ControlPage#matches(String)].
+    /// Returns all pages sorted by title.
     ///
-    /// @param query the search text; blank matches all pages
-    /// @return the matching pages as an unmodifiable list, sorted by title (case-insensitive; pages with equal titles
-    ///         keep their catalog order)
-    public static List<ControlPage> search(final String query) {
+    /// @return all pages as an unmodifiable list, sorted by title (case-insensitive)
+    public static List<ControlPage> allByTitle() {
         return PAGES.stream()
-                .filter(p -> p.matches(query))
                 .sorted(Comparator.comparing(ControlPage::title, String.CASE_INSENSITIVE_ORDER))
                 .toList();
     }

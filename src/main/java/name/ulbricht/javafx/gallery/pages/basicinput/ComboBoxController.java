@@ -9,6 +9,8 @@ import javafx.scene.paint.Color;
 import javafx.scene.shape.Rectangle;
 import javafx.scene.text.Font;
 
+import java.math.BigDecimal;
+
 /// Demo page for [ComboBox]: basic, editable, a custom cell factory and a font picker.
 public class ComboBoxController {
 
@@ -94,10 +96,12 @@ public class ComboBoxController {
 
     private void applyFontSize(final String value) {
         if (value == null || value.isBlank()) {
+            this.sizeOutput.setText("Please enter a size between 4 and 120.");
             return;
         }
         try {
-            final var size = Double.parseDouble(value.trim());
+            // unlike Double, BigDecimal rejects Java literals such as "14d"
+            final var size = new BigDecimal(value.trim()).doubleValue();
             if (size < 4 || size > 120) {
                 this.sizeOutput.setText("Please enter a size between 4 and 120.");
                 return;

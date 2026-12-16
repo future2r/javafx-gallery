@@ -1,5 +1,6 @@
 package name.ulbricht.javafx.gallery.pages.menus;
 
+import name.ulbricht.javafx.gallery.pages.PageSupport;
 import javafx.beans.binding.Bindings;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
@@ -13,7 +14,6 @@ import javafx.scene.control.Slider;
 import javafx.scene.control.ToggleButton;
 import javafx.scene.control.ToolBar;
 import javafx.scene.control.Tooltip;
-import javafx.scene.shape.SVGPath;
 
 import java.util.Objects;
 
@@ -100,7 +100,7 @@ public class ToolBarController {
             if (i == 3) {
                 this.overflowToolBar.getItems().add(new Separator());
             }
-            final var button = new Button(command[0], icon(command[1]));
+            final var button = new Button(command[0], PageSupport.lineIcon(command[1]));
             button.setOnAction(_ -> this.overflowOutput.setText("Clicked: " + command[0]));
             this.overflowToolBar.getItems().add(button);
         }
@@ -113,15 +113,7 @@ public class ToolBarController {
         decorate(this.eraseButton, ICON_ERASER, "Eraser");
         this.orientationChoice.getItems().setAll(Orientation.values());
         this.orientationChoice.setValue(Orientation.HORIZONTAL);
-        this.orientationChoice.valueProperty().subscribe((_, newValue) -> {
-            final var orientation = newValue == null ? Orientation.HORIZONTAL : newValue;
-            this.orientedToolBar.setOrientation(orientation);
-            this.orientedToolBar.getItems().stream()
-                    .filter(Separator.class::isInstance)
-                    .map(Separator.class::cast)
-                    .forEach(separator -> separator.setOrientation(orientation == Orientation.HORIZONTAL
-                            ? Orientation.VERTICAL : Orientation.HORIZONTAL));
-        });
+        this.orientedToolBar.orientationProperty().bind(this.orientationChoice.valueProperty());
     }
 
     @FXML
@@ -135,14 +127,7 @@ public class ToolBarController {
     }
 
     private static void decorate(final Button button, final String iconPath, final String tooltip) {
-        button.setGraphic(icon(iconPath));
+        button.setGraphic(PageSupport.lineIcon(iconPath));
         button.setTooltip(new Tooltip(tooltip));
-    }
-
-    private static Node icon(final String content) {
-        final var path = new SVGPath();
-        path.setContent(content);
-        path.setStyle("-fx-fill: transparent; -fx-stroke: -fx-text-base-color; -fx-stroke-width: 1.2;");
-        return path;
     }
 }

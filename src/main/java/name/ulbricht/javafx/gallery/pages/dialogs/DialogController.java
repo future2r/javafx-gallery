@@ -109,7 +109,6 @@ public class DialogController {
         dialog.setHeaderText("Synchronize your settings across devices?");
 
         final var helpText = new Label();
-        helpText.setWrapText(true);
         helpText.getStyleClass().add("example-output");
         final var content = new VBox(10,
                 new Label("Modality: " + selectedModality + ", resizable: " + this.resizable.isSelected()),
@@ -127,7 +126,9 @@ public class DialogController {
             // consume the action so that the Help button does not close the dialog
             dialog.getDialogPane().lookupButton(help).addEventFilter(ActionEvent.ACTION, e -> {
                 e.consume();
-                helpText.setText("Sync keeps your settings identical on all devices you are signed in to.");
+                // a fixed line break: the size of the dialog does not take wrapped text into account
+                helpText.setText("Sync keeps your settings identical\non all devices you are signed in to.");
+                dialog.getDialogPane().getScene().getWindow().sizeToScene();
             });
         }
 

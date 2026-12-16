@@ -67,9 +67,9 @@
                 <menus>
                     <Menu text="F_ormat">
                         <items>
-                            <MenuItem fx:id="boldItem" text="_Bold" accelerator="Shortcut+B" onAction="#onFormatItem"/>
-                            <MenuItem fx:id="italicItem" text="_Italic" accelerator="Shortcut+I" onAction="#onFormatItem"/>
-                            <MenuItem fx:id="underlineItem" text="_Underline" accelerator="Shortcut+U" onAction="#onFormatItem"/>
+                            <MenuItem text="_Bold" accelerator="Shortcut+B" onAction="#onFormatItem"/>
+                            <MenuItem text="_Italic" accelerator="Shortcut+I" onAction="#onFormatItem"/>
+                            <MenuItem text="_Underline" accelerator="Shortcut+U" onAction="#onFormatItem"/>
                             <SeparatorMenuItem/>
                             <MenuItem text="_Clear formatting" accelerator="Shortcut+Shift+Space" onAction="#onFormatItem"/>
                         </items>

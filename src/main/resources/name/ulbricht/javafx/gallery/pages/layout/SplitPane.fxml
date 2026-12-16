@@ -16,7 +16,7 @@
 
     <Example title="Two sides separated by a divider"
              description="Drag the divider to resize both sides. The divider position is a value between 0 and 1.">
-        <SplitPane fx:id="split" prefWidth="480" prefHeight="220" maxWidth="-Infinity" maxHeight="-Infinity">
+        <SplitPane fx:id="split" prefWidth="480" prefHeight="220" maxWidth="Infinity" maxHeight="-Infinity">
             <Label fx:id="firstSide" text="First" styleClass="demo-box" minWidth="40" minHeight="30"
                    maxWidth="Infinity" maxHeight="Infinity"/>
             <Label text="Second" styleClass="demo-box,alt-1" minWidth="40" minHeight="30"

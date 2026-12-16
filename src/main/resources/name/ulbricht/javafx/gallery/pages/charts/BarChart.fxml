@@ -56,7 +56,7 @@
                 <NumberAxis label="Share of developers (%)"/>
             </xAxis>
             <yAxis>
-                <CategoryAxis/>
+                <CategoryAxis fx:id="languageAxis"/>
             </yAxis>
         </BarChart>
         <options>

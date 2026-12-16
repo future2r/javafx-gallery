@@ -13,19 +13,16 @@ import javafx.scene.media.MediaPlayer.Status;
 import javafx.scene.media.MediaView;
 import javafx.util.Duration;
 
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
-import java.util.Set;
+import java.util.Locale;
+import java.util.Objects;
 
 /// Controller of the MediaView demo page: plays the bundled example video with play/pause/stop, seeking, volume,
 /// mute, loop and playback rate. The [MediaPlayer] is prepared when the page opens (without autoplay) and
 /// disposed when the page is left.
 public class MediaViewController implements Disposable {
 
+    /// The silent audio track is needed: without one, JavaFX often rejects the video or ends it at once.
     private static final String VIDEO = "/name/ulbricht/javafx/gallery/media/example.mp4";
-    private static final Set<String> MEDIA_PROTOCOLS = Set.of("file", "jar", "http", "https");
 
     @FXML
     private MediaView mediaView;
@@ -68,7 +65,6 @@ public class MediaViewController implements Disposable {
     private Label cycleLabel;
 
     private MediaPlayer player;
-    private Path tempCopy;
     private boolean updatingSlider;
     private int finishedCycles;
 
@@ -85,27 +81,29 @@ public class MediaViewController implements Disposable {
 
         this.volumeLabel.textProperty()
                 .bind(this.volumeSlider.valueProperty().multiply(100).asString("Volume: %.0f %%"));
-        this.rateLabel.textProperty().bind(this.rateSlider.valueProperty().asString("Rate: %.2f×"));
+        this.rateLabel.textProperty().bind(this.rateSlider.valueProperty().asString(Locale.ROOT, "Rate: %.2f×"));
 
         this.seekSlider.setMin(0);
         this.seekSlider.setMax(1);
+        // enabled when the player is ready
+        this.playButton.setDisable(true);
         this.seekSlider.setDisable(true);
         this.stopButton.setDisable(true);
         this.seekSlider.valueProperty().subscribe((_, newValue) -> {
             if (!this.updatingSlider && this.player != null) {
-                this.player.seek(Duration.seconds(newValue.doubleValue()));
+                final var time = Duration.seconds(newValue.doubleValue());
+                this.player.seek(time);
+                // before the first playback, the player does not report the new time
+                updateTime(time);
             }
         });
         // Prepare the player right away (without autoplay): the first frame is shown and the first click on Play
         // starts playback immediately instead of racing against the still loading media.
-        ensurePlayer();
+        createPlayer();
     }
 
     @FXML
     private void onPlayPause() {
-        if (!ensurePlayer()) {
-            return;
-        }
         switch (this.player.getStatus()) {
             case PLAYING -> this.player.pause();
             case HALTED, DISPOSED -> showError(this.player.getError());
@@ -115,23 +113,18 @@ public class MediaViewController implements Disposable {
 
     @FXML
     private void onStop() {
-        if (this.player != null) {
-            this.player.stop();
-        }
+        this.player.stop();
+        updateTime(Duration.ZERO);
     }
 
-    /// Creates the media player on first use. Returns `false` if the video could not be loaded.
-    private boolean ensurePlayer() {
-        if (this.player != null) {
-            return true;
-        }
+    private void createPlayer() {
         final Media media;
         try {
-            media = new Media(resolveMediaUri());
+            media = new Media(Objects.requireNonNull(MediaViewController.class.getResource(VIDEO)).toExternalForm());
             this.player = new MediaPlayer(media);
-        } catch (final IOException | RuntimeException e) {
+        } catch (final RuntimeException e) {
             showError(e);
-            return false;
+            return;
         }
         final var newPlayer = this.player;
         media.setOnError(() -> showError(media.getError()));
@@ -146,7 +139,7 @@ public class MediaViewController implements Disposable {
         this.player.setOnReady(() -> {
             final var total = media.getDuration();
             this.seekSlider.setMax(Math.max(total.toSeconds(), 0.1));
-            this.seekSlider.setDisable(false);
+            this.playButton.setDisable(false);
             this.stopButton.setDisable(false);
             this.placeholder.setVisible(false);
             this.durationLabel.setText("Duration: " + format(total));
@@ -154,25 +147,27 @@ public class MediaViewController implements Disposable {
             updateTime(newPlayer.getCurrentTime());
             this.mediaOutput.setText("Loaded " + media.getSource());
         });
-        this.player.statusProperty().subscribe((_, newStatus) ->
-                this.playButton.setText(newStatus == Status.PLAYING ? "Pause" : "Play"));
-        this.statusLabel.textProperty().bind(this.player.statusProperty().asString("Status: %s"));
+        this.player.statusProperty().subscribe((_, newStatus) -> {
+            this.playButton.setText(newStatus == Status.PLAYING ? "Pause" : "Play");
+            // a stopped player ignores seek()
+            this.seekSlider.setDisable(newStatus == Status.STOPPED || newStatus == Status.HALTED);
+        });
+        // the status is null until the player is ready
+        this.statusLabel.textProperty().bind(this.player.statusProperty().orElse(Status.UNKNOWN)
+                .map(status -> "Status: " + status));
         this.player.currentTimeProperty().subscribe((_, newTime) -> updateTime(newTime));
         this.player.bufferProgressTimeProperty().subscribe((_, newTime) ->
                 this.bufferLabel.setText("Buffered: " + format(newTime)));
-        this.player.setOnRepeat(() -> {
-            this.finishedCycles++;
-            this.cycleLabel.setText("Finished cycles: " + this.finishedCycles);
-        });
+        // also called at the end of every cycle of a loop
         this.player.setOnEndOfMedia(() -> {
             this.finishedCycles++;
             this.cycleLabel.setText("Finished cycles: " + this.finishedCycles);
-            newPlayer.stop();
+            if (!this.loopCheck.isSelected()) {
+                newPlayer.stop();
+            }
         });
 
         this.mediaView.setMediaPlayer(this.player);
-        this.placeholder.setText("Loading…");
-        return true;
     }
 
     private void updateTime(final Duration currentTime) {
@@ -187,28 +182,7 @@ public class MediaViewController implements Disposable {
                 this.updatingSlider = false;
             }
         }
-        this.timeLabel.setText(format(currentTime) + " / " + format(this.player.getTotalDuration()));
-    }
-
-    /// Media only understands file:, jar: and http(s): URLs. Inside a jlink image the resource has a jrt: URL, so it
-    /// is copied to a temporary file first.
-    private String resolveMediaUri() throws IOException {
-        final var url = MediaViewController.class.getResource(VIDEO);
-        if (url == null) {
-            throw new IOException("Video resource not found: " + VIDEO);
-        }
-        if (MEDIA_PROTOCOLS.contains(url.getProtocol())) {
-            return url.toExternalForm();
-        }
-        if (this.tempCopy == null) {
-            final var copy = Files.createTempFile("javafx-gallery-", ".mp4");
-            copy.toFile().deleteOnExit();
-            try (var in = url.openStream()) {
-                Files.copy(in, copy, StandardCopyOption.REPLACE_EXISTING);
-            }
-            this.tempCopy = copy;
-        }
-        return this.tempCopy.toUri().toString();
+        this.timeLabel.setText(format(currentTime) + " / " + format(this.player.getMedia().getDuration()));
     }
 
     private void showError(final Throwable error) {
@@ -238,14 +212,6 @@ public class MediaViewController implements Disposable {
             this.mediaView.setMediaPlayer(null);
             this.player.dispose();
             this.player = null;
-        }
-        if (this.tempCopy != null) {
-            try {
-                Files.deleteIfExists(this.tempCopy);
-            } catch (IOException _) {
-                // still in use – deleteOnExit() takes care of it
-            }
-            this.tempCopy = null;
         }
     }
 }

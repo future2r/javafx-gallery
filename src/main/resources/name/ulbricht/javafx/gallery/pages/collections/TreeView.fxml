@@ -30,7 +30,7 @@
              description="The children of a TreeItem are created only when the item is expanded for the first time – useful for large or remote data.">
         <VBox spacing="12">
             <TreeView fx:id="lazyTree" prefWidth="320" prefHeight="260" maxWidth="-Infinity"/>
-            <Label fx:id="lazyOutput" styleClass="example-output" text="Expand a node to load its children."/>
+            <Label fx:id="lazyOutput" styleClass="example-output"/>
         </VBox>
     </Example>
 

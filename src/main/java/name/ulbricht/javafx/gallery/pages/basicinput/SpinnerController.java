@@ -7,6 +7,7 @@ import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.Spinner;
 import javafx.scene.control.SpinnerValueFactory;
+import javafx.util.StringConverter;
 
 import java.time.DayOfWeek;
 import java.time.format.TextStyle;
@@ -65,7 +66,8 @@ public class SpinnerController {
         this.intOutput.textProperty().bind(this.intSpinner.valueProperty().asString("Value: %d"));
 
         this.doubleSpinner.setValueFactory(new SpinnerValueFactory.DoubleSpinnerValueFactory(0, 10, 2.5, 0.25));
-        this.doubleOutput.textProperty().bind(this.doubleSpinner.valueProperty().asString("Value: %.2f"));
+        this.doubleOutput.textProperty()
+                .bind(this.doubleSpinner.valueProperty().asString(Locale.ROOT, "Value: %.2f"));
 
         final var days = Arrays.stream(DayOfWeek.values())
                 .map(day -> day.getDisplayName(TextStyle.FULL, Locale.ENGLISH))
@@ -76,7 +78,9 @@ public class SpinnerController {
         this.listSpinner.setValueFactory(listFactory);
         this.listOutput.textProperty().bind(this.listSpinner.valueProperty().asString("Selected: %s"));
 
-        this.editableSpinner.setValueFactory(new SpinnerValueFactory.IntegerSpinnerValueFactory(0, 1000, 42));
+        final var editableFactory = new SpinnerValueFactory.IntegerSpinnerValueFactory(0, 1000, 42);
+        editableFactory.setConverter(new RevertingConverter());
+        this.editableSpinner.setValueFactory(editableFactory);
         this.editableSpinner.editableProperty().bind(this.editable.selectedProperty());
         this.editableOutput.textProperty().bind(this.editableSpinner.valueProperty().asString("Committed value: %d"));
 
@@ -89,5 +93,24 @@ public class SpinnerController {
                 this.editableSpinner.getStyleClass().add(newStyle);
             }
         });
+    }
+
+    /// Converts the typed text; text that is no number is replaced with the current value of the spinner.
+    private final class RevertingConverter extends StringConverter<Integer> {
+
+        @Override
+        public String toString(final Integer value) {
+            return value == null ? "" : value.toString();
+        }
+
+        @Override
+        public Integer fromString(final String text) {
+            try {
+                return Integer.valueOf(text.strip());
+            } catch (NumberFormatException _) {
+                SpinnerController.this.editableSpinner.cancelEdit();
+                return SpinnerController.this.editableSpinner.getValue();
+            }
+        }
     }
 }

@@ -3,6 +3,7 @@ package name.ulbricht.javafx.gallery;
 import name.ulbricht.javafx.gallery.catalog.Category;
 import name.ulbricht.javafx.gallery.catalog.ControlPage;
 import name.ulbricht.javafx.gallery.catalog.GalleryCatalog;
+import name.ulbricht.javafx.gallery.shell.AppIcons;
 import name.ulbricht.javafx.gallery.shell.DemoPage;
 import name.ulbricht.javafx.gallery.shell.Destination;
 import name.ulbricht.javafx.gallery.shell.Disposable;
@@ -12,23 +13,19 @@ import name.ulbricht.javafx.gallery.theme.ThemeManager;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.SnapshotParameters;
-import javafx.scene.paint.Color;
 import javafx.scene.control.ScrollPane;
-import javafx.scene.image.WritableImage;
+import javafx.scene.paint.Color;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.MethodSource;
 
-import javax.imageio.ImageIO;
-import java.awt.image.BufferedImage;
 import java.io.IOException;
-import java.io.UncheckedIOException;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -127,13 +124,14 @@ class PageSmokeTest {
                 shell.root().applyCss();
                 shell.root().layout();
                 if (SNAPSHOT_DIR != null) {
-                    write(scene.snapshot(null), Path.of(SNAPSHOT_DIR, "shell", "after-" + theme.name().toLowerCase()
-                            + "-" + System.nanoTime() + ".png"));
+                    final var name = "after-" + theme.name().toLowerCase(Locale.ROOT) + "-" + System.nanoTime()
+                            + ".png";
+                    PngFiles.write(scene.snapshot(null), Path.of(SNAPSHOT_DIR, "shell", name));
                 }
             }
             shellNavigator.disposeCurrent();
-            final var icons = name.ulbricht.javafx.gallery.shell.AppIcons.images();
-            assertEquals(name.ulbricht.javafx.gallery.shell.AppIcons.SIZES.size(), icons.size());
+            final var icons = AppIcons.images();
+            assertEquals(AppIcons.SIZES.size(), icons.size());
             icons.forEach(icon -> assertTrue(!icon.isError() && icon.getWidth() > 0,
                     "Icon not loaded: " + icon.getUrl()));
             return null;
@@ -153,7 +151,7 @@ class PageSmokeTest {
     }
 
     /// Renders the full height of the page (not only the viewport) in light and dark.
-    private static void snapshot(final Scene scene, final String name) {
+    private static void snapshot(final Scene scene, final String name) throws IOException {
         final var scroller = (ScrollPane) scene.getRoot();
         final var content = (Parent) scroller.getContent();
         final var themes = ThemeManager.get();
@@ -165,26 +163,8 @@ class PageSmokeTest {
             final var parameters = new SnapshotParameters();
             parameters.setFill(theme == Theme.DARK ? Color.web("#202124") : Color.web("#f4f4f4"));
             final var image = content.snapshot(parameters, null);
-            write(image, Path.of(SNAPSHOT_DIR, theme.name().toLowerCase(), name + ".png"));
+            PngFiles.write(image, Path.of(SNAPSHOT_DIR, theme.name().toLowerCase(Locale.ROOT), name + ".png"));
         }
         themes.setTheme(previous);
-    }
-
-    private static void write(final WritableImage image, final Path file) {
-        final var width = (int) image.getWidth();
-        final var height = (int) image.getHeight();
-        final var buffered = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);
-        final var reader = image.getPixelReader();
-        for (var y = 0; y < height; y++) {
-            for (var x = 0; x < width; x++) {
-                buffered.setRGB(x, y, reader.getArgb(x, y));
-            }
-        }
-        try {
-            Files.createDirectories(file.getParent());
-            ImageIO.write(buffered, "png", file.toFile());
-        } catch (final IOException e) {
-            throw new UncheckedIOException(e);
-        }
     }
 }

@@ -59,7 +59,7 @@ public class TextAreaController {
 
     private void updateSimpleOutput() {
         final var text = this.simpleArea.getText();
-        final var lines = text.isEmpty() ? 0 : text.lines().count();
+        final var lines = text.isEmpty() ? 0 : text.chars().filter(c -> c == '\n').count() + 1;
         this.simpleOutput.setText(text.length() + " characters, " + lines + " line(s)");
     }
 
@@ -98,8 +98,9 @@ public class TextAreaController {
     private void onUpperCase() {
         final var selection = this.editArea.getSelection();
         if (selection.getLength() > 0) {
-            this.editArea.replaceSelection(this.editArea.getSelectedText().toUpperCase(Locale.ROOT));
-            this.editArea.selectRange(selection.getStart(), selection.getEnd());
+            final var upperCase = this.editArea.getSelectedText().toUpperCase(Locale.ROOT);
+            this.editArea.replaceSelection(upperCase);
+            this.editArea.selectRange(selection.getStart(), selection.getStart() + upperCase.length());
         }
         this.editArea.requestFocus();
     }

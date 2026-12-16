@@ -1,5 +1,6 @@
 package name.ulbricht.javafx.gallery.pages.media;
 
+import name.ulbricht.javafx.gallery.pages.PageSupport;
 import name.ulbricht.javafx.gallery.shell.Disposable;
 import javafx.beans.binding.Bindings;
 import javafx.concurrent.Worker;
@@ -14,10 +15,8 @@ import javafx.scene.paint.Color;
 import javafx.scene.web.WebEngine;
 import javafx.scene.web.WebView;
 
-import java.io.IOException;
-import java.nio.charset.StandardCharsets;
-import java.util.Locale;
 import java.util.Objects;
+import java.util.regex.Pattern;
 
 /// Controller of the WebView demo page: a small browser with history, zoom and loading state, and the interaction
 /// between Java and JavaScript via [WebEngine#executeScript(String)] and [WebEngine#setOnAlert].
@@ -27,6 +26,8 @@ import java.util.Objects;
 public class WebViewController implements Disposable {
 
     private static final String SAMPLE = "/name/ulbricht/javafx/gallery/web/sample.html";
+    /// Addresses without `//` after the scheme, such as that of the sample page in a jar file or a runtime image.
+    private static final Pattern LOCAL_ADDRESS = Pattern.compile("(about|data|file|jar|jrt):.*");
 
     @FXML
     private Button backButton;
@@ -130,7 +131,7 @@ public class WebViewController implements Disposable {
         if (address.isEmpty()) {
             return;
         }
-        if (!address.contains("://") && !address.startsWith("about:") && !address.startsWith("data:")) {
+        if (!address.contains("://") && !LOCAL_ADDRESS.matcher(address).matches()) {
             address = "https://" + address;
         }
         this.browser.getEngine().load(address);
@@ -171,10 +172,7 @@ public class WebViewController implements Disposable {
 
     private void applyAccent() {
         final var color = Objects.requireNonNullElse(this.accentPicker.getValue(), Color.web("#3d8fd1"));
-        final var hex = String.format(Locale.ROOT, "#%02x%02x%02x",
-                Math.round(color.getRed() * 255), Math.round(color.getGreen() * 255),
-                Math.round(color.getBlue() * 255));
-        execute("setAccent('" + hex + "')");
+        execute("setAccent('" + PageSupport.toWeb(color) + "')");
     }
 
     /// Runs a script in the second WebView; JavaScript errors are shown in the output label.
@@ -197,8 +195,8 @@ public class WebViewController implements Disposable {
                 case '\\' -> js.append("\\\\");
                 case '\n' -> js.append("\\n");
                 case '\r' -> js.append("\\r");
-                case ' ' -> js.append("\\u2028");
-                case ' ' -> js.append("\\u2029");
+                case '\u2028' -> js.append("\\u2028");
+                case '\u2029' -> js.append("\\u2029");
                 case '<' -> js.append("\\x3c");
                 default -> js.append(c);
             }
@@ -206,24 +204,8 @@ public class WebViewController implements Disposable {
         return js.append('\'').toString();
     }
 
-    /// Loads the bundled sample page. WebEngine handles file: and jar: URLs itself; for other protocols (e.g. jrt:
-    /// inside a jlink image) the HTML is read and passed as content.
-    private void loadSample(final WebEngine engine) {
-        final var url = WebViewController.class.getResource(SAMPLE);
-        if (url == null) {
-            engine.loadContent("<p>Sample page not found.</p>");
-            return;
-        }
-        final var protocol = url.getProtocol();
-        if ("file".equals(protocol) || "jar".equals(protocol)) {
-            engine.load(url.toExternalForm());
-            return;
-        }
-        try (var in = url.openStream()) {
-            engine.loadContent(new String(in.readAllBytes(), StandardCharsets.UTF_8));
-        } catch (final IOException e) {
-            engine.loadContent("<p>Could not read the sample page: " + e.getMessage() + "</p>");
-        }
+    private static void loadSample(final WebEngine engine) {
+        engine.load(Objects.requireNonNull(WebViewController.class.getResource(SAMPLE)).toExternalForm());
     }
 
     @Override

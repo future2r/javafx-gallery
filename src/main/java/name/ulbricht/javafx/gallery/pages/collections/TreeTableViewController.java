@@ -1,5 +1,6 @@
 package name.ulbricht.javafx.gallery.pages.collections;
 
+import name.ulbricht.javafx.gallery.pages.PageSupport;
 import name.ulbricht.javafx.gallery.pages.data.FileItem;
 import name.ulbricht.javafx.gallery.pages.data.Person;
 import javafx.beans.property.ReadOnlyObjectWrapper;
@@ -22,6 +23,7 @@ import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.format.FormatStyle;
 import java.util.List;
+import java.util.Locale;
 
 /// Controller of the TreeTableView demo page: a sortable file system tree table and an editable organization chart.
 public class TreeTableViewController {
@@ -121,22 +123,13 @@ public class TreeTableViewController {
 
     @FXML
     private void onExpandAll() {
-        setExpanded(this.fileTable.getRoot(), true);
+        PageSupport.setExpanded(this.fileTable.getRoot(), true);
     }
 
     @FXML
     private void onCollapseAll() {
-        setExpanded(this.fileTable.getRoot(), false);
+        PageSupport.setExpanded(this.fileTable.getRoot(), false);
         this.fileTable.getRoot().setExpanded(true);
-    }
-
-    private static <T> void setExpanded(final TreeItem<T> item, final boolean expanded) {
-        if (!item.isLeaf()) {
-            item.setExpanded(expanded);
-            for (final var child : item.getChildren()) {
-                setExpanded(child, expanded);
-            }
-        }
     }
 
     private void initOrgTable() {
@@ -145,8 +138,9 @@ public class TreeTableViewController {
         this.orgLastName.setCellValueFactory(c -> c.getValue().getValue().lastNameProperty());
         this.orgLastName.setCellFactory(TextFieldTreeTableCell.forTreeTableColumn());
         this.orgDepartment.setCellValueFactory(c -> c.getValue().getValue().departmentProperty());
-        this.orgDepartment.setCellFactory(ComboBoxTreeTableCell.forTreeTableColumn(
-                FXCollections.observableArrayList(Person.DEPARTMENTS)));
+        final var departments = FXCollections.observableArrayList(Person.DEPARTMENTS);
+        departments.add("Management");
+        this.orgDepartment.setCellFactory(ComboBoxTreeTableCell.forTreeTableColumn(departments));
         this.orgEmail.setCellValueFactory(c -> c.getValue().getValue().emailProperty());
         this.orgEmail.setCellFactory(TextFieldTreeTableCell.forTreeTableColumn());
 
@@ -161,7 +155,7 @@ public class TreeTableViewController {
                 node("Mary", "Kay", "Sales",
                         node("Zig", "Ziglar", "Sales"),
                         node("Estee", "Lauder", "Marketing")));
-        expandAll(ceo);
+        PageSupport.setExpanded(ceo, true);
         this.orgTable.setRoot(ceo);
         this.orgTable.editableProperty().bind(this.editableCheck.selectedProperty());
         this.orgTable.getSelectionModel().cellSelectionEnabledProperty().bind(this.cellSelection.selectedProperty());
@@ -173,15 +167,10 @@ public class TreeTableViewController {
         }
     }
 
-    private static void expandAll(final TreeItem<Person> item) {
-        item.setExpanded(true);
-        item.getChildren().forEach(TreeTableViewController::expandAll);
-    }
-
     @SafeVarargs
     private static TreeItem<Person> node(final String first, final String last, final String department,
                                          final TreeItem<Person>... reports) {
-        final var email = (first + "." + last).toLowerCase(java.util.Locale.ROOT) + "@example.com";
+        final var email = (first + "." + last).toLowerCase(Locale.ROOT) + "@example.com";
         final var item = new TreeItem<Person>(new Person(first, last, email, department, 40, true));
         for (final var report : reports) {
             item.getChildren().add(report);

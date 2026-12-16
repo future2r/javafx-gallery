@@ -47,7 +47,16 @@ public class ShellController {
         this.settingsButton.setGraphic(Icons.create(Icons.SETTINGS, 16));
 
         this.navTree.setCellFactory(_ -> new NavCell());
-        this.navTree.setRoot(new TreeItem<>());
+        final var root = new TreeItem<Destination>();
+        // Added before the tree adds its own handler, which selects a collapsed category if it contains the selected
+        // page and so would leave the page.
+        root.addEventHandler(TreeItem.<Destination>branchCollapsedEvent(), event -> {
+            final var selected = this.navTree.getSelectionModel().getSelectedItem();
+            if (selected != null && selected.getParent() == event.getTreeItem()) {
+                this.navTree.getSelectionModel().clearSelection();
+            }
+        });
+        this.navTree.setRoot(root);
         this.navTree.setShowRoot(false);
         rebuildTree("");
 
@@ -60,10 +69,12 @@ public class ShellController {
         this.searchField.textProperty().subscribe((_, newText) -> rebuildTree(newText));
         this.searchField.setOnKeyPressed(event -> {
             if (event.getCode() == KeyCode.ENTER) {
-                GalleryCatalog.search(this.searchField.getText()).stream().findFirst()
-                        .ifPresent(page -> this.navigator.navigate(new Destination.Demo(page)));
+                openFirstMatch();
+                // keep it from the default button of the page
+                event.consume();
             } else if (event.getCode() == KeyCode.ESCAPE) {
                 this.searchField.clear();
+                event.consume();
             }
         });
 
@@ -94,6 +105,14 @@ public class ShellController {
     public void focusSearch() {
         this.searchField.requestFocus();
         this.searchField.selectAll();
+    }
+
+    /// Opens the first page in the tree; does nothing without a search text or a match.
+    private void openFirstMatch() {
+        final var categories = this.navTree.getRoot().getChildren();
+        if (!this.searchField.getText().isBlank() && !categories.isEmpty()) {
+            this.navigator.navigate(categories.getFirst().getChildren().getFirst().getValue());
+        }
     }
 
     private void rebuildTree(final String query) {
@@ -173,7 +192,7 @@ public class ShellController {
         @Override
         protected void updateItem(final Destination item, final boolean empty) {
             super.updateItem(item, empty);
-            getStyleClass().removeAll("nav-category", "nav-page");
+            getStyleClass().remove("nav-category");
             if (empty || item == null) {
                 setText(null);
                 setGraphic(null);
@@ -187,10 +206,7 @@ public class ShellController {
                     getStyleClass().add("nav-category");
                     setGraphic(Icons.forCategory(overview.category(), 16));
                 }
-                case Destination.Demo _ -> {
-                    getStyleClass().add("nav-page");
-                    setGraphic(null);
-                }
+                case Destination.Demo _ -> setGraphic(null);
             }
         }
     }

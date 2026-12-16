@@ -62,11 +62,15 @@ public record ControlPage(String id, String title, List<Category> categories, St
         if (this.apiClass.endsWith("doc-files.cssref")) {
             return "JavaFX CSS Reference Guide";
         }
-        return this.apiClass.substring(this.apiClass.lastIndexOf('.') + 1) + " API documentation";
+        return simpleClassName() + " API documentation";
     }
 
-    /// Checks whether the page matches a search query. The match is case-insensitive against title, keywords,
-    /// class name and category titles.
+    private String simpleClassName() {
+        return this.apiClass.substring(this.apiClass.lastIndexOf('.') + 1);
+    }
+
+    /// Checks whether the page matches a search query. The match ignores case and spaces (`line chart` finds
+    /// `LineChart`) and covers title, keywords, simple class name and category titles.
     ///
     /// @param query the search text, may be `null` or blank
     /// @return `true` if the query is `null` or blank, or if any of the searched texts contains it
@@ -74,10 +78,14 @@ public record ControlPage(String id, String title, List<Category> categories, St
         if (query == null || query.isBlank()) {
             return true;
         }
-        final var q = query.trim().toLowerCase(Locale.ROOT);
-        return this.title.toLowerCase(Locale.ROOT).contains(q)
-                || this.apiClass.toLowerCase(Locale.ROOT).contains(q)
-                || this.keywords.stream().anyMatch(k -> k.toLowerCase(Locale.ROOT).contains(q))
-                || this.categories.stream().anyMatch(c -> c.getTitle().toLowerCase(Locale.ROOT).contains(q));
+        final var q = normalize(query);
+        return normalize(this.title).contains(q)
+                || normalize(simpleClassName()).contains(q)
+                || this.keywords.stream().anyMatch(k -> normalize(k).contains(q))
+                || this.categories.stream().anyMatch(c -> normalize(c.getTitle()).contains(q));
+    }
+
+    private static String normalize(final String text) {
+        return text.toLowerCase(Locale.ROOT).replaceAll("\\s+", "");
     }
 }

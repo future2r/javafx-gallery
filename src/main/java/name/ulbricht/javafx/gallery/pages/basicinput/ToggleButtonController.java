@@ -74,6 +74,11 @@ public class ToggleButtonController {
             this.groupOutput.setText("Selected: " + ((ToggleButton) newToggle).getText());
         });
         group.selectToggle(this.alignLeft);
+        this.requireSelection.selectedProperty().subscribe((_, required) -> {
+            if (required && group.getSelectedToggle() == null) {
+                group.selectToggle(this.alignLeft);
+            }
+        });
 
         final Runnable formatting = () -> updateFormatting();
         this.boldToggle.selectedProperty().subscribe(formatting);

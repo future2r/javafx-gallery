@@ -4,9 +4,11 @@ import name.ulbricht.javafx.gallery.shell.Disposable;
 import javafx.animation.Animation;
 import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
+import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
 import javafx.geometry.Side;
 import javafx.scene.chart.BarChart;
+import javafx.scene.chart.CategoryAxis;
 import javafx.scene.chart.NumberAxis;
 import javafx.scene.chart.XYChart;
 import javafx.scene.control.CheckBox;
@@ -61,6 +63,8 @@ public class BarChartController implements Disposable {
 
     @FXML
     private BarChart<Number, String> languageChart;
+    @FXML
+    private CategoryAxis languageAxis;
     @FXML
     private ComboBox<String> languageOrder;
 
@@ -138,6 +142,9 @@ public class BarChartController implements Disposable {
         for (final var language : languages) {
             series.getData().add(new XYChart.Data<>(language.share(), language.name()));
         }
+        // set explicitly: the axis would otherwise keep its old order, because the category names stay the same
+        this.languageAxis.setCategories(FXCollections.observableArrayList(
+                languages.stream().map(Language::name).toList()));
         this.languageChart.getData().setAll(List.of(series));
     }
 

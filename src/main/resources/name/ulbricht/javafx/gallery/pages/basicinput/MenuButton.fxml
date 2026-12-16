@@ -42,7 +42,7 @@
     <Example title="A MenuButton with check items, radio items and a submenu"
              description="Any MenuItem subtype can be used: CheckMenuItem, RadioMenuItem, SeparatorMenuItem and nested Menus.">
         <VBox spacing="12">
-            <MenuButton fx:id="viewMenuButton" text="View">
+            <MenuButton text="View">
                 <items>
                     <CheckMenuItem fx:id="showStatusBar" text="Status bar" selected="true"/>
                     <CheckMenuItem fx:id="showSidebar" text="Sidebar"/>

@@ -10,6 +10,7 @@ import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.Random;
 
 /// A person with JavaFX properties, used as sample row type by the table and list demos.
@@ -64,7 +65,7 @@ public class Person {
         for (var i = 0; i < count; i++) {
             final var first = FIRST_NAMES[(i * 7 + random.nextInt(3)) % FIRST_NAMES.length];
             final var last = LAST_NAMES[(i * 11 + random.nextInt(5)) % LAST_NAMES.length];
-            final var mail = (first + "." + last).toLowerCase() + "@example.com";
+            final var mail = (first + "." + last).toLowerCase(Locale.ROOT) + "@example.com";
             final var dept = DEPARTMENTS.get(random.nextInt(DEPARTMENTS.size()));
             persons.add(new Person(first, last, mail, dept, 20 + random.nextInt(45), random.nextInt(4) != 0));
         }

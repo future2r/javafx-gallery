@@ -10,7 +10,6 @@ import javafx.scene.control.Slider;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.image.WritableImage;
-import javafx.scene.layout.Pane;
 import javafx.scene.paint.Color;
 import javafx.scene.paint.CycleMethod;
 import javafx.scene.paint.LinearGradient;
@@ -70,8 +69,6 @@ public class ImageViewController {
     @FXML
     private ImageView sharpPixelView;
 
-    @FXML
-    private Pane thumbnailPane;
     @FXML
     private ImageView thumbnailView;
     @FXML

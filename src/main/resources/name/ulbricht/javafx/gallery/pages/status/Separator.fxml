@@ -16,7 +16,7 @@
 
     <Example title="Horizontal separators"
              description="A horizontal Separator spans the width of its container. If it is taller than the line, valignment positions the line within the separator.">
-        <VBox fx:id="horizontalBox" spacing="6" prefWidth="360" maxWidth="-Infinity">
+        <VBox spacing="6" prefWidth="360" maxWidth="-Infinity">
             <Label text="Account" style="-fx-font-weight: bold;"/>
             <Label text="Signed in as jane.doe@example.com"/>
             <Separator fx:id="firstSeparator" prefHeight="24"/>

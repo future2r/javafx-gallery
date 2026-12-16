@@ -9,6 +9,7 @@ import javafx.scene.control.TextField;
 import javafx.scene.control.TextFormatter;
 import javafx.util.converter.IntegerStringConverter;
 
+import java.util.Locale;
 import java.util.function.UnaryOperator;
 
 /// Demo page for [TextField]: basic usage, prompt text and alignment, and [TextFormatter]s for
@@ -64,7 +65,11 @@ public class TextFieldController {
         numberFormatter.valueProperty().subscribe(value -> updateNumericOutput(value));
 
         final UnaryOperator<TextFormatter.Change> upperCase = change -> {
-            change.setText(change.getText().toUpperCase());
+            final var text = change.getText().toUpperCase(Locale.ROOT);
+            // the upper case may be longer, e.g. "SS" for "ß"
+            final var growth = text.length() - change.getText().length();
+            change.setText(text);
+            change.selectRange(change.getAnchor() + growth, change.getCaretPosition() + growth);
             return change.getControlNewText().length() <= MAX_UPPER_LENGTH ? change : null;
         };
         this.upperField.setTextFormatter(new TextFormatter<String>(upperCase));

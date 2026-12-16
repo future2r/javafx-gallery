@@ -22,7 +22,7 @@ public final class DemoPage extends VBox {
 
     /// Creates an empty demo page; the header is filled later by [#setPage(ControlPage, Consumer)].
     public DemoPage() {
-        getStyleClass().addAll("page", "demo-page");
+        getStyleClass().add("page");
         this.category.getStyleClass().add("page-category");
         this.title.getStyleClass().add("page-title");
         this.description.getStyleClass().add("page-description");
@@ -30,7 +30,6 @@ public final class DemoPage extends VBox {
         this.docsLink.getStyleClass().add("docs-link");
 
         final var header = new VBox(4, this.category, this.title, this.description, this.docsLink);
-        header.getStyleClass().add("page-header");
         getChildren().add(header);
     }
 

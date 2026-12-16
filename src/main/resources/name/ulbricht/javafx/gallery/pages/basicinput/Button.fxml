@@ -28,8 +28,8 @@
              description="A default button is fired by ENTER, a cancel button by ESC – as long as the focus is in the same scene.">
         <VBox spacing="12">
             <HBox spacing="8">
-                <Button fx:id="defaultButton" text="OK" defaultButton="true" onAction="#onDefaultOrCancel"/>
-                <Button fx:id="cancelButton" text="Cancel" cancelButton="true" onAction="#onDefaultOrCancel"/>
+                <Button text="OK" defaultButton="true" onAction="#onDefaultOrCancel"/>
+                <Button text="Cancel" cancelButton="true" onAction="#onDefaultOrCancel"/>
             </HBox>
             <Label fx:id="defaultOutput" styleClass="example-output" text="Press ENTER or ESC."/>
         </VBox>

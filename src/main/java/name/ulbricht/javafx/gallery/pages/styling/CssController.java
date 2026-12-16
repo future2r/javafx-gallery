@@ -1,5 +1,8 @@
 package name.ulbricht.javafx.gallery.pages.styling;
 
+import name.ulbricht.javafx.gallery.pages.PageSupport;
+import name.ulbricht.javafx.gallery.shell.Disposable;
+import name.ulbricht.javafx.gallery.theme.ThemeManager;
 import javafx.css.PseudoClass;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
@@ -11,18 +14,18 @@ import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
+import javafx.util.Subscription;
 
 import java.nio.charset.StandardCharsets;
 import java.util.Base64;
 import java.util.LinkedHashMap;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.regex.Pattern;
 
 /// Demo page for CSS styling: inline styles, style classes from a `data:` URL stylesheet, a custom
 /// [PseudoClass] and looked-up colors.
-public class CssController {
+public class CssController implements Disposable {
 
     private static final Map<String, String> INLINE_PRESETS = new LinkedHashMap<>();
 
@@ -85,8 +88,11 @@ public class CssController {
     private static final PseudoClass INVALID = PseudoClass.getPseudoClass("invalid");
     private static final Pattern EMAIL = Pattern.compile("[^@\\s]+@[^@\\s]+\\.[^@\\s]{2,}");
 
-    private static final Color MODENA_BASE = Color.web("#ececec");
-    private static final Color MODENA_ACCENT = Color.web("#0096c9");
+    /// The values of `-fx-base` and `-fx-accent` in Modena and in `dark.css`.
+    private static final Color LIGHT_BASE = Color.web("#ececec");
+    private static final Color LIGHT_ACCENT = Color.web("#0096c9");
+    private static final Color DARK_BASE = Color.web("#3a3b3f");
+    private static final Color DARK_ACCENT = Color.web("#3f8fdc");
 
     @FXML
     private Button inlineTarget;
@@ -131,6 +137,10 @@ public class CssController {
     private ColorPicker baseColor;
     @FXML
     private ColorPicker accentColor;
+
+    private String baseStyle = "";
+    private String accentStyle = "";
+    private Subscription themeSubscription;
 
     /// Creates the controller; called by the FXML loader.
     public CssController() {
@@ -228,35 +238,48 @@ public class CssController {
     // --- Example 4 -----------------------------------------------------------------------------------------
 
     private void initLookedUpColors() {
-        resetPickers();
-        this.baseColor.setOnAction(_ -> applyLookedUpColors());
-        this.accentColor.setOnAction(_ -> applyLookedUpColors());
+        this.themeSubscription = ThemeManager.get().darkProperty().subscribe(this::showThemeColors);
+        this.baseColor.setOnAction(_ -> {
+            // dark.css fixes the color of check marks, so it must follow the base color here
+            this.baseStyle = "-fx-base: " + PageSupport.toWeb(this.baseColor.getValue())
+                    + "; -fx-mark-color: ladder(-fx-base, #ececec 49%, #333333 50%); ";
+            applyLookedUpColors();
+        });
+        this.accentColor.setOnAction(_ -> {
+            final var accent = PageSupport.toWeb(this.accentColor.getValue());
+            this.accentStyle = "-fx-accent: " + accent + "; -fx-focus-color: " + accent + ";";
+            applyLookedUpColors();
+        });
         this.lookedUpOutput.setText("Pick a color to override the looked-up colors of the container.");
     }
 
-    private void resetPickers() {
-        this.baseColor.setValue(MODENA_BASE);
-        this.accentColor.setValue(MODENA_ACCENT);
+    /// Shows the colors of the theme in the pickers whose color is not overridden.
+    private void showThemeColors(final boolean dark) {
+        if (this.baseStyle.isEmpty()) {
+            this.baseColor.setValue(dark ? DARK_BASE : LIGHT_BASE);
+        }
+        if (this.accentStyle.isEmpty()) {
+            this.accentColor.setValue(dark ? DARK_ACCENT : LIGHT_ACCENT);
+        }
     }
 
     private void applyLookedUpColors() {
-        final var style = "-fx-base: " + web(this.baseColor.getValue())
-                + "; -fx-accent: " + web(this.accentColor.getValue())
-                + "; -fx-focus-color: " + web(this.accentColor.getValue()) + ";";
+        final var style = (this.baseStyle + this.accentStyle).strip();
         this.lookedUpContainer.setStyle(style);
         this.lookedUpOutput.setText("container.setStyle(\"" + style + "\")");
     }
 
     @FXML
     private void onResetLookedUp() {
-        resetPickers();
+        this.baseStyle = "";
+        this.accentStyle = "";
+        showThemeColors(ThemeManager.get().isDark());
         this.lookedUpContainer.setStyle("");
         this.lookedUpOutput.setText("container.setStyle(\"\") – the theme's colors apply again.");
     }
 
-    private static String web(final Color color) {
-        return String.format(Locale.ROOT, "#%02x%02x%02x",
-                Math.round(color.getRed() * 255), Math.round(color.getGreen() * 255),
-                Math.round(color.getBlue() * 255));
+    @Override
+    public void dispose() {
+        this.themeSubscription.unsubscribe();
     }
 }

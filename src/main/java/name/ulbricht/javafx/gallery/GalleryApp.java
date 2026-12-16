@@ -115,7 +115,7 @@ public class GalleryApp extends Application {
             this.stage.setMaximized(bounds.maximized());
         }
         this.normalBounds = currentBounds();
-        // remember the bounds of the non-maximized window, so that they survive a maximized session
+        // remember the bounds of the non-maximized window, so that they survive a maximized or full screen session
         final Runnable track = () -> {
             if (!this.stage.isMaximized() && !this.stage.isIconified() && !this.stage.isFullScreen()) {
                 this.normalBounds = currentBounds();
@@ -128,7 +128,7 @@ public class GalleryApp extends Application {
     }
 
     private void storeBounds() {
-        final var bounds = this.stage.isMaximized() ? this.normalBounds : currentBounds();
+        final var bounds = this.normalBounds;
         if (bounds != null) {
             this.settings.setWindowBounds(new AppSettings.WindowBounds(bounds.x(), bounds.y(), bounds.width(),
                     bounds.height(), this.stage.isMaximized()));

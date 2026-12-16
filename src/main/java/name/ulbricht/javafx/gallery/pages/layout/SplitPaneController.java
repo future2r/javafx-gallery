@@ -1,5 +1,6 @@
 package name.ulbricht.javafx.gallery.pages.layout;
 
+import name.ulbricht.javafx.gallery.pages.PageSupport;
 import javafx.beans.binding.Bindings;
 import javafx.collections.ListChangeListener;
 import javafx.fxml.FXML;
@@ -18,8 +19,6 @@ import java.util.stream.Collectors;
 
 /// Controller of the SplitPane demo page: orientation, divider positions and nested split panes.
 public class SplitPaneController {
-
-    private static final String[] ALT_CLASSES = {"", "alt-1", "alt-2", "alt-3"};
 
     @FXML
     private SplitPane split;
@@ -55,11 +54,10 @@ public class SplitPaneController {
         this.split.orientationProperty().bind(this.orientation.valueProperty());
         this.position.valueProperty().bindBidirectional(this.split.getDividers().getFirst().positionProperty());
         this.positionLabel.textProperty()
-                .bind(Bindings.format("Divider position: %.2f", this.position.valueProperty()));
+                .bind(Bindings.format(Locale.ROOT, "Divider position: %.2f", this.position.valueProperty()));
         this.resizableWithParent.selectedProperty().subscribe((_, resizable) ->
                 SplitPane.setResizableWithParent(this.firstSide, resizable));
 
-        onResetDividers();
         this.outerSplit.getDividers().forEach(this::watchDivider);
         this.innerSplit.getDividers().forEach(this::watchDivider);
         this.outerSplit.getDividers().addListener((ListChangeListener<SplitPane.Divider>) change -> {
@@ -116,12 +114,7 @@ public class SplitPaneController {
             return;
         }
         this.addedPanes++;
-        final var label = new Label("Pane " + this.addedPanes);
-        label.getStyleClass().add("demo-box");
-        final var alt = ALT_CLASSES[this.addedPanes % ALT_CLASSES.length];
-        if (!alt.isEmpty()) {
-            label.getStyleClass().add(alt);
-        }
+        final var label = PageSupport.demoBox("Pane " + this.addedPanes, this.addedPanes);
         label.setMinWidth(40);
         label.setMaxSize(Double.MAX_VALUE, Double.MAX_VALUE);
         this.outerSplit.getItems().add(label);

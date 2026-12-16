@@ -30,7 +30,6 @@ public final class Tile extends Button {
         descriptionText.setWrappingWidth(CONTENT_WIDTH);
 
         final var content = new VBox(8, icon, titleLabel, descriptionText);
-        content.getStyleClass().add("tile-content");
         content.setPrefWidth(CONTENT_WIDTH);
 
         getStyleClass().setAll("tile");

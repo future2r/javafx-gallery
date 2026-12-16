@@ -8,9 +8,6 @@ import javafx.scene.Scene;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
 
-import javax.imageio.ImageIO;
-import java.awt.image.BufferedImage;
-import java.nio.file.Files;
 import java.nio.file.Path;
 
 /// Renders the picture at the top of `README.md` without opening a window:
@@ -41,17 +38,6 @@ class ReadmeScreenshotTest {
             navigator.disposeCurrent();
             return snapshot;
         });
-
-        final var width = (int) image.getWidth();
-        final var height = (int) image.getHeight();
-        final var buffered = new BufferedImage(width, height, BufferedImage.TYPE_INT_RGB);
-        final var reader = image.getPixelReader();
-        for (var y = 0; y < height; y++) {
-            for (var x = 0; x < width; x++) {
-                buffered.setRGB(x, y, reader.getArgb(x, y));
-            }
-        }
-        Files.createDirectories(file.getParent());
-        ImageIO.write(buffered, "png", file.toFile());
+        PngFiles.write(image, file);
     }
 }

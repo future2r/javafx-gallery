@@ -52,7 +52,7 @@
              description="The viewport is a Rectangle2D in image coordinates. Only this part of the image is displayed – handy for sprite sheets and zooming.">
         <HBox spacing="24">
             <VBox spacing="6">
-                <Pane fx:id="thumbnailPane">
+                <Pane>
                     <ImageView fx:id="thumbnailView" fitWidth="240" preserveRatio="true"/>
                     <Rectangle fx:id="viewportMarker" fill="transparent" stroke="white" strokeWidth="2"/>
                 </Pane>

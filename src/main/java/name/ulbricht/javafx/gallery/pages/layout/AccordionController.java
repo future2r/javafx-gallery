@@ -53,9 +53,12 @@ public class AccordionController {
         this.mailList.getItems().setAll("Inbox (3)", "Drafts", "Sent", "Junk", "Archive");
         this.calendarList.getItems().setAll("Today", "This week", "This month", "Birthdays", "Holidays");
         this.contactsList.getItems().setAll("Ada Lovelace", "Alan Turing", "Grace Hopper", "Linus Torvalds");
-        for (final var list : List.of(this.mailList, this.calendarList, this.contactsList)) {
+        final var lists = List.of(this.mailList, this.calendarList, this.contactsList);
+        for (final var list : lists) {
             list.getSelectionModel().selectedItemProperty().subscribe((_, item) -> {
                 if (item != null) {
+                    lists.stream().filter(other -> other != list)
+                            .forEach(other -> other.getSelectionModel().clearSelection());
                     this.sidebarOutput.setText("Selected: " + item);
                 }
             });

@@ -37,7 +37,7 @@ public class HomeController {
                     category.getDescription() + " (" + count + ")",
                     () -> this.navigator.navigate(new Destination.CategoryOverview(category))));
         }
-        for (final var page : GalleryCatalog.search("")) {
+        for (final var page : GalleryCatalog.allByTitle()) {
             this.controlTiles.getChildren().add(CategoryController.pageTile(this.navigator, page));
         }
     }

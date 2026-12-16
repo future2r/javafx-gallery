@@ -1,5 +1,6 @@
 package name.ulbricht.javafx.gallery.pages.layout;
 
+import name.ulbricht.javafx.gallery.pages.PageSupport;
 import javafx.beans.binding.Bindings;
 import javafx.fxml.FXML;
 import javafx.geometry.Orientation;
@@ -17,7 +18,6 @@ import java.util.Objects;
 /// Controller of the FlowPane demo page: wrapping, orientation, gaps, alignment and a tag list.
 public class FlowPaneController {
 
-    private static final String[] ALT_CLASSES = {"", "alt-1", "alt-2", "alt-3"};
     private static final String[] WORDS = {
         "JavaFX", "Layout", "FlowPane", "wraps", "its", "children", "like", "words", "in", "a", "paragraph",
         "when", "space", "runs", "out"};
@@ -51,7 +51,7 @@ public class FlowPaneController {
     @FXML
     private void initialize() {
         for (var i = 0; i < WORDS.length; i++) {
-            this.flow.getChildren().add(box(WORDS[i], i));
+            this.flow.getChildren().add(PageSupport.demoBox(WORDS[i], i));
         }
         this.orientation.getItems().setAll(Orientation.values());
         this.orientation.setValue(Orientation.HORIZONTAL);
@@ -72,16 +72,6 @@ public class FlowPaneController {
         updateTagOutput();
     }
 
-    private static Label box(final String text, final int index) {
-        final var label = new Label(text);
-        label.getStyleClass().add("demo-box");
-        final var alt = ALT_CLASSES[index % ALT_CLASSES.length];
-        if (!alt.isEmpty()) {
-            label.getStyleClass().add(alt);
-        }
-        return label;
-    }
-
     @FXML
     private void onAddTag() {
         final var text = Objects.requireNonNullElse(this.tagField.getText(), "").trim();
@@ -93,7 +83,7 @@ public class FlowPaneController {
     }
 
     private void addTag(final String text) {
-        final var tag = box(text + "  ×", this.tags.getChildren().size());
+        final var tag = PageSupport.demoBox(text + "  ×", this.tags.getChildren().size());
         tag.setCursor(Cursor.HAND);
         tag.setTooltip(new Tooltip("Click to remove"));
         tag.setOnMouseClicked(_ -> {

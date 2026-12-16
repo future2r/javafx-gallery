@@ -8,7 +8,7 @@
 
 <VBox xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
       fx:controller="name.ulbricht.javafx.gallery.shell.CategoryController"
-      styleClass="page, category-page">
+      styleClass="page">
     <VBox spacing="6">
         <HBox spacing="12" alignment="CENTER_LEFT">
             <StackPane fx:id="iconHolder"/>

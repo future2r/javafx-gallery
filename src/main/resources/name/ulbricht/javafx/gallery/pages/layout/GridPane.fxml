@@ -60,7 +60,7 @@
 
     <Example title="A form layout"
              description="A typical use of GridPane: labels in the first column, input controls in a second column that grows with the available width.">
-        <GridPane fx:id="formGrid" hgap="10" vgap="10" prefWidth="460" maxWidth="-Infinity">
+        <GridPane hgap="10" vgap="10" prefWidth="460" maxWidth="-Infinity">
             <columnConstraints>
                 <ColumnConstraints fx:id="labelColumn" minWidth="90" halignment="RIGHT"/>
                 <ColumnConstraints hgrow="ALWAYS"/>

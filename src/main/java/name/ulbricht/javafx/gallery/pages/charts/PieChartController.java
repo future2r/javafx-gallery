@@ -153,7 +153,6 @@ public class PieChartController {
             this.budgetOutput.setText("No slice selected.");
             return;
         }
-        bindSlice(null);
         this.sliceSelector.setValue(null);
         this.budgetChart.getData().remove(slice);
         if (!this.budgetChart.getData().isEmpty()) {

@@ -9,7 +9,7 @@
 
 <VBox xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
       fx:controller="name.ulbricht.javafx.gallery.shell.SettingsController"
-      styleClass="page, settings-page">
+      styleClass="page">
     <fx:define>
         <ToggleGroup fx:id="themeGroup"/>
     </fx:define>

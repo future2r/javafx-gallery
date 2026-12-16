@@ -1,5 +1,6 @@
 package name.ulbricht.javafx.gallery.pages.navigation;
 
+import name.ulbricht.javafx.gallery.pages.PageSupport;
 import name.ulbricht.javafx.gallery.pages.data.SampleData;
 import name.ulbricht.javafx.gallery.shell.Disposable;
 import javafx.animation.Animation;
@@ -30,7 +31,6 @@ import java.util.List;
 /// flip view.
 public class PaginationController implements Disposable {
 
-    private static final List<String> ALT_CLASSES = List.of("", "alt-1", "alt-2", "alt-3");
     private static final List<String> SLIDE_TITLES = List.of("Sunrise", "Ocean", "Forest", "Desert", "Night sky");
     private static final List<String[]> SLIDE_COLORS = List.of(
             new String[]{"#f7b267", "#f25c54"}, new String[]{"#4facfe", "#00f2fe"}, new String[]{"#43e97b", "#38a169"},
@@ -98,12 +98,7 @@ public class PaginationController implements Disposable {
     }
 
     private static Node createBasicPage(final int index) {
-        final var box = new Label("Page " + (index + 1));
-        box.getStyleClass().add("demo-box");
-        final var alt = ALT_CLASSES.get(index % ALT_CLASSES.size());
-        if (!alt.isEmpty()) {
-            box.getStyleClass().add(alt);
-        }
+        final var box = PageSupport.demoBox("Page " + (index + 1), index);
         box.setPrefSize(260, 140);
         box.setStyle("-fx-font-size: 22px;");
         final var page = new StackPane(box);

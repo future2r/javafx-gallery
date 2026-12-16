@@ -1,5 +1,6 @@
 package name.ulbricht.javafx.gallery.pages.layout;
 
+import name.ulbricht.javafx.gallery.pages.PageSupport;
 import javafx.beans.binding.Bindings;
 import javafx.fxml.FXML;
 import javafx.geometry.VPos;
@@ -17,6 +18,8 @@ import javafx.scene.shape.Rectangle;
 import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
 import javafx.scene.text.Text;
+
+import java.util.Locale;
 
 /// Controller of the ScrollPane demo page: scroll bar policies, panning, fitting and zoomed content.
 public class ScrollPaneController {
@@ -57,7 +60,7 @@ public class ScrollPaneController {
             tile.setPrefSize(64, 48);
             tile.setStyle("-fx-alignment: center; -fx-text-fill: white; -fx-font-weight: bold;"
                     + " -fx-background-radius: 4;"
-                    + " -fx-background-color: " + toWeb(color) + ";");
+                    + " -fx-background-color: " + PageSupport.toWeb(color) + ";");
             this.scrollContent.getChildren().add(tile);
         }
         this.hbarPolicy.getItems().setAll(ScrollPane.ScrollBarPolicy.values());
@@ -69,7 +72,7 @@ public class ScrollPaneController {
         this.scrollPane.pannableProperty().bind(this.pannable.selectedProperty());
         this.scrollPane.fitToWidthProperty().bind(this.fitToWidth.selectedProperty());
         this.scrollPane.fitToHeightProperty().bind(this.fitToHeight.selectedProperty());
-        this.scrollOutput.textProperty().bind(Bindings.format("hvalue: %.2f   vvalue: %.2f",
+        this.scrollOutput.textProperty().bind(Bindings.format(Locale.ROOT, "hvalue: %.2f   vvalue: %.2f",
                 this.scrollPane.hvalueProperty(), this.scrollPane.vvalueProperty()));
 
         final var content = new Group(createDrawing());
@@ -77,11 +80,6 @@ public class ScrollPaneController {
         content.scaleYProperty().bind(this.zoom.valueProperty());
         this.zoomPane.setContent(new Group(content));
         this.zoomLabel.textProperty().bind(Bindings.format("Zoom: %.0f %%", this.zoom.valueProperty().multiply(100)));
-    }
-
-    private static String toWeb(final Color color) {
-        return String.format("#%02x%02x%02x", Math.round(color.getRed() * 255), Math.round(color.getGreen() * 255),
-                Math.round(color.getBlue() * 255));
     }
 
     private static StackPane createDrawing() {

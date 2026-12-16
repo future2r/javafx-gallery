@@ -25,5 +25,4 @@ module name.ulbricht.javafx.gallery {
     opens name.ulbricht.javafx.gallery.pages.charts to javafx.fxml;
     opens name.ulbricht.javafx.gallery.pages.shapes to javafx.fxml;
     opens name.ulbricht.javafx.gallery.pages.styling to javafx.fxml;
-    opens name.ulbricht.javafx.gallery.pages.data to javafx.fxml, javafx.base;
 }

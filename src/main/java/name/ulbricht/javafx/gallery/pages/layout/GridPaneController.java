@@ -1,5 +1,6 @@
 package name.ulbricht.javafx.gallery.pages.layout;
 
+import name.ulbricht.javafx.gallery.pages.PageSupport;
 import javafx.beans.binding.Bindings;
 import javafx.fxml.FXML;
 import javafx.geometry.HPos;
@@ -17,8 +18,6 @@ import java.util.List;
 
 /// Controller of the GridPane demo page: spans, gaps, constraints, a form layout and runtime children.
 public class GridPaneController {
-
-    private static final String[] ALT_CLASSES = {"", "alt-1", "alt-2", "alt-3"};
 
     @FXML
     private GridPane spanGrid;
@@ -85,12 +84,7 @@ public class GridPaneController {
             return;
         }
         final var index = this.cells.size();
-        final var label = new Label("Item " + (index + 1));
-        label.getStyleClass().add("demo-box");
-        final var alt = ALT_CLASSES[index % ALT_CLASSES.length];
-        if (!alt.isEmpty()) {
-            label.getStyleClass().add(alt);
-        }
+        final var label = PageSupport.demoBox("Item " + (index + 1), index);
         label.setMaxWidth(Double.MAX_VALUE);
         this.cells.add(label);
         relayoutCells();

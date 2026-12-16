@@ -28,7 +28,7 @@
     <Example title="Restricting selectable dates with a day cell factory"
              description="A custom DateCell disables dates in the past and – optionally – weekends.">
         <VBox spacing="12">
-            <DatePicker fx:id="restrictedPicker" promptText="Book an appointment"/>
+            <DatePicker fx:id="restrictedPicker" editable="false" promptText="Book an appointment"/>
             <Label fx:id="restrictedOutput" styleClass="example-output"/>
         </VBox>
         <options>

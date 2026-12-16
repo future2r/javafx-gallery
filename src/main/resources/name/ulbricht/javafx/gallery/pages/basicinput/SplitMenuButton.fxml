@@ -35,7 +35,7 @@
     <Example title="A SplitMenuButton with a default command"
              description="Clicking the main part fires the button's onAction, the menu offers related commands.">
         <VBox spacing="12">
-            <SplitMenuButton fx:id="saveButton" text="Save" onAction="#onSave">
+            <SplitMenuButton text="Save" onAction="#onSave">
                 <items>
                     <MenuItem text="Save as…" onAction="#onSaveItem"/>
                     <MenuItem text="Save a copy…" onAction="#onSaveItem"/>

@@ -32,11 +32,6 @@ public class TextInputDialogController {
     }
 
     @FXML
-    private void initialize() {
-        // nothing to prepare – the dialogs are created on demand
-    }
-
-    @FXML
     private void onAskName(final ActionEvent event) {
         final var dialog = createDialog(this.defaultValue.getText(), event);
         dialog.setTitle("Your name");

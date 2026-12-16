@@ -70,7 +70,7 @@ Render every page as PNG, in the light and in the dark theme: `./mvnw test -Dgal
 | Shortcut | Action |
 |---|---|
 | `Ctrl+F` or `Ctrl+E` | Focus the search field |
-| `Enter` in the search field | Open the first matching page |
+| `Enter` in the search field | Open the first matching page of the tree |
 | `Esc` in the search field | Clear the search |
 | `Alt+Left` or mouse back button | Go back |
 
@@ -86,7 +86,7 @@ src/main/java/name/ulbricht/javafx/gallery/
 ├── shell/                main window, navigation, home/category/settings pages, DemoPage and Example
 ├── theme/                light/dark/system theme handling
 ├── settings/             persisted user settings
-└── pages/<category>/     one controller per demo page, plus sample data in pages/data
+└── pages/<category>/     one controller per demo page, plus PageSupport and the sample data in pages/data
 
 src/main/resources/name/ulbricht/javafx/gallery/
 ├── shell/                FXML of the main window and the overview pages
@@ -137,10 +137,12 @@ The smoke test loads every page of the catalog, so a new page is tested automati
 ## Tests
 
 `PageSmokeTest` loads every page with its controller and stylesheets, checks the catalog, and navigates through the
-overview pages in every theme. `PageInteractionTest` changes options on a few pages (CheckBox, TextField, TextArea,
-PasswordField, DatePicker, SplitPane) and checks that the examples react exactly once. It also checks that the
-WebView page shows its sample page. `AppIconsTest` checks the generated icons (all window icon sizes and the `.ico`,
-`.png` and `.icns` for jpackage).
+overview pages in every theme. `PageInteractionTest` changes options on selected pages and checks how the examples
+react. It also checks that the WebView page shows its sample page. `ShellTest` covers the main window (search,
+navigation tree, history), `GalleryAppTest` restoring the window and the last page and the keyboard shortcuts,
+`ThemeManagerTest` the themes of scenes and dialogs, `GalleryCatalogTest` searching and sorting the catalog and the
+documentation links, `DestinationTest` and `AppSettingsTest` the stored settings. `AppIconsTest` checks the
+generated icons (all window icon sizes and the `.ico`, `.png` and `.icns` for jpackage).
 
 No test needs a display or opens a window: JavaFX runs on its headless platform. With `-Dgallery.snapshots=<directory>`
 the smoke test also renders every page to PNG files, in the light and in the dark theme.
