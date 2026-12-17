@@ -12,6 +12,7 @@ import javafx.scene.media.MediaPlayer;
 import javafx.scene.media.MediaPlayer.Status;
 import javafx.scene.media.MediaView;
 import javafx.util.Duration;
+import javafx.util.Subscription;
 
 import java.util.Locale;
 import java.util.Objects;
@@ -23,6 +24,9 @@ public class MediaViewController implements Disposable {
 
     /// The silent audio track is needed: without one, JavaFX often rejects the video or ends it at once.
     private static final String VIDEO = "/name/ulbricht/javafx/gallery/media/example.mp4";
+    /// How often the video is loaded before its error is shown: on Windows, JavaFX now and then rejects a valid video
+    /// (`ERROR_MEDIA_INVALID`), but accepts it with another player.
+    private static final int MAX_ATTEMPTS = 10;
 
     @FXML
     private MediaView mediaView;
@@ -65,6 +69,8 @@ public class MediaViewController implements Disposable {
     private Label cycleLabel;
 
     private MediaPlayer player;
+    private Subscription playerSubscription = Subscription.EMPTY;
+    private int attempts;
     private boolean updatingSlider;
     private int finishedCycles;
 
@@ -76,7 +82,6 @@ public class MediaViewController implements Disposable {
     private void initialize() {
         this.mediaView.setFitHeight(270);
         this.mediaView.preserveRatioProperty().bind(this.preserveRatioCheck.selectedProperty());
-        this.mediaView.setOnError(event -> showError(event.getMediaError()));
         this.placeholder.managedProperty().bind(this.placeholder.visibleProperty());
 
         this.volumeLabel.textProperty()
@@ -118,6 +123,7 @@ public class MediaViewController implements Disposable {
     }
 
     private void createPlayer() {
+        this.attempts++;
         final Media media;
         try {
             media = new Media(Objects.requireNonNull(MediaViewController.class.getResource(VIDEO)).toExternalForm());
@@ -127,8 +133,8 @@ public class MediaViewController implements Disposable {
             return;
         }
         final var newPlayer = this.player;
-        media.setOnError(() -> showError(media.getError()));
-        newPlayer.setOnError(() -> showError(newPlayer.getError()));
+        media.setOnError(() -> onError(newPlayer, media.getError()));
+        newPlayer.setOnError(() -> onError(newPlayer, newPlayer.getError()));
 
         this.player.volumeProperty().bind(this.volumeSlider.valueProperty());
         this.player.muteProperty().bind(this.muteToggle.selectedProperty());
@@ -147,17 +153,18 @@ public class MediaViewController implements Disposable {
             updateTime(newPlayer.getCurrentTime());
             this.mediaOutput.setText("Loaded " + media.getSource());
         });
-        this.player.statusProperty().subscribe((_, newStatus) -> {
+        final var status = this.player.statusProperty().subscribe((_, newStatus) -> {
             this.playButton.setText(newStatus == Status.PLAYING ? "Pause" : "Play");
             // a stopped player ignores seek()
             this.seekSlider.setDisable(newStatus == Status.STOPPED || newStatus == Status.HALTED);
         });
         // the status is null until the player is ready
         this.statusLabel.textProperty().bind(this.player.statusProperty().orElse(Status.UNKNOWN)
-                .map(status -> "Status: " + status));
-        this.player.currentTimeProperty().subscribe((_, newTime) -> updateTime(newTime));
-        this.player.bufferProgressTimeProperty().subscribe((_, newTime) ->
+                .map(value -> "Status: " + value));
+        final var time = this.player.currentTimeProperty().subscribe((_, newTime) -> updateTime(newTime));
+        final var buffer = this.player.bufferProgressTimeProperty().subscribe((_, newTime) ->
                 this.bufferLabel.setText("Buffered: " + format(newTime)));
+        this.playerSubscription = Subscription.combine(status, time, buffer);
         // also called at the end of every cycle of a loop
         this.player.setOnEndOfMedia(() -> {
             this.finishedCycles++;
@@ -168,6 +175,20 @@ public class MediaViewController implements Disposable {
         });
 
         this.mediaView.setMediaPlayer(this.player);
+    }
+
+    /// Loads the video again with a new player if it was never ready, and shows the error after the last attempt.
+    private void onError(final MediaPlayer failed, final Throwable error) {
+        if (failed != this.player) {
+            // the medium and its player report the same error, and the player was replaced already
+            return;
+        }
+        if (this.playButton.isDisabled() && this.attempts < MAX_ATTEMPTS) {
+            dispose();
+            createPlayer();
+        } else {
+            showError(error);
+        }
     }
 
     private void updateTime(final Duration currentTime) {
@@ -204,6 +225,7 @@ public class MediaViewController implements Disposable {
     @Override
     public void dispose() {
         if (this.player != null) {
+            this.playerSubscription.unsubscribe();
             this.statusLabel.textProperty().unbind();
             this.player.volumeProperty().unbind();
             this.player.muteProperty().unbind();

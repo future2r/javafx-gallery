@@ -79,7 +79,9 @@ import java.util.function.Predicate;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
@@ -454,6 +456,36 @@ class PageInteractionTest {
             final var player = this.<MediaView>node("mediaView").getMediaPlayer();
             assertEquals(player == null ? "Status: (no player yet)" : "Status: UNKNOWN",
                     this.<Label>node("statusLabel").getText());
+            return null;
+        });
+    }
+
+    /// Reports errors itself, since JavaFX rejects the video only now and then.
+    @Test
+    void mediaViewLoadsTheVideoAgainAfterAnError() throws Exception {
+        loadMediaView();
+        disposePage();
+        FxThread.call(() -> {
+            load("media-view");
+            final var view = this.<MediaView>node("mediaView");
+            final var output = this.<Label>node("mediaOutput");
+            final var first = view.getMediaPlayer();
+            first.getOnError().run();
+            final var second = view.getMediaPlayer();
+            assertNotSame(first, second);
+            assertEquals("", output.getText());
+            assertTrue(node("seekSlider").isDisabled());
+            first.getOnError().run();
+            assertSame(second, view.getMediaPlayer(), "A replaced player must not count again");
+
+            for (var attempt = 2; attempt < 10; attempt++) {
+                view.getMediaPlayer().getOnError().run();
+                assertEquals("", output.getText());
+            }
+            final var last = view.getMediaPlayer();
+            last.getOnError().run();
+            assertSame(last, view.getMediaPlayer());
+            assertTrue(output.getText().startsWith("Media error: "), output.getText());
             return null;
         });
     }
