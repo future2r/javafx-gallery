@@ -201,3 +201,8 @@ because of the code or the configuration, fix it and release the next version in
 ## License
 
 [MIT License](LICENSE)
+
+The sample video `example.mp4` is an excerpt of [Big Buck Bunny](http://bbb3d.renderfarming.net), © 2008 Blender
+Foundation, Sunflower version by Janus Bager Kristensen, licensed under
+[CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). It was shortened and scaled down, and its sound was replaced by
+a scale with one note per second.

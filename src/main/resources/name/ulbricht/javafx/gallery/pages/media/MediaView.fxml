@@ -16,7 +16,7 @@
           fx:controller="name.ulbricht.javafx.gallery.pages.media.MediaViewController">
 
     <Example title="Play a video"
-             description="A MediaView displays the video of a MediaPlayer, which in turn plays a Media. The player is prepared when the page opens and disposed when you leave the page. The sample video has no sound, so volume and mute have no audible effect.">
+             description="A MediaView displays the video of a MediaPlayer, which in turn plays a Media. The player is prepared when the page opens and disposed when you leave the page. The sample is an excerpt of Big Buck Bunny (© Blender Foundation, CC BY 3.0); its sound was replaced by a scale with one note per second.">
         <VBox spacing="10" maxWidth="480">
             <StackPane minHeight="270" prefWidth="480" prefHeight="270" styleClass="demo-area">
                 <MediaView fx:id="mediaView" fitWidth="480" preserveRatio="true"/>

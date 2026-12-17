@@ -22,7 +22,7 @@ import java.util.Objects;
 /// disposed when the page is left.
 public class MediaViewController implements Disposable {
 
-    /// The silent audio track is needed: without one, JavaFX often rejects the video or ends it at once.
+    /// The audio track is needed: without one, JavaFX often rejects the video or ends it at once.
     private static final String VIDEO = "/name/ulbricht/javafx/gallery/media/example.mp4";
     /// How often the video is loaded before its error is shown: on Windows, JavaFX now and then rejects a valid video
     /// (`ERROR_MEDIA_INVALID`), but accepts it with another player.

@@ -490,7 +490,6 @@ class PageInteractionTest {
         });
     }
 
-    /// The video has no sound, so the test plays none.
     @Test
     void mediaViewSeeksAndStops() throws Exception {
         loadMediaView();
@@ -892,8 +891,9 @@ class PageInteractionTest {
         assertEquals(prefix + (before + 1), label.getText());
     }
 
-    /// Loads the MediaView page and waits until its player is ready. The media library of JavaFX sometimes rejects the
-    /// valid video (`ERROR_MEDIA_INVALID`), with any player; the page is then loaded again.
+    /// Loads the MediaView page, waits until its player is ready and mutes it, so that no test is heard. The media
+    /// library of JavaFX sometimes rejects the valid video (`ERROR_MEDIA_INVALID`), with any player; the page is then
+    /// loaded again.
     ///
     /// Skips the test if JavaFX cannot create any player, as on the Linux machines of GitHub; on Windows it must.
     private void loadMediaView() throws Exception {
@@ -904,6 +904,11 @@ class PageInteractionTest {
             });
             final var output = loading.get(30, TimeUnit.SECONDS);
             if (output.startsWith("Loaded ")) {
+                FxThread.call(() -> {
+                    this.<ToggleButton>node("muteToggle").setSelected(true);
+                    assertTrue(this.<MediaView>node("mediaView").getMediaPlayer().isMute());
+                    return null;
+                });
                 return;
             }
             assumeTrue(System.getProperty("os.name").startsWith("Windows")
