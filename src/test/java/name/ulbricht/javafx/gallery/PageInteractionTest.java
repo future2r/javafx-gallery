@@ -84,6 +84,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assumptions.assumeFalse;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 /// Changes option controls on a few pages and checks how the examples react, with the state that the page shows right
@@ -896,6 +897,7 @@ class PageInteractionTest {
     /// loaded again.
     ///
     /// Skips the test if JavaFX cannot create any player, as on the Linux machines of GitHub; on Windows it must.
+    /// Skips it also if the system has no decoder for the sound (AAC), as Windows Server on the machines of GitHub.
     private void loadMediaView() throws Exception {
         for (var attempt = 1; true; attempt++) {
             final var loading = FxThread.call(() -> {
@@ -913,6 +915,7 @@ class PageInteractionTest {
             }
             assumeTrue(System.getProperty("os.name").startsWith("Windows")
                     || !output.contains("Could not create player"), output);
+            assumeFalse(output.contains("ERROR_MEDIA_AAC_FORMAT_UNSUPPORTED"), output);
             assertTrue(attempt < 60, output);
             disposePage();
             Thread.sleep(250);
