@@ -1,6 +1,7 @@
 package name.ulbricht.javafx.gallery;
 
 import name.ulbricht.javafx.gallery.settings.AppSettings;
+import name.ulbricht.javafx.gallery.shell.AboutDialog;
 import name.ulbricht.javafx.gallery.shell.AppIcons;
 import name.ulbricht.javafx.gallery.shell.Destination;
 import name.ulbricht.javafx.gallery.shell.Navigator;
@@ -87,6 +88,7 @@ public class GalleryApp extends Application {
                 shellController::focusSearch);
         scene.getAccelerators().put(new KeyCodeCombination(KeyCode.E, KeyCombination.SHORTCUT_DOWN),
                 shellController::focusSearch);
+        scene.getAccelerators().put(new KeyCodeCombination(KeyCode.F1), () -> AboutDialog.create(this.stage).show());
         scene.addEventFilter(MouseEvent.MOUSE_RELEASED, event -> {
             if (event.getButton() == MouseButton.BACK) {
                 this.navigator.goBack();

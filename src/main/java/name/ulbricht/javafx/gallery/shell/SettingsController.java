@@ -10,7 +10,7 @@ import javafx.scene.control.ToggleGroup;
 
 import java.util.Locale;
 
-/// Settings page: theme selection and information about the runtime.
+/// Settings page: theme selection; the About card is `About.fxml` with its own [AboutController].
 public class SettingsController {
 
     @FXML
@@ -23,12 +23,6 @@ public class SettingsController {
     private RadioButton systemTheme;
     @FXML
     private Label systemSchemeLabel;
-    @FXML
-    private Label javaVersion;
-    @FXML
-    private Label javafxVersion;
-    @FXML
-    private Label operatingSystem;
 
     /// Creates the controller; called by the FXML loader.
     public SettingsController() {
@@ -60,10 +54,5 @@ public class SettingsController {
         this.systemSchemeLabel.textProperty().bind(Platform.getPreferences().colorSchemeProperty()
                 .map(scheme -> "The operating system currently uses the " + scheme.name().toLowerCase(Locale.ROOT)
                         + " color scheme."));
-
-        this.javaVersion.setText(System.getProperty("java.vendor") + " " + Runtime.version());
-        this.javafxVersion.setText(System.getProperty("javafx.runtime.version", "unknown"));
-        this.operatingSystem.setText(System.getProperty("os.name") + " " + System.getProperty("os.version")
-                + " (" + System.getProperty("os.arch") + ")");
     }
 }

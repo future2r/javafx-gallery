@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.Separator?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+<!-- About information, shown on the Settings page and in the About dialog (F1). -->
+<VBox xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
+      fx:controller="name.ulbricht.javafx.gallery.shell.AboutController"
+      styleClass="about" spacing="12">
+    <HBox spacing="16" alignment="TOP_LEFT">
+        <ImageView fitWidth="64" fitHeight="64" preserveRatio="true" smooth="true">
+            <Image url="@../icons/app-128.png"/>
+        </ImageView>
+        <VBox spacing="4">
+            <Label text="JavaFX Gallery" styleClass="about-name"/>
+            <Label fx:id="version" styleClass="settings-key"/>
+            <!-- a minimum height of -Infinity is the preferred one: the text wraps instead of being cut off -->
+            <Label text="A showcase of the standard JavaFX controls, inspired by the WinUI Gallery."
+                   wrapText="true" minHeight="-Infinity" prefWidth="340"/>
+        </VBox>
+    </HBox>
+    <Separator/>
+    <GridPane hgap="16" vgap="6">
+        <columnConstraints>
+            <ColumnConstraints minWidth="120"/>
+            <ColumnConstraints/>
+        </columnConstraints>
+        <Label text="Java" GridPane.rowIndex="0" GridPane.columnIndex="0" styleClass="settings-key"/>
+        <Label fx:id="javaVersion" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+        <Label text="JavaFX" GridPane.rowIndex="1" GridPane.columnIndex="0" styleClass="settings-key"/>
+        <Label fx:id="javafxVersion" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+        <Label text="Operating system" GridPane.rowIndex="2" GridPane.columnIndex="0" styleClass="settings-key"/>
+        <Label fx:id="operatingSystem" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+    </GridPane>
+</VBox>

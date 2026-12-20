@@ -3,8 +3,6 @@
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.RadioButton?>
 <?import javafx.scene.control.ToggleGroup?>
-<?import javafx.scene.layout.ColumnConstraints?>
-<?import javafx.scene.layout.GridPane?>
 <?import javafx.scene.layout.VBox?>
 
 <VBox xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
@@ -28,19 +26,10 @@
 
     <VBox styleClass="settings-card" spacing="10">
         <Label text="About" styleClass="example-title"/>
-        <GridPane hgap="16" vgap="6">
-            <columnConstraints>
-                <ColumnConstraints minWidth="120"/>
-                <ColumnConstraints/>
-            </columnConstraints>
-            <Label text="Java" GridPane.rowIndex="0" GridPane.columnIndex="0" styleClass="settings-key"/>
-            <Label fx:id="javaVersion" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
-            <Label text="JavaFX" GridPane.rowIndex="1" GridPane.columnIndex="0" styleClass="settings-key"/>
-            <Label fx:id="javafxVersion" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
-            <Label text="Operating system" GridPane.rowIndex="2" GridPane.columnIndex="0" styleClass="settings-key"/>
-            <Label fx:id="operatingSystem" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
-        </GridPane>
+        <fx:include source="About.fxml"/>
         <Label text="Settings (theme, window position and the last visited page) are stored with java.util.prefs."
                wrapText="true" styleClass="example-description"/>
+        <Label text="Press F1 to show this information in a dialog." wrapText="true"
+               styleClass="example-description"/>
     </VBox>
 </VBox>

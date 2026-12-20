@@ -29,6 +29,8 @@ link to the official API documentation.
 - **Navigation** – a tree with all categories and pages, a search field, a home page and category pages with tiles,
   and a back button with history
 - **Themes** – light, dark (Modena based) or following the operating system setting
+- **About** – application name, version, description and the Java, JavaFX and operating system versions on the
+  settings page and in a dialog (`F1`)
 - **Remembered settings** – theme, window position and size, and the last visited page are stored with
   `java.util.prefs` (node `name/ulbricht/javafx-gallery`)
 
@@ -73,6 +75,7 @@ Render every page as PNG, in the light and in the dark theme: `./mvnw test -Dgal
 | `Enter` in the search field | Open the first matching page of the tree |
 | `Esc` in the search field | Clear the search |
 | `Alt+Left` or mouse back button | Go back |
+| `F1` | Show the About dialog (name, version, Java, JavaFX and operating system) |
 
 ## Project structure
 
@@ -83,7 +86,7 @@ src/main/java/name/ulbricht/javafx/gallery/
 ├── Main.java             entry point, launches GalleryApp
 ├── GalleryApp.java       JavaFX application class
 ├── catalog/              Category, ControlPage and GalleryCatalog – the list of all pages
-├── shell/                main window, navigation, home/category/settings pages, DemoPage and Example
+├── shell/                main window, navigation, home/category/settings pages, About dialog, DemoPage and Example
 ├── theme/                light/dark/system theme handling
 ├── settings/             persisted user settings
 └── pages/<category>/     one controller per demo page, plus PageSupport and the sample data in pages/data
@@ -139,9 +142,10 @@ The smoke test loads every page of the catalog, so a new page is tested automati
 `PageSmokeTest` loads every page with its controller and stylesheets, checks the catalog, and navigates through the
 overview pages in every theme. `PageInteractionTest` changes options on selected pages and checks how the examples
 react. It also checks that the WebView page shows its sample page. `ShellTest` covers the main window (search,
-navigation tree, history), `GalleryAppTest` restoring the window and the last page and the keyboard shortcuts,
-`ThemeManagerTest` the themes of scenes and dialogs, `GalleryCatalogTest` searching and sorting the catalog and the
-documentation links, `DestinationTest` and `AppSettingsTest` the stored settings. `AppIconsTest` checks the
+navigation tree, history), `GalleryAppTest` restoring the window and the last page and the keyboard shortcuts
+(including the About dialog on `F1`), `ThemeManagerTest` the themes of scenes and dialogs, `GalleryCatalogTest`
+searching and sorting the catalog and the documentation links, `DestinationTest` and `AppSettingsTest` the stored
+settings, `AboutTest` the version and operating system texts of the About information. `AppIconsTest` checks the
 generated icons (all window icon sizes and the `.ico`, `.png` and `.icns` for jpackage).
 The tests that play the video are skipped outside Windows if JavaFX cannot create a media player there, and on any
 system without a decoder for its AAC sound, such as Windows Server.

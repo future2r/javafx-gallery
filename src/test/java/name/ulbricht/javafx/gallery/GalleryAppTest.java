@@ -2,15 +2,21 @@ package name.ulbricht.javafx.gallery;
 
 import name.ulbricht.javafx.gallery.settings.AppSettings;
 import name.ulbricht.javafx.gallery.settings.AppSettings.WindowBounds;
+import name.ulbricht.javafx.gallery.shell.AboutDialog;
 import javafx.event.Event;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
+import javafx.scene.control.ButtonType;
+import javafx.scene.control.DialogPane;
 import javafx.scene.control.Label;
+import javafx.scene.image.ImageView;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
 import javafx.scene.input.MouseButton;
 import javafx.scene.input.MouseEvent;
+import javafx.stage.Modality;
 import javafx.stage.Stage;
+import javafx.stage.Window;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -109,6 +115,43 @@ class GalleryAppTest {
             Event.fireEvent(scene.getRoot(), new MouseEvent(MouseEvent.MOUSE_RELEASED, 0, 0, 0, 0, MouseButton.BACK, 1,
                     false, false, false, false, false, false, false, false, false, false, null));
             assertEquals(home, title.getText());
+            return null;
+        });
+        stop();
+    }
+
+    @Test
+    void f1ShowsTheAboutDialog() throws Exception {
+        start();
+        FxThread.call(() -> {
+            final var scene = this.stage.getScene();
+            scene.getRoot().lookup("#navTree").requestFocus();
+            press(scene, KeyCode.F1, false, false);
+
+            final var dialogs = Window.getWindows().stream()
+                    .filter(window -> window instanceof Stage dialogStage
+                            && AboutDialog.TITLE.equals(dialogStage.getTitle()))
+                    .map(Stage.class::cast)
+                    .toList();
+            assertEquals(1, dialogs.size());
+            final var dialogStage = dialogs.getFirst();
+            assertEquals(this.stage, dialogStage.getOwner());
+            assertEquals(Modality.APPLICATION_MODAL, dialogStage.getModality());
+
+            final var pane = (DialogPane) dialogStage.getScene().getRoot();
+            assertEquals(List.of(ButtonType.CLOSE), pane.getButtonTypes());
+            assertEquals("JavaFX Gallery", ((Label) pane.lookup(".about-name")).getText());
+            final var version = ((Label) pane.lookup("#version")).getText();
+            assertTrue(version.startsWith("Version ") || version.equals("Development version"), version);
+            assertTrue(((Label) pane.lookup("#javaVersion")).getText().contains(Runtime.version().toString()));
+            assertFalse(((Label) pane.lookup("#javafxVersion")).getText().isBlank());
+            assertTrue(((Label) pane.lookup("#operatingSystem")).getText()
+                    .startsWith(System.getProperty("os.name") + " "));
+            final var icon = ((ImageView) pane.lookup(".image-view")).getImage();
+            assertTrue(icon != null && !icon.isError() && icon.getWidth() > 0, "About icon not loaded");
+
+            ((Button) pane.lookupButton(ButtonType.CLOSE)).fire();
+            assertFalse(dialogStage.isShowing());
             return null;
         });
         stop();
