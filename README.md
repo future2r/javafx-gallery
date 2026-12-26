@@ -6,9 +6,6 @@ JavaFX's own Modena theme.
 
 ![JavaFX Gallery: the navigation on the left, the LineChart page with a live chart and its options panel on the right](docs/screenshot.png)
 
-Every page demonstrates one control with live examples, an options panel that changes the example on the fly, and a
-link to the official API documentation.
-
 ## Requirements
 
 JDK 27 as `JAVA_HOME` (Maven runs on it) and as a toolchain in `~/.m2/toolchains.xml` (compiling, tests, running and
@@ -50,5 +47,5 @@ next version instead of moving the tag.
 
 The sample video `example.mp4` is an excerpt of [Big Buck Bunny](http://bbb3d.renderfarming.net), © 2008 Blender
 Foundation, Sunflower version by Janus Bager Kristensen, licensed under
-[CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). It was shortened and scaled down, and its sound was replaced by
-a scale with one note per second.
+[CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Shortened, scaled down
+and with another sound.
