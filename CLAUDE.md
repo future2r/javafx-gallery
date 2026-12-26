@@ -1,11 +1,11 @@
 # JavaFX Gallery
 
 Showcase of the standard JavaFX controls (inspired by the WinUI Gallery) with Java 27 and JavaFX 27, including
-FXML, WebView and MediaView. Features, keyboard shortcuts and project structure: `README.md`.
+FXML, WebView and MediaView.
 
 ## Build
 
-- Maven Wrapper (Maven 3.10.3). Maven runs on JDK 27 (`JAVA_HOME`); compiling, tests, `exec:exec`,
+- Maven Wrapper. Maven runs on JDK 27 (`JAVA_HOME`); compiling, tests, `exec:exec`,
   jlink and jpackage use the JDK 27 toolchain from `~/.m2/toolchains.xml`.
 - `mvnw verify`: compiles with `-Xlint:all -Werror`, runs Checkstyle (`config/checkstyle/checkstyle.xml`,
   also on test code), all tests, and javadoc with doclint on the main code (every public and
@@ -49,7 +49,7 @@ FXML, WebView and MediaView. Features, keyboard shortcuts and project structure:
 - Every demo page is an FXML file `src/main/resources/name/ulbricht/javafx/gallery/pages/<category>/<Name>.fxml`
   with `DemoPage` as root and one or more `Example` elements (content plus an optional `options` panel), a
   controller `pages/<category>/<Name>Controller` and an entry in `GalleryCatalog` (id, title, category, description,
-  documented API class). The page header is filled from the catalog entry. Steps: `README.md`, "Adding a page".
+  documented API class). The page header is filled from the catalog entry.
 - A new page package needs `opens ... to javafx.fxml` in `module-info.java`. Controllers that start animations,
   media players or tasks implement `Disposable`; the `Navigator` disposes them when the user leaves the page.
 - Tests need no display: JavaFX runs on its headless platform (`test.jvm.options`); keep it that way. Do not set
@@ -59,6 +59,8 @@ FXML, WebView and MediaView. Features, keyboard shortcuts and project structure:
   opening a window: `mvnw test -Dgallery.snapshots=<directory>` renders every page as PNG in the light and dark
   theme. `PageInteractionTest` changes options on selected pages, checks how the examples react, and that
   the WebView page shows its sample.
+- The tests that play the video are skipped outside Windows if JavaFX cannot create a media player there, and on any
+  system without a decoder for its AAC sound, such as Windows Server.
 - The tests run on the module path; `test.jvm.options` adds `--add-reads` to `java.desktop` for the PNG export and
   sets `java.util.prefs.PreferencesFactory` to the in-memory `InMemoryPreferencesFactory` (src/test, package
   `settings`), so tests never touch the real user preferences. It also enables native access for the main
