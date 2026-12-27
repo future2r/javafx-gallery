@@ -71,7 +71,7 @@
         <!-- Modules for the runtime image: the main module plus service providers it needs -->
         <jlink.modules>${main.module},jdk.localedata</jlink.modules>
         <!-- further jlink options; empty if jvm.options is empty -->
-        <jlink.options>"--add-options=${jvm.options}"</jlink.options>
+        <jlink.options>"--add-options=${jvm.options}" --include-locales=en,de,fr,it,es,ja,ko</jlink.options>
         <app.name>JavaFX Gallery</app.name>
         <!-- jpackage accepts only numeric versions -->
         <app.version>1.0.3</app.version>
