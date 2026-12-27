@@ -30,6 +30,9 @@ public class GalleryApp extends Application {
         Locale.setDefault(Locale.US);
     }
 
+    private static final double DEFAULT_WIDTH = 1280;
+    private static final double DEFAULT_HEIGHT = 820;
+
     private final AppSettings settings = new AppSettings();
     private Navigator navigator;
     private Stage stage;
@@ -53,11 +56,12 @@ public class GalleryApp extends Application {
                 Objects.requireNonNull(getClass().getResource("shell/Shell.fxml")));
         final var shellController = (ShellController) shell.controller();
 
-        final var scene = new Scene(shell.root(), 1280, 820);
+        final var scene = new Scene(shell.root(), DEFAULT_WIDTH, DEFAULT_HEIGHT);
         themes.manage(scene);
         installShortcuts(scene, shellController);
 
-        this.navigator.currentProperty().subscribe((_, newDest) -> this.settings.setLastDestination(newDest.key()));
+        this.navigator.currentProperty().subscribe((_, destination) ->
+                this.settings.setLastDestination(destination.key()));
         this.navigator.navigate(Destination.fromKey(this.settings.getLastDestination())
                 .orElseGet(Destination.Home::new));
 
@@ -100,15 +104,13 @@ public class GalleryApp extends Application {
     private void restoreBounds() {
         final var bounds = this.settings.getWindowBounds();
         if (bounds == null) {
-            this.stage.setWidth(1280);
-            this.stage.setHeight(820);
+            this.stage.setWidth(DEFAULT_WIDTH);
+            this.stage.setHeight(DEFAULT_HEIGHT);
             this.stage.centerOnScreen();
         } else {
             this.stage.setWidth(bounds.width());
             this.stage.setHeight(bounds.height());
-            final var visible = !Double.isNaN(bounds.x()) && !Screen.getScreensForRectangle(
-                    new Rectangle2D(bounds.x(), bounds.y(), bounds.width(), bounds.height())).isEmpty();
-            if (visible) {
+            if (isOnAnyScreen(bounds)) {
                 this.stage.setX(bounds.x());
                 this.stage.setY(bounds.y());
             } else {
@@ -116,8 +118,17 @@ public class GalleryApp extends Application {
             }
             this.stage.setMaximized(bounds.maximized());
         }
+        trackNormalBounds();
+    }
+
+    private static boolean isOnAnyScreen(final AppSettings.WindowBounds bounds) {
+        return !Double.isNaN(bounds.x()) && !Screen.getScreensForRectangle(
+                new Rectangle2D(bounds.x(), bounds.y(), bounds.width(), bounds.height())).isEmpty();
+    }
+
+    /// Remembers the bounds of the non-maximized window, so that they survive a maximized or full screen session.
+    private void trackNormalBounds() {
         this.normalBounds = currentBounds();
-        // remember the bounds of the non-maximized window, so that they survive a maximized or full screen session
         final Runnable track = () -> {
             if (!this.stage.isMaximized() && !this.stage.isIconified() && !this.stage.isFullScreen()) {
                 this.normalBounds = currentBounds();

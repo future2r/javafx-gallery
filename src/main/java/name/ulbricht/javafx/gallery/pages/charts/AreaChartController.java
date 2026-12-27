@@ -57,6 +57,11 @@ public class AreaChartController {
 
     @FXML
     private void initialize() {
+        initVisitorsChart();
+        initStackedChart();
+    }
+
+    private void initVisitorsChart() {
         this.visitorsChart.getData().add(monthlySeries("Desktop", 42, 45, 48, 44, 40, 36, 33, 35, 43, 47, 50, 53));
         this.visitorsChart.getData().add(monthlySeries("Mobile", 30, 34, 39, 45, 52, 58, 63, 61, 55, 49, 44, 41));
         this.visitorsChart.getData().add(monthlySeries("Tablet", 8, 9, 10, 12, 13, 15, 17, 16, 13, 11, 10, 12));
@@ -68,7 +73,9 @@ public class AreaChartController {
         this.visitorsChart.setOnMouseClicked(e -> ChartSupport.findData(this.visitorsChart, e.getTarget())
                 .ifPresent(hit -> this.visitorsOutput.setText(hit.series().getName() + ", month "
                         + hit.data().getXValue() + ": " + hit.data().getYValue() + "k visitors")));
+    }
 
+    private void initStackedChart() {
         this.stackedSeries.add(new SeriesToggle(this.showIndustry,
                 yearlySeries("Industry", 225, 228, 226, 221, 205, 214, 208, 190, 182, 180)));
         this.stackedSeries.add(new SeriesToggle(this.showHouseholds,

@@ -1,6 +1,7 @@
 package name.ulbricht.javafx.gallery.shell;
 
 import name.ulbricht.javafx.gallery.catalog.Category;
+import name.ulbricht.javafx.gallery.catalog.ControlPage;
 import name.ulbricht.javafx.gallery.catalog.GalleryCatalog;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
@@ -12,6 +13,8 @@ import javafx.scene.control.TreeItem;
 import javafx.scene.control.TreeView;
 import javafx.scene.input.KeyCode;
 import javafx.scene.layout.StackPane;
+
+import java.util.List;
 
 /// Controller of the main window: navigation tree with search, back button, settings and content area.
 public class ShellController {
@@ -42,10 +45,19 @@ public class ShellController {
 
     @FXML
     private void initialize() {
+        initButtons();
+        initNavTree();
+        initSearchField();
+        followNavigator();
+    }
+
+    private void initButtons() {
         this.backButton.setGraphic(Icons.create(Icons.BACK, 14));
         this.backButton.disableProperty().bind(this.navigator.canGoBackProperty().not());
         this.settingsButton.setGraphic(Icons.create(Icons.SETTINGS, 16));
+    }
 
+    private void initNavTree() {
         this.navTree.setCellFactory(_ -> new NavCell());
         final var root = new TreeItem<Destination>();
         // Added before the tree adds its own handler, which selects a collapsed category if it contains the selected
@@ -65,7 +77,9 @@ public class ShellController {
                 this.navigator.navigate(newItem.getValue());
             }
         });
+    }
 
+    private void initSearchField() {
         this.searchField.textProperty().subscribe((_, newText) -> rebuildTree(newText));
         this.searchField.setOnKeyPressed(event -> {
             if (event.getCode() == KeyCode.ENTER) {
@@ -77,7 +91,9 @@ public class ShellController {
                 event.consume();
             }
         });
+    }
 
+    private void followNavigator() {
         this.navigator.viewProperty().subscribe((_, newView) -> {
             if (newView == null) {
                 this.contentHost.getChildren().clear();
@@ -85,9 +101,9 @@ public class ShellController {
                 this.contentHost.getChildren().setAll(newView);
             }
         });
-        this.navigator.currentProperty().subscribe((_, newDest) -> {
-            this.pageTitle.setText(newDest == null ? "" : newDest.title());
-            selectInTree(newDest);
+        this.navigator.currentProperty().subscribe((_, destination) -> {
+            this.pageTitle.setText(destination == null ? "" : destination.title());
+            selectInTree(destination);
         });
     }
 
@@ -126,15 +142,12 @@ public class ShellController {
             }
             for (final var category : Category.values()) {
                 final var pages = GalleryCatalog.byCategory(category).stream()
-                        .filter(p -> p.matches(query))
+                        .filter(page -> page.matches(query))
                         .toList();
                 if (pages.isEmpty()) {
                     continue;
                 }
-                final var categoryItem = new TreeItem<Destination>(new Destination.CategoryOverview(category));
-                for (final var page : pages) {
-                    categoryItem.getChildren().add(new TreeItem<>(new Destination.Demo(page)));
-                }
+                final var categoryItem = createCategoryItem(category, pages);
                 categoryItem.setExpanded(searching);
                 root.getChildren().add(categoryItem);
             }
@@ -142,6 +155,14 @@ public class ShellController {
             this.syncingSelection = false;
         }
         selectInTree(this.navigator.getCurrent());
+    }
+
+    private static TreeItem<Destination> createCategoryItem(final Category category, final List<ControlPage> pages) {
+        final var item = new TreeItem<Destination>(new Destination.CategoryOverview(category));
+        for (final var page : pages) {
+            item.getChildren().add(new TreeItem<>(new Destination.Demo(page)));
+        }
+        return item;
     }
 
     private void selectInTree(final Destination destination) {

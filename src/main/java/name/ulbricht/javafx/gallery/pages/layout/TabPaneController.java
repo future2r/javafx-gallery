@@ -49,6 +49,11 @@ public class TabPaneController {
 
     @FXML
     private void initialize() {
+        initDocumentTabs();
+        initGraphicTabs();
+    }
+
+    private void initDocumentTabs() {
         this.closingPolicy.getItems().setAll(TabPane.TabClosingPolicy.values());
         this.closingPolicy.setValue(TabPane.TabClosingPolicy.SELECTED_TAB);
         this.tabPane.tabClosingPolicyProperty().bind(this.closingPolicy.valueProperty());
@@ -62,7 +67,9 @@ public class TabPaneController {
         this.tabPane.getTabs().forEach(this::registerClosedHandler);
         this.tabPane.getSelectionModel().selectedItemProperty().subscribe(tab ->
                 this.tabOutput.setText(tab == null ? "No tab selected." : "Selected tab: " + tab.getText()));
+    }
 
+    private void initGraphicTabs() {
         this.homeTab.setGraphic(icon("M8 1.5 1 7.5h2v7h4v-4h2v4h4v-7h2z", "#3d8fd1"));
         this.mailTab.setGraphic(new Circle(5, Color.web("#e5734b")));
         this.mailTab.setTooltip(new Tooltip("3 unread messages"));

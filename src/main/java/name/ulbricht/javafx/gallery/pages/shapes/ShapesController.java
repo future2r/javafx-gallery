@@ -119,6 +119,12 @@ public class ShapesController {
     // --- Example 1 -----------------------------------------------------------------------------------------
 
     private void initGallery() {
+        addShapes();
+        initStyleOptions();
+        applyStyle();
+    }
+
+    private void addShapes() {
         final var rectangle = new Rectangle(90, 60);
         rectangle.setArcWidth(16);
         rectangle.setArcHeight(16);
@@ -142,7 +148,9 @@ public class ShapesController {
         final var text = new Text("Text");
         text.setFont(Font.font("System", FontWeight.BOLD, 44));
         addClosed("Text", text);
+    }
 
+    private void initStyleOptions() {
         this.fillColor.setValue(Color.web("#3d8fd1"));
         this.strokeColor.setValue(Color.web("#1b4f7a"));
         this.dashStyle.getItems().setAll(DASH_STYLES.keySet());
@@ -161,7 +169,6 @@ public class ShapesController {
         this.lineCap.valueProperty().subscribe((_, _) -> applyStyle());
         this.lineJoin.valueProperty().subscribe((_, _) -> applyStyle());
         this.strokeType.valueProperty().subscribe((_, _) -> applyStyle());
-        applyStyle();
     }
 
     private void addClosed(final String name, final Shape shape) {

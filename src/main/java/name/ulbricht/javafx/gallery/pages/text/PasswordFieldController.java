@@ -61,7 +61,7 @@ public class PasswordFieldController {
         final var password = this.newPassword.getText();
         final var score = strength(password);
         this.strengthBar.setProgress(score / 5.0);
-        this.strengthLabel.setText(password.isEmpty() ? "" : score <= 2 ? "Weak" : score <= 3 ? "Medium" : "Strong");
+        this.strengthLabel.setText(password.isEmpty() ? "" : describeStrength(score));
 
         final var confirmation = this.confirmPassword.getText();
         if (confirmation.isEmpty()) {
@@ -69,6 +69,13 @@ public class PasswordFieldController {
         } else {
             this.confirmOutput.setText(confirmation.equals(password) ? "Passwords match." : "Passwords do not match.");
         }
+    }
+
+    private static String describeStrength(final int score) {
+        if (score <= 2) {
+            return "Weak";
+        }
+        return score == 3 ? "Medium" : "Strong";
     }
 
     private static int strength(final String password) {

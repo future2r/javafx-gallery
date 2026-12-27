@@ -75,7 +75,12 @@ public class ToolBarController {
 
     @FXML
     private void initialize() {
-        // Example 1
+        initEditorToolBar();
+        initOverflowToolBar();
+        initOrientedToolBar();
+    }
+
+    private void initEditorToolBar() {
         decorate(this.newButton, ICON_NEW, "New document");
         decorate(this.openButton, ICON_OPEN, "Open document");
         decorate(this.saveButton, ICON_SAVE, "Save document");
@@ -89,24 +94,28 @@ public class ToolBarController {
                         this.underlineToggle.isSelected()),
                 this.fontSize.valueProperty(), this.boldToggle.selectedProperty(), this.italicToggle.selectedProperty(),
                 this.underlineToggle.selectedProperty()));
+    }
 
-        // Example 2
-        final String[][] commands = {
-                {"New", ICON_NEW}, {"Open", ICON_OPEN}, {"Save", ICON_SAVE}, {"Select", ICON_CURSOR},
-                {"Draw", ICON_PEN}, {"Shapes", ICON_SHAPE}, {"Erase", ICON_ERASER}
-        };
-        for (var i = 0; i < commands.length; i++) {
-            final var command = commands[i];
-            if (i == 3) {
-                this.overflowToolBar.getItems().add(new Separator());
-            }
-            final var button = new Button(command[0], PageSupport.lineIcon(command[1]));
-            button.setOnAction(_ -> this.overflowOutput.setText("Clicked: " + command[0]));
-            this.overflowToolBar.getItems().add(button);
-        }
+    private void initOverflowToolBar() {
+        this.overflowToolBar.getItems().addAll(
+                commandButton("New", ICON_NEW),
+                commandButton("Open", ICON_OPEN),
+                commandButton("Save", ICON_SAVE),
+                new Separator(),
+                commandButton("Select", ICON_CURSOR),
+                commandButton("Draw", ICON_PEN),
+                commandButton("Shapes", ICON_SHAPE),
+                commandButton("Erase", ICON_ERASER));
         this.overflowToolBar.prefWidthProperty().bind(this.widthSlider.valueProperty());
+    }
 
-        // Example 3
+    private Button commandButton(final String text, final String iconPath) {
+        final var button = new Button(text, PageSupport.lineIcon(iconPath));
+        button.setOnAction(_ -> this.overflowOutput.setText("Clicked: " + text));
+        return button;
+    }
+
+    private void initOrientedToolBar() {
         decorate(this.cursorButton, ICON_CURSOR, "Select");
         decorate(this.penButton, ICON_PEN, "Pen");
         decorate(this.shapeButton, ICON_SHAPE, "Shape");

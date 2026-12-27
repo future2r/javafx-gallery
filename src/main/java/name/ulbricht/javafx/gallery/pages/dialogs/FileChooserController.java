@@ -56,24 +56,31 @@ public class FileChooserController {
                     new ExtensionFilter("Videos", "*.mp4", "*.m4v"));
         }
 
-        final var owner = owner(event);
         if (this.multiple.isSelected()) {
-            final var files = chooser.showOpenMultipleDialog(owner);
-            if (files == null || files.isEmpty()) {
-                this.openOutput.setText("Cancelled.");
-            } else {
-                remember(files.getFirst());
-                this.openOutput.setText(files.size() + " file(s): "
-                        + files.stream().map(File::getName).collect(Collectors.joining(", ")));
-            }
+            openMultiple(chooser, owner(event));
         } else {
-            final var file = chooser.showOpenDialog(owner);
-            if (file == null) {
-                this.openOutput.setText("Cancelled.");
-            } else {
-                remember(file);
-                this.openOutput.setText("Picked: " + file.getAbsolutePath() + " (" + file.length() + " bytes)");
-            }
+            openSingle(chooser, owner(event));
+        }
+    }
+
+    private void openMultiple(final FileChooser chooser, final Window owner) {
+        final var files = chooser.showOpenMultipleDialog(owner);
+        if (files == null || files.isEmpty()) {
+            this.openOutput.setText("Cancelled.");
+        } else {
+            remember(files.getFirst());
+            this.openOutput.setText(files.size() + " file(s): "
+                    + files.stream().map(File::getName).collect(Collectors.joining(", ")));
+        }
+    }
+
+    private void openSingle(final FileChooser chooser, final Window owner) {
+        final var file = chooser.showOpenDialog(owner);
+        if (file == null) {
+            this.openOutput.setText("Cancelled.");
+        } else {
+            remember(file);
+            this.openOutput.setText("Picked: " + file.getAbsolutePath() + " (" + file.length() + " bytes)");
         }
     }
 

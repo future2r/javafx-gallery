@@ -12,6 +12,7 @@ import javafx.scene.control.ButtonType;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Dialog;
+import javafx.scene.control.DialogPane;
 import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
@@ -121,15 +122,7 @@ public class DialogController {
         final var later = new ButtonType("Later", ButtonData.CANCEL_CLOSE);
         dialog.getDialogPane().getButtonTypes().addAll(sync, later);
         if (this.showHelpButton.isSelected()) {
-            final var help = new ButtonType("Help", ButtonData.HELP);
-            dialog.getDialogPane().getButtonTypes().add(help);
-            // consume the action so that the Help button does not close the dialog
-            dialog.getDialogPane().lookupButton(help).addEventFilter(ActionEvent.ACTION, e -> {
-                e.consume();
-                // a fixed line break: the size of the dialog does not take wrapped text into account
-                helpText.setText("Sync keeps your settings identical\non all devices you are signed in to.");
-                dialog.getDialogPane().getScene().getWindow().sizeToScene();
-            });
+            addHelpButton(dialog.getDialogPane(), helpText);
         }
 
         if (selectedModality == Modality.NONE) {
@@ -141,6 +134,18 @@ public class DialogController {
             this.optionsOutput.setText("Closed with: "
                     + dialog.showAndWait().map(ButtonType::getText).orElse("(no button)"));
         }
+    }
+
+    private static void addHelpButton(final DialogPane pane, final Label helpText) {
+        final var help = new ButtonType("Help", ButtonData.HELP);
+        pane.getButtonTypes().add(help);
+        // consume the action so that the Help button does not close the dialog
+        pane.lookupButton(help).addEventFilter(ActionEvent.ACTION, e -> {
+            e.consume();
+            // a fixed line break: the size of the dialog does not take wrapped text into account
+            helpText.setText("Sync keeps your settings identical\non all devices you are signed in to.");
+            pane.getScene().getWindow().sizeToScene();
+        });
     }
 
     // --- Example 3 ---------------------------------------------------------------------------------------------

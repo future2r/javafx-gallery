@@ -90,7 +90,7 @@ class PageSmokeTest {
     @ParameterizedTest
     @EnumSource(Theme.class)
     void navigationWorksInEveryTheme(final Theme theme) throws Exception {
-        FxThread.call(() -> {
+        FxThread.run(() -> {
             ThemeManager.get().setTheme(theme);
             final var destinations = Stream.<Destination>concat(
                     Stream.of(new Destination.Home(), new Destination.Settings()),
@@ -105,13 +105,12 @@ class PageSmokeTest {
             navigator.goBack();
             assertEquals(destinations.get(destinations.size() - 2), navigator.getCurrent());
             navigator.disposeCurrent();
-            return null;
         });
     }
 
     @Test
     void shellRendersAfterThemeSwitch() throws Exception {
-        FxThread.call(() -> {
+        FxThread.run(() -> {
             final var shellNavigator = new Navigator(_ -> { });
             final var shell = shellNavigator.loadFxml(
                     GalleryApp.class.getResource("shell/Shell.fxml"));
@@ -130,23 +129,26 @@ class PageSmokeTest {
                 }
             }
             shellNavigator.disposeCurrent();
+        });
+    }
+
+    @Test
+    void windowIconsLoad() throws Exception {
+        FxThread.run(() -> {
             final var icons = AppIcons.images();
             assertEquals(AppIcons.SIZES.size(), icons.size());
             icons.forEach(icon -> assertTrue(!icon.isError() && icon.getWidth() > 0,
                     "Icon not loaded: " + icon.getUrl()));
-            return null;
         });
     }
 
     private static Scene render(final Parent root) {
-        final var sceneRoot = root instanceof ScrollPane ? root : new ScrollPane(root);
-        if (sceneRoot instanceof ScrollPane scrollPane) {
-            scrollPane.setFitToWidth(true);
-        }
-        final var scene = new Scene(sceneRoot, 1100, 800);
+        final var scroller = root instanceof ScrollPane scrollPane ? scrollPane : new ScrollPane(root);
+        scroller.setFitToWidth(true);
+        final var scene = new Scene(scroller, 1100, 800);
         ThemeManager.get().manage(scene);
-        sceneRoot.applyCss();
-        sceneRoot.layout();
+        scroller.applyCss();
+        scroller.layout();
         return scene;
     }
 

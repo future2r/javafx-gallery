@@ -63,6 +63,12 @@ public class DatePickerController {
 
     @FXML
     private void initialize() {
+        initSimplePicker();
+        initRestrictedPicker();
+        initFormatPicker();
+    }
+
+    private void initSimplePicker() {
         this.simplePicker.disableProperty().bind(this.disablePicker.selectedProperty());
         this.simplePicker.editableProperty().bind(this.editablePicker.selectedProperty());
         this.simplePicker.showWeekNumbersProperty().bind(this.weekNumbers.selectedProperty());
@@ -70,7 +76,9 @@ public class DatePickerController {
                 this.simpleOutput.setText(date == null
                         ? "No date selected."
                         : "You selected " + LONG_FORMAT.format(date)));
+    }
 
+    private void initRestrictedPicker() {
         this.restrictedPicker.setDayCellFactory(_ -> new DateCell() {
             @Override
             public void updateItem(final LocalDate item, final boolean empty) {
@@ -87,7 +95,9 @@ public class DatePickerController {
         this.restrictedPicker.valueProperty().subscribe((_, date) ->
                 this.restrictedOutput.setText(date == null ? "" : "Appointment on " + LONG_FORMAT.format(date)));
         this.restrictedOutput.setText("Past dates cannot be selected.");
+    }
 
+    private void initFormatPicker() {
         this.pattern.getItems().setAll("yyyy-MM-dd", "dd.MM.yyyy", "MM/dd/yyyy", "d MMMM yyyy", "EEE, d MMM yy");
         this.pattern.valueProperty().subscribe((_, newPattern) -> applyPattern(newPattern));
         this.pattern.setValue("yyyy-MM-dd");

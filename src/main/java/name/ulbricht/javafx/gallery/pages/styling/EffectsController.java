@@ -122,79 +122,18 @@ public class EffectsController {
 
     private void selectEffect(final String name) {
         this.effectParameters.getChildren().clear();
+        // each method also adds the controls for the parameters of its effect
         final var effect = name == null ? null : switch (name) {
-            case "DropShadow" -> {
-                final var shadow = new DropShadow(20, 8, 8, Color.color(0, 0, 0, 0.5));
-                slider("Radius", shadow.radiusProperty(), 0, 60);
-                slider("Offset X", shadow.offsetXProperty(), -30, 30);
-                slider("Offset Y", shadow.offsetYProperty(), -30, 30);
-                slider("Spread", shadow.spreadProperty(), 0, 1);
-                colorPicker("Color", shadow.colorProperty());
-                yield shadow;
-            }
-            case "InnerShadow" -> {
-                final var shadow = new InnerShadow(20, 6, 6, Color.color(0, 0, 0, 0.7));
-                slider("Radius", shadow.radiusProperty(), 0, 60);
-                slider("Choke", shadow.chokeProperty(), 0, 1);
-                slider("Offset X", shadow.offsetXProperty(), -30, 30);
-                slider("Offset Y", shadow.offsetYProperty(), -30, 30);
-                colorPicker("Color", shadow.colorProperty());
-                yield shadow;
-            }
-            case "GaussianBlur" -> {
-                final var blur = new GaussianBlur(10);
-                slider("Radius", blur.radiusProperty(), 0, 63);
-                yield blur;
-            }
-            case "Glow" -> {
-                final var glow = new Glow(0.8);
-                slider("Level", glow.levelProperty(), 0, 1);
-                yield glow;
-            }
-            case "Bloom" -> {
-                final var bloom = new Bloom(0.3);
-                slider("Threshold", bloom.thresholdProperty(), 0, 1);
-                yield bloom;
-            }
-            case "Reflection" -> {
-                final var reflection = new Reflection(4, 0.6, 0.5, 0);
-                slider("Top offset", reflection.topOffsetProperty(), -20, 60);
-                slider("Fraction", reflection.fractionProperty(), 0, 1);
-                slider("Top opacity", reflection.topOpacityProperty(), 0, 1);
-                slider("Bottom opacity", reflection.bottomOpacityProperty(), 0, 1);
-                yield reflection;
-            }
-            case "ColorAdjust" -> {
-                final var adjust = new ColorAdjust(0.4, 0, 0, 0);
-                slider("Hue", adjust.hueProperty(), -1, 1);
-                slider("Saturation", adjust.saturationProperty(), -1, 1);
-                slider("Brightness", adjust.brightnessProperty(), -1, 1);
-                slider("Contrast", adjust.contrastProperty(), -1, 1);
-                yield adjust;
-            }
-            case "SepiaTone" -> {
-                final var sepia = new SepiaTone(0.8);
-                slider("Level", sepia.levelProperty(), 0, 1);
-                yield sepia;
-            }
-            case "MotionBlur" -> {
-                final var blur = new MotionBlur(0, 20);
-                slider("Angle", blur.angleProperty(), -180, 180);
-                slider("Radius", blur.radiusProperty(), 0, 63);
-                yield blur;
-            }
-            case "Lighting" -> {
-                final var light = new Light.Distant(45, 45, Color.WHITE);
-                final var lighting = new Lighting(light);
-                lighting.setSurfaceScale(5);
-                slider("Azimuth", light.azimuthProperty(), 0, 360);
-                slider("Elevation", light.elevationProperty(), 0, 90);
-                slider("Surface scale", lighting.surfaceScaleProperty(), 0, 10);
-                slider("Diffuse constant", lighting.diffuseConstantProperty(), 0, 2);
-                slider("Specular constant", lighting.specularConstantProperty(), 0, 2);
-                slider("Specular exponent", lighting.specularExponentProperty(), 0, 40);
-                yield lighting;
-            }
+            case "DropShadow" -> createDropShadow();
+            case "InnerShadow" -> createInnerShadow();
+            case "GaussianBlur" -> createGaussianBlur();
+            case "Glow" -> createGlow();
+            case "Bloom" -> createBloom();
+            case "Reflection" -> createReflection();
+            case "ColorAdjust" -> createColorAdjust();
+            case "SepiaTone" -> createSepiaTone();
+            case "MotionBlur" -> createMotionBlur();
+            case "Lighting" -> createLighting();
             default -> null;
         };
         this.effectTarget.setEffect(effect);
@@ -203,7 +142,90 @@ public class EffectsController {
                 : "node.setEffect(new " + effect.getClass().getSimpleName() + "(…))");
     }
 
-    private void slider(final String name, final DoubleProperty property, final double min, final double max) {
+    private Effect createDropShadow() {
+        final var shadow = new DropShadow(20, 8, 8, Color.color(0, 0, 0, 0.5));
+        addSlider("Radius", shadow.radiusProperty(), 0, 60);
+        addSlider("Offset X", shadow.offsetXProperty(), -30, 30);
+        addSlider("Offset Y", shadow.offsetYProperty(), -30, 30);
+        addSlider("Spread", shadow.spreadProperty(), 0, 1);
+        addColorPicker("Color", shadow.colorProperty());
+        return shadow;
+    }
+
+    private Effect createInnerShadow() {
+        final var shadow = new InnerShadow(20, 6, 6, Color.color(0, 0, 0, 0.7));
+        addSlider("Radius", shadow.radiusProperty(), 0, 60);
+        addSlider("Choke", shadow.chokeProperty(), 0, 1);
+        addSlider("Offset X", shadow.offsetXProperty(), -30, 30);
+        addSlider("Offset Y", shadow.offsetYProperty(), -30, 30);
+        addColorPicker("Color", shadow.colorProperty());
+        return shadow;
+    }
+
+    private Effect createGaussianBlur() {
+        final var blur = new GaussianBlur(10);
+        addSlider("Radius", blur.radiusProperty(), 0, 63);
+        return blur;
+    }
+
+    private Effect createGlow() {
+        final var glow = new Glow(0.8);
+        addSlider("Level", glow.levelProperty(), 0, 1);
+        return glow;
+    }
+
+    private Effect createBloom() {
+        final var bloom = new Bloom(0.3);
+        addSlider("Threshold", bloom.thresholdProperty(), 0, 1);
+        return bloom;
+    }
+
+    private Effect createReflection() {
+        final var reflection = new Reflection(4, 0.6, 0.5, 0);
+        addSlider("Top offset", reflection.topOffsetProperty(), -20, 60);
+        addSlider("Fraction", reflection.fractionProperty(), 0, 1);
+        addSlider("Top opacity", reflection.topOpacityProperty(), 0, 1);
+        addSlider("Bottom opacity", reflection.bottomOpacityProperty(), 0, 1);
+        return reflection;
+    }
+
+    private Effect createColorAdjust() {
+        final var adjust = new ColorAdjust(0.4, 0, 0, 0);
+        addSlider("Hue", adjust.hueProperty(), -1, 1);
+        addSlider("Saturation", adjust.saturationProperty(), -1, 1);
+        addSlider("Brightness", adjust.brightnessProperty(), -1, 1);
+        addSlider("Contrast", adjust.contrastProperty(), -1, 1);
+        return adjust;
+    }
+
+    private Effect createSepiaTone() {
+        final var sepia = new SepiaTone(0.8);
+        addSlider("Level", sepia.levelProperty(), 0, 1);
+        return sepia;
+    }
+
+    private Effect createMotionBlur() {
+        final var blur = new MotionBlur(0, 20);
+        addSlider("Angle", blur.angleProperty(), -180, 180);
+        addSlider("Radius", blur.radiusProperty(), 0, 63);
+        return blur;
+    }
+
+    private Effect createLighting() {
+        final var light = new Light.Distant(45, 45, Color.WHITE);
+        final var lighting = new Lighting(light);
+        lighting.setSurfaceScale(5);
+        addSlider("Azimuth", light.azimuthProperty(), 0, 360);
+        addSlider("Elevation", light.elevationProperty(), 0, 90);
+        addSlider("Surface scale", lighting.surfaceScaleProperty(), 0, 10);
+        addSlider("Diffuse constant", lighting.diffuseConstantProperty(), 0, 2);
+        addSlider("Specular constant", lighting.specularConstantProperty(), 0, 2);
+        addSlider("Specular exponent", lighting.specularExponentProperty(), 0, 40);
+        return lighting;
+    }
+
+    /// Adds a slider for a property of the current effect.
+    private void addSlider(final String name, final DoubleProperty property, final double min, final double max) {
         final var slider = new Slider(min, max, property.get());
         slider.valueProperty().bindBidirectional(property);
         final var label = new Label();
@@ -212,7 +234,8 @@ public class EffectsController {
         this.effectParameters.getChildren().addAll(label, slider);
     }
 
-    private void colorPicker(final String name, final ObjectProperty<Color> property) {
+    /// Adds a color picker for a property of the current effect.
+    private void addColorPicker(final String name, final ObjectProperty<Color> property) {
         final var picker = new ColorPicker(property.get());
         picker.setMaxWidth(Double.MAX_VALUE);
         picker.valueProperty().bindBidirectional(property);

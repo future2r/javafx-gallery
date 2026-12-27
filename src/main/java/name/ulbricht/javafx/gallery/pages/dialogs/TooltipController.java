@@ -54,7 +54,11 @@ public class TooltipController {
 
     @FXML
     private void initialize() {
-        // Example 2
+        initTimingTooltip();
+        initRichTooltip();
+    }
+
+    private void initTimingTooltip() {
         final var timingTooltip = new Tooltip("I respect the timing options.");
         this.timingButton.setTooltip(timingTooltip);
         timingTooltip.showDelayProperty().bind(Bindings.createObjectBinding(
@@ -70,8 +74,9 @@ public class TooltipController {
         timingTooltip.setOnShown(_ -> this.timingOutput.setText("Shown at " + LocalTime.now().format(TIME)));
         timingTooltip.setOnHidden(_ -> this.timingOutput.setText(this.timingOutput.getText()
                 + " · hidden at " + LocalTime.now().format(TIME)));
+    }
 
-        // Example 3
+    private void initRichTooltip() {
         final var richTooltip = new Tooltip("Rectangles are one of the basic shapes of JavaFX. This tooltip is "
                 + "installed with Tooltip.install(node, tooltip) because shapes have no tooltip property.");
         richTooltip.setMaxWidth(280);

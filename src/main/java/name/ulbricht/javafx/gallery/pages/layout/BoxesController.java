@@ -4,6 +4,7 @@ import name.ulbricht.javafx.gallery.pages.PageSupport;
 import javafx.beans.binding.Bindings;
 import javafx.fxml.FXML;
 import javafx.geometry.Insets;
+import javafx.geometry.Orientation;
 import javafx.geometry.Pos;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.ComboBox;
@@ -102,7 +103,7 @@ public class BoxesController {
 
     @FXML
     private void onAddToHBox() {
-        addBox(this.hbox, false);
+        addBox(this.hbox, Orientation.HORIZONTAL);
     }
 
     @FXML
@@ -112,7 +113,7 @@ public class BoxesController {
 
     @FXML
     private void onAddToVBox() {
-        addBox(this.vbox, true);
+        addBox(this.vbox, Orientation.VERTICAL);
     }
 
     @FXML
@@ -120,13 +121,13 @@ public class BoxesController {
         removeBox(this.vbox);
     }
 
-    private static void addBox(final Pane box, final boolean vertical) {
+    private static void addBox(final Pane box, final Orientation orientation) {
         final var index = box.getChildren().size();
         if (index >= 8) {
             return;
         }
         final var label = PageSupport.demoBox(String.valueOf(index + 1), index);
-        if (vertical) {
+        if (orientation == Orientation.VERTICAL) {
             label.setMaxWidth(Double.MAX_VALUE);
         } else {
             label.setMaxHeight(Double.MAX_VALUE);

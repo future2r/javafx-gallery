@@ -58,17 +58,27 @@ public class SpinnerController {
 
     @FXML
     private void initialize() {
-        final var intFactory =
-                new SpinnerValueFactory.IntegerSpinnerValueFactory(0, 100, 50, 5);
+        initIntSpinner();
+        initDoubleSpinner();
+        initListSpinner();
+        initEditableSpinner();
+    }
+
+    private void initIntSpinner() {
+        final var intFactory = new SpinnerValueFactory.IntegerSpinnerValueFactory(0, 100, 50, 5);
         intFactory.wrapAroundProperty().bind(this.wrapInt.selectedProperty());
         this.intSpinner.setValueFactory(intFactory);
         this.intSpinner.disableProperty().bind(this.disableInt.selectedProperty());
         this.intOutput.textProperty().bind(this.intSpinner.valueProperty().asString("Value: %d"));
+    }
 
+    private void initDoubleSpinner() {
         this.doubleSpinner.setValueFactory(new SpinnerValueFactory.DoubleSpinnerValueFactory(0, 10, 2.5, 0.25));
         this.doubleOutput.textProperty()
                 .bind(this.doubleSpinner.valueProperty().asString(Locale.ROOT, "Value: %.2f"));
+    }
 
+    private void initListSpinner() {
         final var days = Arrays.stream(DayOfWeek.values())
                 .map(day -> day.getDisplayName(TextStyle.FULL, Locale.ENGLISH))
                 .toList();
@@ -77,7 +87,9 @@ public class SpinnerController {
         listFactory.setWrapAround(true);
         this.listSpinner.setValueFactory(listFactory);
         this.listOutput.textProperty().bind(this.listSpinner.valueProperty().asString("Selected: %s"));
+    }
 
+    private void initEditableSpinner() {
         final var editableFactory = new SpinnerValueFactory.IntegerSpinnerValueFactory(0, 1000, 42);
         editableFactory.setConverter(new RevertingConverter());
         this.editableSpinner.setValueFactory(editableFactory);

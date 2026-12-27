@@ -21,6 +21,8 @@ import java.util.Random;
 /// user clicks.
 public class ScatterChartController {
 
+    private static final double HEIGHT_DEVIATION = 7;
+
     @FXML
     private ScatterChart<Number, Number> bodyChart;
     @FXML
@@ -69,10 +71,14 @@ public class ScatterChartController {
 
     @FXML
     private void initialize() {
+        initBodyChart();
+        initDrawChart();
+    }
+
+    private void initBodyChart() {
         this.women.setName("Women");
         this.men.setName("Men");
-        this.women.getData().setAll(generate(165, 7, 62, 9));
-        this.men.getData().setAll(generate(179, 7, 80, 11));
+        generateSamples();
         this.bodyChart.getData().add(this.women);
         this.bodyChart.getData().add(this.men);
 
@@ -87,7 +93,9 @@ public class ScatterChartController {
                 .ifPresent(hit -> this.bodyOutput.setText(hit.series().getName() + ": "
                         + ChartSupport.format(hit.data().getXValue()) + " cm, "
                         + ChartSupport.format(hit.data().getYValue()) + " kg")));
+    }
 
+    private void initDrawChart() {
         for (final var name : List.of("Series A", "Series B", "Series C")) {
             final var series = new XYChart.Series<Number, Number>();
             series.setName(name);
@@ -98,14 +106,21 @@ public class ScatterChartController {
         this.drawChart.setOnMouseClicked(this::onDrawChartClicked);
     }
 
-    private List<XYChart.Data<Number, Number>> generate(final double meanHeight, final double sdHeight,
-                                                         final double meanWeight, final double sdWeight) {
+    private void generateSamples() {
+        this.women.getData().setAll(generatePoints(165, 62, 9));
+        this.men.getData().setAll(generatePoints(179, 80, 11));
+    }
+
+    /// Generates normally distributed heights in cm and weights in kg.
+    private List<XYChart.Data<Number, Number>> generatePoints(final double meanHeight, final double meanWeight,
+                                                               final double weightDeviation) {
         final var points = new ArrayList<XYChart.Data<Number, Number>>();
         for (var i = 0; i < 40; i++) {
-            final var z = this.random.nextGaussian();
-            final var height = meanHeight + z * sdHeight;
+            final var heightFactor = this.random.nextGaussian();
+            final var height = meanHeight + heightFactor * HEIGHT_DEVIATION;
             // weight correlates with height
-            final var weight = meanWeight + (0.7 * z + 0.7 * this.random.nextGaussian()) * sdWeight;
+            final var weightFactor = 0.7 * heightFactor + 0.7 * this.random.nextGaussian();
+            final var weight = meanWeight + weightFactor * weightDeviation;
             points.add(new XYChart.Data<>(Math.round(height * 10) / 10.0, Math.round(weight * 10) / 10.0));
         }
         return points;
@@ -113,8 +128,7 @@ public class ScatterChartController {
 
     @FXML
     private void onRegenerate() {
-        this.women.getData().setAll(generate(165, 7, 62, 9));
-        this.men.getData().setAll(generate(179, 7, 80, 11));
+        generateSamples();
         this.bodyOutput.setText("New random samples generated.");
     }
 
@@ -132,8 +146,7 @@ public class ScatterChartController {
                 this.drawXAxis.sceneToLocal(event.getSceneX(), event.getSceneY()).getX()).doubleValue();
         final var y = this.drawYAxis.getValueForDisplay(
                 this.drawYAxis.sceneToLocal(event.getSceneX(), event.getSceneY()).getY()).doubleValue();
-        if (x < this.drawXAxis.getLowerBound() || x > this.drawXAxis.getUpperBound()
-                || y < this.drawYAxis.getLowerBound() || y > this.drawYAxis.getUpperBound()) {
+        if (isOutside(this.drawXAxis, x) || isOutside(this.drawYAxis, y)) {
             return;
         }
         final var index = Math.max(0, this.drawSeries.getSelectionModel().getSelectedIndex());
@@ -141,6 +154,10 @@ public class ScatterChartController {
         series.getData().add(new XYChart.Data<>(x, y));
         this.drawOutput.setText(String.format(Locale.ROOT, "Added (%.1f, %.1f) to %s – %d points in total.",
                 x, y, series.getName(), pointCount()));
+    }
+
+    private static boolean isOutside(final NumberAxis axis, final double value) {
+        return value < axis.getLowerBound() || value > axis.getUpperBound();
     }
 
     private int pointCount() {

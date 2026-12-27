@@ -144,17 +144,7 @@ public class TreeTableViewController {
         this.orgEmail.setCellValueFactory(c -> c.getValue().getValue().emailProperty());
         this.orgEmail.setCellFactory(TextFieldTreeTableCell.forTreeTableColumn());
 
-        final var ceo = node("Grace", "Hopper", "Management",
-                node("Ada", "Lovelace", "Development",
-                        node("Linus", "Torvalds", "Development"),
-                        node("Margaret", "Hamilton", "Development"),
-                        node("Dennis", "Ritchie", "Development")),
-                node("Dieter", "Rams", "Design",
-                        node("Paula", "Scher", "Design"),
-                        node("Massimo", "Vignelli", "Design")),
-                node("Mary", "Kay", "Sales",
-                        node("Zig", "Ziglar", "Sales"),
-                        node("Estee", "Lauder", "Marketing")));
+        final var ceo = createOrganization();
         PageSupport.setExpanded(ceo, true);
         this.orgTable.setRoot(ceo);
         this.orgTable.editableProperty().bind(this.editableCheck.selectedProperty());
@@ -165,6 +155,20 @@ public class TreeTableViewController {
                     this.orgOutput.setText(event.getTableColumn().getText() + " changed from \"" + event.getOldValue()
                             + "\" to \"" + event.getNewValue() + "\""));
         }
+    }
+
+    private static TreeItem<Person> createOrganization() {
+        return node("Grace", "Hopper", "Management",
+                node("Ada", "Lovelace", "Development",
+                        node("Linus", "Torvalds", "Development"),
+                        node("Margaret", "Hamilton", "Development"),
+                        node("Dennis", "Ritchie", "Development")),
+                node("Dieter", "Rams", "Design",
+                        node("Paula", "Scher", "Design"),
+                        node("Massimo", "Vignelli", "Design")),
+                node("Mary", "Kay", "Sales",
+                        node("Zig", "Ziglar", "Sales"),
+                        node("Estee", "Lauder", "Marketing")));
     }
 
     @SafeVarargs

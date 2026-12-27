@@ -65,7 +65,13 @@ public class WebViewController implements Disposable {
 
     @FXML
     private void initialize() {
-        // Example 1
+        initBrowser();
+        initScriptView();
+    }
+
+    // --- Example 1 ---------------------------------------------------------------------------------------------
+
+    private void initBrowser() {
         final var engine = this.browser.getEngine();
         final var history = engine.getHistory();
         this.backButton.disableProperty().bind(history.currentIndexProperty().lessThanOrEqualTo(0));
@@ -88,21 +94,7 @@ public class WebViewController implements Disposable {
         engine.javaScriptEnabledProperty().bind(this.javaScriptEnabled.selectedProperty());
         this.browser.contextMenuEnabledProperty().bind(this.contextMenuEnabled.selectedProperty());
         loadSample(engine);
-
-        // Example 2
-        final var scriptEngine = this.scriptView.getEngine();
-        scriptEngine.setOnAlert(event -> this.scriptOutput.setText("Java received alert(): " + event.getData()));
-        scriptEngine.getLoadWorker().stateProperty().subscribe((_, newState) -> {
-            if (newState == Worker.State.SUCCEEDED) {
-                applyAccent();
-            }
-        });
-        this.accentPicker.setValue(Color.web("#3d8fd1"));
-        this.accentPicker.valueProperty().subscribe((_, _) -> applyAccent());
-        loadSample(scriptEngine);
     }
-
-    // --- Example 1 ---------------------------------------------------------------------------------------------
 
     @FXML
     private void onBack() {
@@ -143,6 +135,19 @@ public class WebViewController implements Disposable {
     }
 
     // --- Example 2 ---------------------------------------------------------------------------------------------
+
+    private void initScriptView() {
+        final var scriptEngine = this.scriptView.getEngine();
+        scriptEngine.setOnAlert(event -> this.scriptOutput.setText("Java received alert(): " + event.getData()));
+        scriptEngine.getLoadWorker().stateProperty().subscribe((_, newState) -> {
+            if (newState == Worker.State.SUCCEEDED) {
+                applyAccent();
+            }
+        });
+        this.accentPicker.setValue(Color.web("#3d8fd1"));
+        this.accentPicker.valueProperty().subscribe((_, _) -> applyAccent());
+        loadSample(scriptEngine);
+    }
 
     @FXML
     private void onSendMessage() {

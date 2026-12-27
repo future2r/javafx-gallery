@@ -178,37 +178,37 @@ public class TransitionsController implements Disposable {
     }
 
     private Transition createSingle(final Kind kind) {
-        final var d = Duration.seconds(this.duration.getValue());
+        final var length = Duration.seconds(this.duration.getValue());
         final var transition = switch (kind) {
             case FADE -> {
-                final var t = new FadeTransition(d, this.node);
-                t.setFromValue(1);
-                t.setToValue(0.1);
-                yield t;
+                final var fade = new FadeTransition(length, this.node);
+                fade.setFromValue(1);
+                fade.setToValue(0.1);
+                yield fade;
             }
             case TRANSLATE -> {
-                final var t = new TranslateTransition(d, this.node);
-                t.setFromX(30);
-                t.setToX(this.singleStage.getPrefWidth() - NODE_SIZE - 30);
-                yield t;
+                final var translate = new TranslateTransition(length, this.node);
+                translate.setFromX(30);
+                translate.setToX(this.singleStage.getPrefWidth() - NODE_SIZE - 30);
+                yield translate;
             }
             case ROTATE -> {
-                final var t = new RotateTransition(d, this.node);
-                t.setByAngle(360);
-                yield t;
+                final var rotate = new RotateTransition(length, this.node);
+                rotate.setByAngle(360);
+                yield rotate;
             }
             case SCALE -> {
-                final var t = new ScaleTransition(d, this.node);
-                t.setToX(2.2);
-                t.setToY(2.2);
-                yield t;
+                final var scale = new ScaleTransition(length, this.node);
+                scale.setToX(2.2);
+                scale.setToY(2.2);
+                yield scale;
             }
-            case FILL -> new FillTransition(d, this.node, FILL, FILL_TO);
-            case STROKE -> new StrokeTransition(d, this.node, STROKE, STROKE_TO);
+            case FILL -> new FillTransition(length, this.node, FILL, FILL_TO);
+            case STROKE -> new StrokeTransition(length, this.node, STROKE, STROKE_TO);
             case PATH -> {
-                final var t = new PathTransition(d, this.motionPath, this.node);
-                t.setOrientation(PathTransition.OrientationType.ORTHOGONAL_TO_TANGENT);
-                yield t;
+                final var path = new PathTransition(length, this.motionPath, this.node);
+                path.setOrientation(PathTransition.OrientationType.ORTHOGONAL_TO_TANGENT);
+                yield path;
             }
         };
         transition.setCycleCount(this.indefinite.isSelected() ? Animation.INDEFINITE : this.cycleCount.getValue());

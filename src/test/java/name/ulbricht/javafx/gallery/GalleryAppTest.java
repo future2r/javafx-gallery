@@ -80,66 +80,71 @@ class GalleryAppTest {
         final var bounds = new WindowBounds(40, 30, 900, 600, false);
         this.settings.setWindowBounds(bounds);
         start();
-        FxThread.call(() -> {
-            this.stage.setFullScreen(true);
-            return null;
-        });
+        FxThread.run(() -> this.stage.setFullScreen(true));
         assertFalse(stageBounds().equals(bounds), "The window did not change");
         stop();
         assertEquals(bounds, this.settings.getWindowBounds());
     }
 
     @Test
-    void shortcutsAndMouseButtonWork() throws Exception {
+    void shortcutsFocusTheSearchField() throws Exception {
         start();
-        FxThread.call(() -> {
+        FxThread.run(() -> {
             final var scene = this.stage.getScene();
-            final var title = (Label) scene.getRoot().lookup("#pageTitle");
             final var search = scene.getRoot().lookup("#searchField");
-            final var home = title.getText();
-
             for (final var code : List.of(KeyCode.F, KeyCode.E)) {
                 scene.getRoot().lookup("#navTree").requestFocus();
                 assertFalse(search.isFocused());
-                press(scene, code, true, false);
+                press(scene, code, KeyCode.SHORTCUT);
                 assertTrue(search.isFocused(), code.toString());
             }
+        });
+        stop();
+    }
 
+    @Test
+    void altLeftAndTheBackButtonOfTheMouseGoBack() throws Exception {
+        start();
+        FxThread.run(() -> {
+            final var scene = this.stage.getScene();
+            final var title = (Label) scene.getRoot().lookup("#pageTitle");
+            final var home = title.getText();
             final var settings = (Button) scene.getRoot().lookup("#settingsButton");
             settings.fire();
             assertEquals("Settings", title.getText());
-            press(scene, KeyCode.LEFT, false, true);
+            press(scene, KeyCode.LEFT, KeyCode.ALT);
             assertEquals(home, title.getText());
 
             settings.fire();
             Event.fireEvent(scene.getRoot(), new MouseEvent(MouseEvent.MOUSE_RELEASED, 0, 0, 0, 0, MouseButton.BACK, 1,
                     false, false, false, false, false, false, false, false, false, false, null));
             assertEquals(home, title.getText());
-            return null;
         });
         stop();
     }
 
     @Test
-    void f1ShowsTheAboutDialog() throws Exception {
+    void f1ShowsTheAboutDialogUntilItIsClosed() throws Exception {
         start();
-        FxThread.call(() -> {
-            final var scene = this.stage.getScene();
-            scene.getRoot().lookup("#navTree").requestFocus();
-            press(scene, KeyCode.F1, false, false);
-
-            final var dialogs = Window.getWindows().stream()
-                    .filter(window -> window instanceof Stage dialogStage
-                            && AboutDialog.TITLE.equals(dialogStage.getTitle()))
-                    .map(Stage.class::cast)
-                    .toList();
-            assertEquals(1, dialogs.size());
-            final var dialogStage = dialogs.getFirst();
+        FxThread.run(() -> {
+            final var dialogStage = showAboutDialog();
             assertEquals(this.stage, dialogStage.getOwner());
             assertEquals(Modality.APPLICATION_MODAL, dialogStage.getModality());
 
             final var pane = (DialogPane) dialogStage.getScene().getRoot();
             assertEquals(List.of(ButtonType.CLOSE), pane.getButtonTypes());
+            ((Button) pane.lookupButton(ButtonType.CLOSE)).fire();
+            assertFalse(dialogStage.isShowing());
+        });
+        stop();
+    }
+
+    @Test
+    void aboutDialogShowsTheVersions() throws Exception {
+        start();
+        FxThread.run(() -> {
+            final var dialogStage = showAboutDialog();
+            final var pane = (DialogPane) dialogStage.getScene().getRoot();
             assertEquals("JavaFX Gallery", ((Label) pane.lookup(".about-name")).getText());
             final var version = ((Label) pane.lookup("#version")).getText();
             assertTrue(version.startsWith("Version ") || version.equals("Development version"), version);
@@ -149,35 +154,49 @@ class GalleryAppTest {
                     .startsWith(System.getProperty("os.name") + " "));
             final var icon = ((ImageView) pane.lookup(".image-view")).getImage();
             assertTrue(icon != null && !icon.isError() && icon.getWidth() > 0, "About icon not loaded");
-
-            ((Button) pane.lookupButton(ButtonType.CLOSE)).fire();
-            assertFalse(dialogStage.isShowing());
-            return null;
+            dialogStage.close();
         });
         stop();
     }
 
-    /// Presses a key together with Ctrl (Command on macOS) or Alt.
-    private static void press(final Scene scene, final KeyCode code, final boolean shortcut, final boolean alt) {
+    /// Presses F1 and returns the only open About dialog.
+    private Stage showAboutDialog() {
+        final var scene = this.stage.getScene();
+        scene.getRoot().lookup("#navTree").requestFocus();
+        press(scene, KeyCode.F1);
+
+        final var dialogs = Window.getWindows().stream()
+                .filter(window -> window instanceof Stage dialogStage
+                        && AboutDialog.TITLE.equals(dialogStage.getTitle()))
+                .map(Stage.class::cast)
+                .toList();
+        assertEquals(1, dialogs.size());
+        return dialogs.getFirst();
+    }
+
+    /// Presses a key while [KeyCode#SHORTCUT] (Ctrl, or Command on macOS) or [KeyCode#ALT] are held down.
+    private static void press(final Scene scene, final KeyCode code, final KeyCode... modifiers) {
+        final var held = List.of(modifiers);
         final var mac = System.getProperty("os.name").startsWith("Mac");
-        Event.fireEvent(scene.getFocusOwner(), new KeyEvent(KeyEvent.KEY_PRESSED, "", "", code, false,
-                shortcut && !mac, alt, shortcut && mac));
+        final var control = held.contains(KeyCode.SHORTCUT) && !mac;
+        final var command = held.contains(KeyCode.SHORTCUT) && mac;
+        final var alt = held.contains(KeyCode.ALT);
+        Event.fireEvent(scene.getFocusOwner(), new KeyEvent(KeyEvent.KEY_PRESSED, "", "", code, false, control, alt,
+                command));
     }
 
     private void start() throws Exception {
-        FxThread.call(() -> {
+        FxThread.run(() -> {
             this.app = new GalleryApp();
             this.stage = new Stage();
             this.app.start(this.stage);
-            return null;
         });
     }
 
     private void stop() throws Exception {
-        FxThread.call(() -> {
+        FxThread.run(() -> {
             this.stage.close();
             this.app.stop();
-            return null;
         });
     }
 

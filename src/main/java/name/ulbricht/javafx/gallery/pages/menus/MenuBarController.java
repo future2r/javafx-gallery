@@ -80,7 +80,12 @@ public class MenuBarController {
 
     @FXML
     private void initialize() {
-        // Example 1
+        initSimpleMenuBar();
+        initViewMenu();
+        initInsertMenu();
+    }
+
+    private void initSimpleMenuBar() {
         this.editMenu.disableProperty().bind(this.disableEdit.selectedProperty());
         this.pasteItem.disableProperty().bind(this.disablePaste.selectedProperty());
         // MenuBar forbids a unidirectional binding of this property, so a listener is used instead.
@@ -90,16 +95,18 @@ public class MenuBarController {
         this.undoItem.setGraphic(PageSupport.lineIcon("M5 3L1 7l4 4V8h5a3 3 0 0 1 0 6H8v1h2a4 4 0 0 0 0-8H5z"));
         this.cutItem.setGraphic(PageSupport.lineIcon("M4 2l8 10M12 2L4 12M4 12a2 2 0 1 0 0.1 0M12 12a2 2 0 1 0 0.1 0"));
         this.copyItem.setGraphic(PageSupport.lineIcon("M5 1h8v10H5z M3 4v11h8v-1H4V4z"));
+    }
 
-        // Example 2
+    private void initViewMenu() {
         List.of(this.smallItem, this.mediumItem, this.largeItem)
                 .forEach(item -> item.setToggleGroup(this.iconSizeGroup));
         this.statusBarItem.selectedProperty().subscribe((_, _) -> updateViewOutput());
         this.wordWrapItem.selectedProperty().subscribe((_, _) -> updateViewOutput());
         this.iconSizeGroup.selectedToggleProperty().subscribe((_, _) -> updateViewOutput());
         updateViewOutput();
+    }
 
-        // Example 3
+    private void initInsertMenu() {
         this.circleItem.setGraphic(PageSupport.lineIcon("M8 2a6 6 0 1 0 0.01 0z"));
         this.rectangleItem.setGraphic(PageSupport.lineIcon("M2 4h12v8H2z"));
         this.starItem.setGraphic(PageSupport.lineIcon("M8 1l2 5h5l-4 3 2 6-5-4-5 4 2-6-4-3h5z"));

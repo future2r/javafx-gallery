@@ -43,7 +43,7 @@ class ShellTest {
     @BeforeEach
     @SuppressWarnings("unchecked")
     void loadShell() throws Exception {
-        FxThread.call(() -> {
+        FxThread.run(() -> {
             this.navigator = new Navigator(_ -> { });
             final var root = this.navigator.loadFxml(GalleryApp.class.getResource("shell/Shell.fxml")).root();
             new Scene(root, 1100, 700);
@@ -54,58 +54,51 @@ class ShellTest {
             this.backButton = (Button) root.lookup("#backButton");
             this.pageTitle = (Label) root.lookup("#pageTitle");
             this.navigator.navigate(new Destination.Home());
-            return null;
         });
     }
 
     @AfterEach
     void disposePage() throws Exception {
-        FxThread.call(() -> {
-            this.navigator.disposeCurrent();
-            return null;
-        });
+        FxThread.run(() -> this.navigator.disposeCurrent());
     }
 
     @Test
     void enterOpensTheFirstPageOfTheFilteredTree() throws Exception {
-        FxThread.call(() -> {
+        FxThread.run(() -> {
             this.searchField.setText("chart");
             press(KeyCode.ENTER);
             assertEquals(demo("line-chart"), this.navigator.getCurrent());
             assertEquals(demo("line-chart"), this.navTree.getSelectionModel().getSelectedItem().getValue());
             assertEquals("LineChart", this.pageTitle.getText());
-            return null;
         });
     }
 
     @Test
     void enterWithoutTextOrMatchStaysOnThePage() throws Exception {
-        FxThread.call(() -> {
+        FxThread.run(() -> {
             for (final var text : new String[] {"", "  ", "no such control"}) {
                 this.searchField.setText(text);
                 press(KeyCode.ENTER);
                 assertEquals(new Destination.Home(), this.navigator.getCurrent(), "\"" + text + "\"");
             }
-            return null;
         });
     }
 
     @Test
     void escapeClearsTheSearchAndShowsTheWholeTree() throws Exception {
-        FxThread.call(() -> {
+        FxThread.run(() -> {
             this.searchField.setText("slider");
             assertEquals(1, this.navTree.getRoot().getChildren().size());
             press(KeyCode.ESCAPE);
             assertEquals("", this.searchField.getText());
             assertEquals(1 + Category.values().length, this.navTree.getRoot().getChildren().size());
             assertEquals(new Destination.Home(), this.navTree.getSelectionModel().getSelectedItem().getValue());
-            return null;
         });
     }
 
     @Test
     void searchKeysDoNotReachTheButtonsOfThePage() throws Exception {
-        FxThread.call(() -> {
+        FxThread.run(() -> {
             this.navigator.navigate(demo("button"));
             final var root = this.navTree.getScene().getRoot();
             root.applyCss();
@@ -115,25 +108,23 @@ class ShellTest {
             press(KeyCode.ENTER);
             press(KeyCode.ESCAPE);
             assertEquals(outputs, texts(root));
-            return null;
         });
     }
 
     @Test
     void selectingATreeItemNavigates() throws Exception {
-        FxThread.call(() -> {
+        FxThread.run(() -> {
             this.navTree.getSelectionModel().select(this.navTree.getRoot().getChildren().get(1));
             assertEquals(new Destination.CategoryOverview(Category.BASIC_INPUT), this.navigator.getCurrent());
 
             this.navigator.navigate(new Destination.Settings());
             assertNull(this.navTree.getSelectionModel().getSelectedItem());
-            return null;
         });
     }
 
     @Test
     void collapsingACategoryKeepsItsPageOpen() throws Exception {
-        FxThread.call(() -> {
+        FxThread.run(() -> {
             this.navigator.navigate(demo("button"));
             final var category = this.navTree.getSelectionModel().getSelectedItem().getParent();
             category.setExpanded(false);
@@ -141,13 +132,12 @@ class ShellTest {
 
             this.navTree.getSelectionModel().select(category);
             assertEquals(category.getValue(), this.navigator.getCurrent());
-            return null;
         });
     }
 
     @Test
     void iconOfTheSelectedTreeItemIsVisible() throws Exception {
-        FxThread.call(() -> {
+        FxThread.run(() -> {
             final var stage = new Stage();
             stage.setScene(this.navTree.getScene());
             ThemeManager.get().manage(stage.getScene());
@@ -160,13 +150,12 @@ class ShellTest {
             assertNotEquals(cell.getBackground().getFills().getFirst().getFill(),
                     icon.getBackground().getFills().getFirst().getFill());
             stage.hide();
-            return null;
         });
     }
 
     @Test
     void pageListedTwiceKeepsTheSelectedTreeItem() throws Exception {
-        FxThread.call(() -> {
+        FxThread.run(() -> {
             final var category = this.navTree.getRoot().getChildren().stream()
                     .filter(item -> item.getValue().equals(new Destination.CategoryOverview(Category.NAVIGATION)))
                     .findFirst().orElseThrow();
@@ -177,13 +166,12 @@ class ShellTest {
             this.navTree.getSelectionModel().select(tabPane);
             assertEquals(demo("tab-pane"), this.navigator.getCurrent());
             assertEquals(tabPane, this.navTree.getSelectionModel().getSelectedItem());
-            return null;
         });
     }
 
     @Test
     void backButtonFollowsTheHistory() throws Exception {
-        FxThread.call(() -> {
+        FxThread.run(() -> {
             this.navigator.navigate(new Destination.Home());
             assertTrue(this.backButton.isDisabled(), "The same destination must not be added to the history");
 
@@ -197,7 +185,6 @@ class ShellTest {
             assertTrue(this.backButton.isDisabled());
             this.navigator.goBack();
             assertEquals(new Destination.Home(), this.navigator.getCurrent());
-            return null;
         });
     }
 
@@ -214,10 +201,7 @@ class ShellTest {
         final var running = lastX(chart);
         assertNotEquals(atStart, running, "The live chart does not run");
 
-        FxThread.call(() -> {
-            this.navigator.navigate(new Destination.Home());
-            return null;
-        });
+        FxThread.run(() -> this.navigator.navigate(new Destination.Home()));
         final var atLeave = lastX(chart);
         Thread.sleep(600);
         assertEquals(atLeave, lastX(chart));
@@ -228,7 +212,7 @@ class ShellTest {
         final var locale = Locale.getDefault();
         Locale.setDefault(Locale.of("tr", "TR"));
         try {
-            FxThread.call(() -> {
+            FxThread.run(() -> {
                 ThemeManager.get().setTheme(Theme.DARK);
                 this.navigator.navigate(new Destination.Settings());
                 final var root = this.navTree.getScene().getRoot();
@@ -238,14 +222,10 @@ class ShellTest {
                 assertEquals(Theme.LIGHT, ThemeManager.get().getTheme());
                 assertEquals("The operating system currently uses the light color scheme.",
                         ((Label) root.lookup("#systemSchemeLabel")).getText());
-                return null;
             });
         } finally {
             Locale.setDefault(locale);
-            FxThread.call(() -> {
-                ThemeManager.get().setTheme(Theme.SYSTEM);
-                return null;
-            });
+            FxThread.run(() -> ThemeManager.get().setTheme(Theme.SYSTEM));
         }
     }
 

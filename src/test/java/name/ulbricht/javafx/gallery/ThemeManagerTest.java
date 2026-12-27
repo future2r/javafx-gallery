@@ -32,7 +32,7 @@ class ThemeManagerTest {
 
     @Test
     void managedSceneFollowsTheTheme() throws Exception {
-        FxThread.call(() -> {
+        FxThread.run(() -> {
             final var scene = new Scene(new Group());
             scene.getStylesheets().add("data:text/css,");
             ThemeManager.get().manage(scene);
@@ -48,13 +48,12 @@ class ThemeManagerTest {
 
             ThemeManager.get().setTheme(Theme.LIGHT);
             assertStylesheets(scene.getStylesheets(), "gallery.css", "data:text/css,");
-            return null;
         });
     }
 
     @Test
     void dialogFollowsTheThemeUntilItIsClosed() throws Exception {
-        FxThread.call(() -> {
+        FxThread.run(() -> {
             final var dialog = new Dialog<ButtonType>();
             final var pane = dialog.getDialogPane();
             pane.getButtonTypes().add(ButtonType.OK);
@@ -70,15 +69,11 @@ class ThemeManagerTest {
             dialog.close();
             ThemeManager.get().setTheme(Theme.LIGHT);
             assertStylesheets(pane.getStylesheets(), "gallery.css", "dark.css");
-            return null;
         });
     }
 
     private static void select(final Theme theme) throws Exception {
-        FxThread.call(() -> {
-            ThemeManager.get().setTheme(theme);
-            return null;
-        });
+        FxThread.run(() -> ThemeManager.get().setTheme(theme));
     }
 
     private static void assertStylesheets(final List<String> actual, final String... names) {

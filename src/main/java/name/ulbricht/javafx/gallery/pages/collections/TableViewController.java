@@ -99,7 +99,6 @@ public class TableViewController {
         initFilterTable();
     }
 
-    @SuppressWarnings("rawtypes")
     private void initBasicTable() {
         this.basicFirstName.setCellValueFactory(c -> c.getValue().firstNameProperty());
         this.basicLastName.setCellValueFactory(c -> c.getValue().lastNameProperty());
@@ -110,6 +109,20 @@ public class TableViewController {
         this.basicActive.setCellFactory(CheckBoxTableCell.forTableColumn(this.basicActive));
         this.basicTable.setItems(Person.createSamples(40));
 
+        initResizePolicies();
+        initSelectionOptions();
+        this.basicTable.tableMenuButtonVisibleProperty().bind(this.menuButtonVisible.selectedProperty());
+
+        final InvalidationListener selectionListener = _ -> updateBasicOutput();
+        this.basicTable.getSelectionModel().getSelectedItems().addListener(selectionListener);
+        this.basicTable.getSelectionModel().getSelectedCells().addListener(selectionListener);
+        this.basicTable.getSortOrder().addListener(selectionListener);
+        // clicking the header of a sorted column only changes its sort type
+        this.basicTable.getColumns().forEach(column -> column.sortTypeProperty().subscribe(() -> updateBasicOutput()));
+    }
+
+    @SuppressWarnings("rawtypes")
+    private void initResizePolicies() {
         final var policies = new LinkedHashMap<String, Callback<TableView.ResizeFeatures, Boolean>>();
         policies.put("Unconstrained", TableView.UNCONSTRAINED_RESIZE_POLICY);
         policies.put("Constrained: all columns", TableView.CONSTRAINED_RESIZE_POLICY_ALL_COLUMNS);
@@ -125,7 +138,9 @@ public class TableViewController {
                 this.basicTable.setColumnResizePolicy(policies.get(name));
             }
         });
+    }
 
+    private void initSelectionOptions() {
         this.selectionMode.getItems().setAll(SelectionMode.values());
         this.selectionMode.setValue(SelectionMode.SINGLE);
         this.selectionMode.valueProperty().subscribe((_, mode) -> {
@@ -134,34 +149,33 @@ public class TableViewController {
             }
         });
         this.basicTable.getSelectionModel().cellSelectionEnabledProperty().bind(this.cellSelection.selectedProperty());
-        this.basicTable.tableMenuButtonVisibleProperty().bind(this.menuButtonVisible.selectedProperty());
-
-        final InvalidationListener selectionListener = _ -> updateBasicOutput();
-        this.basicTable.getSelectionModel().getSelectedItems().addListener(selectionListener);
-        this.basicTable.getSelectionModel().getSelectedCells().addListener(selectionListener);
-        this.basicTable.getSortOrder().addListener(selectionListener);
-        // clicking the header of a sorted column only changes its sort type
-        this.basicTable.getColumns().forEach(column -> column.sortTypeProperty().subscribe(() -> updateBasicOutput()));
     }
 
     private void updateBasicOutput() {
+        this.basicOutput.setText(describeSelection() + describeSortOrder());
+    }
+
+    private String describeSelection() {
         final var selection = this.basicTable.getSelectionModel();
-        final String selected;
         if (selection.getSelectedItems().isEmpty()) {
-            selected = "Nothing selected.";
-        } else if (selection.isCellSelectionEnabled()) {
-            selected = selection.getSelectedCells().size() + " cell(s) selected.";
-        } else {
-            selected = "Selected: " + selection.getSelectedItems().stream()
-                    .map(Person::getFullName)
-                    .collect(Collectors.joining(", "));
+            return "Nothing selected.";
         }
-        final var sort = this.basicTable.getSortOrder().isEmpty() ? "" : "  Sorted by: "
-                + this.basicTable.getSortOrder().stream()
-                        .map(column -> column.getText()
-                                + (column.getSortType() == TableColumn.SortType.ASCENDING ? " ↑" : " ↓"))
-                        .collect(Collectors.joining(", "));
-        this.basicOutput.setText(selected + sort);
+        if (selection.isCellSelectionEnabled()) {
+            return selection.getSelectedCells().size() + " cell(s) selected.";
+        }
+        return "Selected: " + selection.getSelectedItems().stream()
+                .map(Person::getFullName)
+                .collect(Collectors.joining(", "));
+    }
+
+    private String describeSortOrder() {
+        if (this.basicTable.getSortOrder().isEmpty()) {
+            return "";
+        }
+        return "  Sorted by: " + this.basicTable.getSortOrder().stream()
+                .map(column -> column.getText()
+                        + (column.getSortType() == TableColumn.SortType.ASCENDING ? " ↑" : " ↓"))
+                .collect(Collectors.joining(", "));
     }
 
     private void initEditTable() {

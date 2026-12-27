@@ -40,6 +40,7 @@ public class Graphics3DController implements Disposable {
 
     private static final double WIDTH = 560;
     private static final double HEIGHT = 360;
+    private static final boolean DEPTH_BUFFER = true;
 
     @FXML
     private StackPane shapesHolder;
@@ -92,6 +93,25 @@ public class Graphics3DController implements Disposable {
     // --- Example 1 -----------------------------------------------------------------------------------------
 
     private void initShapesScene() {
+        final var camera = createCamera();
+        camera.translateZProperty().bind(this.cameraDistance.valueProperty().negate());
+
+        final var subScene = new SubScene(new Group(createShapes(), createPointLight(), createAmbientLight()),
+                WIDTH, HEIGHT, DEPTH_BUFFER, SceneAntialiasing.BALANCED);
+        subScene.setFill(Color.web("#1e2430"));
+        subScene.setCamera(camera);
+        rotateByDragging(subScene);
+        this.shapesHolder.getChildren().add(subScene);
+
+        initAutoRotation();
+
+        this.shapesOutput.setText(Platform.isSupported(ConditionalFeature.SCENE3D)
+                ? "3D is supported by this graphics pipeline."
+                : "This graphics pipeline does not support 3D – the scene may not render correctly.");
+    }
+
+    /// Creates the four shapes in a group that turns with the rotation sliders.
+    private Group createShapes() {
         final var box = new Box(110, 110, 110);
         box.setMaterial(material("#3d8fd1"));
         box.setTranslateX(-240);
@@ -108,41 +128,40 @@ public class Graphics3DController implements Disposable {
         pyramid.setMaterial(material("#b06ad1"));
         pyramid.setTranslateX(240);
 
-        final var shapes = List.of(box, sphere, cylinder, pyramid);
         this.drawMode.getItems().setAll(DrawMode.values());
         this.drawMode.setValue(DrawMode.FILL);
         this.cullFace.getItems().setAll(CullFace.values());
         this.cullFace.setValue(CullFace.BACK);
-        for (final var shape : shapes) {
+        for (final var shape : List.of(box, sphere, cylinder, pyramid)) {
             shape.drawModeProperty().bind(this.drawMode.valueProperty());
             shape.cullFaceProperty().bind(this.cullFace.valueProperty());
         }
 
-        final var rx = new Rotate(0, Rotate.X_AXIS);
-        rx.angleProperty().bind(this.rotateX.valueProperty());
-        final var ry = new Rotate(0, Rotate.Y_AXIS);
-        ry.angleProperty().bind(this.rotateY.valueProperty());
-        final var world = new Group(box, sphere, cylinder, pyramid);
-        world.getTransforms().addAll(rx, ry);
+        final var rotationX = new Rotate(0, Rotate.X_AXIS);
+        rotationX.angleProperty().bind(this.rotateX.valueProperty());
+        final var rotationY = new Rotate(0, Rotate.Y_AXIS);
+        rotationY.angleProperty().bind(this.rotateY.valueProperty());
+        final var shapes = new Group(box, sphere, cylinder, pyramid);
+        shapes.getTransforms().addAll(rotationX, rotationY);
+        return shapes;
+    }
 
+    private PointLight createPointLight() {
         final var pointLight = new PointLight(Color.WHITE);
         pointLight.setTranslateX(-400);
         pointLight.setTranslateY(-400);
         pointLight.setTranslateZ(-700);
         pointLight.lightOnProperty().bind(this.pointLightOn.selectedProperty());
+        return pointLight;
+    }
+
+    private AmbientLight createAmbientLight() {
         final var ambientLight = new AmbientLight(Color.gray(0.35));
         ambientLight.lightOnProperty().bind(this.ambientLightOn.selectedProperty());
+        return ambientLight;
+    }
 
-        final var camera = new PerspectiveCamera(true);
-        camera.setNearClip(1);
-        camera.setFarClip(10_000);
-        camera.setFieldOfView(35);
-        camera.translateZProperty().bind(this.cameraDistance.valueProperty().negate());
-
-        final var subScene = new SubScene(new Group(world, pointLight, ambientLight), WIDTH, HEIGHT, true,
-                SceneAntialiasing.BALANCED);
-        subScene.setFill(Color.web("#1e2430"));
-        subScene.setCamera(camera);
+    private void rotateByDragging(final SubScene subScene) {
         subScene.setOnMousePressed(e -> {
             this.dragAnchorX = e.getSceneX();
             this.dragAnchorY = e.getSceneY();
@@ -150,13 +169,14 @@ public class Graphics3DController implements Disposable {
             this.dragAngleY = this.rotateY.getValue();
         });
         subScene.setOnMouseDragged(e -> {
-            this.rotateY.setValue(wrap(this.dragAngleY - (e.getSceneX() - this.dragAnchorX) * 0.5));
-            this.rotateX.setValue(wrap(this.dragAngleX + (e.getSceneY() - this.dragAnchorY) * 0.5));
+            this.rotateY.setValue(normalizeAngle(this.dragAngleY - (e.getSceneX() - this.dragAnchorX) * 0.5));
+            this.rotateX.setValue(normalizeAngle(this.dragAngleX + (e.getSceneY() - this.dragAnchorY) * 0.5));
         });
-        this.shapesHolder.getChildren().add(subScene);
+    }
 
+    private void initAutoRotation() {
         this.autoRotation = new Timeline(new KeyFrame(Duration.millis(16),
-                _ -> this.rotateY.setValue(wrap(this.rotateY.getValue() + 0.5))));
+                _ -> this.rotateY.setValue(normalizeAngle(this.rotateY.getValue() + 0.5))));
         this.autoRotation.setCycleCount(Animation.INDEFINITE);
         this.autoRotate.selectedProperty().subscribe((_, on) -> {
             if (on) {
@@ -165,10 +185,6 @@ public class Graphics3DController implements Disposable {
                 this.autoRotation.stop();
             }
         });
-
-        this.shapesOutput.setText(Platform.isSupported(ConditionalFeature.SCENE3D)
-                ? "3D is supported by this graphics pipeline."
-                : "This graphics pipeline does not support 3D – the scene may not render correctly.");
     }
 
     /// A square pyramid; faces are counter-clockwise when seen from outside, so back face culling works.
@@ -200,7 +216,8 @@ public class Graphics3DController implements Disposable {
         return material;
     }
 
-    private static double wrap(final double angle) {
+    /// Returns the same direction as an angle from -180 up to 180 degrees, the range of the sliders.
+    private static double normalizeAngle(final double angle) {
         return ((angle + 180) % 360 + 360) % 360 - 180;
     }
 
@@ -231,13 +248,10 @@ public class Graphics3DController implements Disposable {
         light.setTranslateZ(-600);
         final var ambient = new AmbientLight(Color.gray(0.2));
 
-        final var camera = new PerspectiveCamera(true);
-        camera.setNearClip(1);
-        camera.setFarClip(10_000);
-        camera.setFieldOfView(35);
+        final var camera = createCamera();
         camera.setTranslateZ(-900);
 
-        final var subScene = new SubScene(new Group(spheres, light, ambient), WIDTH, 280, true,
+        final var subScene = new SubScene(new Group(spheres, light, ambient), WIDTH, 280, DEPTH_BUFFER,
                 SceneAntialiasing.BALANCED);
         subScene.setFill(Color.web("#1e2430"));
         subScene.setCamera(camera);
@@ -266,6 +280,15 @@ public class Graphics3DController implements Disposable {
             }
         }
         return image;
+    }
+
+    private static PerspectiveCamera createCamera() {
+        final var fixedEyeAtCameraZero = true;
+        final var camera = new PerspectiveCamera(fixedEyeAtCameraZero);
+        camera.setNearClip(1);
+        camera.setFarClip(10_000);
+        camera.setFieldOfView(35);
+        return camera;
     }
 
     @Override

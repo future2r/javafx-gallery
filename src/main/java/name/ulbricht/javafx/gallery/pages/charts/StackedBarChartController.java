@@ -55,6 +55,11 @@ public class StackedBarChartController {
 
     @FXML
     private void initialize() {
+        initEnergyChart();
+        initTasksChart();
+    }
+
+    private void initEnergyChart() {
         this.energyXAxis.setCategories(FXCollections.observableArrayList(YEARS));
         this.energyChart.getData().add(yearSeries("Coal", 171, 134, 165, 179, 131, 105));
         this.energyChart.getData().add(yearSeries("Natural gas", 90, 95, 89, 79, 76, 72));
@@ -69,7 +74,9 @@ public class StackedBarChartController {
         this.energyChart.setOnMouseClicked(e -> ChartSupport.findData(this.energyChart, e.getTarget())
                 .ifPresent(hit -> this.energyOutput.setText(hit.series().getName() + ", " + hit.data().getXValue()
                         + ": " + hit.data().getYValue() + " TWh")));
+    }
 
+    private void initTasksChart() {
         this.tasksXAxis.setCategories(FXCollections.observableArrayList(WEEKDAYS));
         onAddSeries();
         onAddSeries();

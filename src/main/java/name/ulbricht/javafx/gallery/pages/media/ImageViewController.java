@@ -114,8 +114,13 @@ public class ImageViewController {
     @FXML
     private void initialize() {
         this.landscape = createLandscape(IMAGE_WIDTH, IMAGE_HEIGHT);
+        initScaledView();
+        initPixelViews();
+        initViewport();
+        initRotatedView();
+    }
 
-        // Example 1
+    private void initScaledView() {
         this.scaledView.setImage(this.landscape);
         this.scaledView.fitWidthProperty().bind(this.fitWidth.valueProperty());
         this.scaledView.fitHeightProperty().bind(this.fitHeight.valueProperty());
@@ -127,13 +132,15 @@ public class ImageViewController {
                 "Image %d × %d px, displayed at %.0f × %.0f px".formatted(IMAGE_WIDTH, IMAGE_HEIGHT,
                         newValue.getWidth(), newValue.getHeight())));
         this.scaledOutput.setText("Image %d × %d px".formatted(IMAGE_WIDTH, IMAGE_HEIGHT));
+    }
 
-        // Example 2
+    private void initPixelViews() {
         final var pixelArt = createPixelArt();
         this.smoothPixelView.setImage(pixelArt);
         this.sharpPixelView.setImage(pixelArt);
+    }
 
-        // Example 3
+    private void initViewport() {
         this.thumbnailView.setImage(this.landscape);
         this.viewportView.setImage(this.landscape);
         this.viewportMarker.getStrokeDashArray().setAll(6.0, 4.0);
@@ -144,8 +151,9 @@ public class ImageViewController {
             slider.valueProperty().subscribe(viewportUpdater);
         }
         updateViewport();
+    }
 
-        // Example 4
+    private void initRotatedView() {
         this.rotatedView.setImage(this.landscape);
         this.rotatedView.rotateProperty().bind(this.rotate.valueProperty());
         this.rotatedView.scaleXProperty().bind(this.mirror.selectedProperty().map(selected -> selected ? -1.0 : 1.0));

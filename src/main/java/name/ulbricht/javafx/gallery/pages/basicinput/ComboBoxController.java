@@ -49,17 +49,28 @@ public class ComboBoxController {
 
     @FXML
     private void initialize() {
+        initSimpleCombo();
+        initSizeCombo();
+        initColorCombo();
+        initFontCombo();
+    }
+
+    private void initSimpleCombo() {
         this.simpleCombo.getItems().setAll("Apple", "Banana", "Cherry", "Grape", "Kiwi", "Mango", "Orange", "Pear");
         this.simpleCombo.disableProperty().bind(this.disableCombo.selectedProperty());
         this.simpleCombo.valueProperty().subscribe((_, value) ->
                 this.simpleOutput.setText(value == null ? "Nothing selected." : "You selected: " + value));
+    }
 
+    private void initSizeCombo() {
         this.sizeCombo.getItems().setAll("8", "9", "10", "11", "12", "14", "16", "18", "20", "24", "28", "36", "48",
                 "72");
         this.sizeCombo.editableProperty().bind(this.editableSize.selectedProperty());
         this.sizeCombo.valueProperty().subscribe((_, value) -> applyFontSize(value));
         this.sizeCombo.setValue("14");
+    }
 
+    private void initColorCombo() {
         this.colorCombo.getItems().setAll(
                 new NamedColor("Blue", Color.web("#3d8fd1")),
                 new NamedColor("Orange", Color.web("#e5734b")),
@@ -82,7 +93,9 @@ public class ComboBoxController {
                 this.colorCombo.setVisibleRowCount(value);
             }
         });
+    }
 
+    private void initFontCombo() {
         this.fontCombo.getItems().setAll(Font.getFamilies());
         this.fontCombo.setCellFactory(_ -> new FontCell());
         this.fontCombo.setButtonCell(new FontCell());

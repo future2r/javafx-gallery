@@ -59,8 +59,8 @@ class AppIconsTest {
         final var sizes = new ArrayList<Integer>();
         for (var i = 0; i < count; i++) {
             final var entry = 6 + 16 * i;
-            final var width = Byte.toUnsignedInt(bytes[entry]) == 0 ? 256 : Byte.toUnsignedInt(bytes[entry]);
-            final var height = Byte.toUnsignedInt(bytes[entry + 1]) == 0 ? 256 : Byte.toUnsignedInt(bytes[entry + 1]);
+            final var width = icoSize(bytes[entry]);
+            final var height = icoSize(bytes[entry + 1]);
             assertEquals(width, height);
             final var length = buffer.getInt(entry + 8);
             final var offset = buffer.getInt(entry + 12);
@@ -94,6 +94,11 @@ class AppIconsTest {
         }
         assertEquals(List.of("icp4", "icp5", "icp6", "ic07", "ic08", "ic09", "ic10"), types);
         assertEquals(List.of(16, 32, 64, 128, 256, 512, 1024), sizes);
+    }
+
+    /// Returns the width or height of an ICO entry in pixels; 0 stands for 256, which does not fit into the byte.
+    private static int icoSize(final byte value) {
+        return value == 0 ? 256 : Byte.toUnsignedInt(value);
     }
 
     private static BufferedImage decode(final byte[] png) throws IOException {

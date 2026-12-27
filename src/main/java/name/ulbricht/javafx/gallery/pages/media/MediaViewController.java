@@ -135,24 +135,22 @@ public class MediaViewController implements Disposable {
         final var newPlayer = this.player;
         media.setOnError(() -> onError(newPlayer, media.getError()));
         newPlayer.setOnError(() -> onError(newPlayer, newPlayer.getError()));
+        newPlayer.setOnReady(() -> onReady(newPlayer));
+        newPlayer.setOnEndOfMedia(() -> onEndOfMedia(newPlayer));
+        bindOptions();
+        observePlayer();
+        this.mediaView.setMediaPlayer(newPlayer);
+    }
 
+    private void bindOptions() {
         this.player.volumeProperty().bind(this.volumeSlider.valueProperty());
         this.player.muteProperty().bind(this.muteToggle.selectedProperty());
         this.player.rateProperty().bind(this.rateSlider.valueProperty());
         this.player.cycleCountProperty().bind(
                 this.loopCheck.selectedProperty().map(loop -> loop ? MediaPlayer.INDEFINITE : 1));
+    }
 
-        this.player.setOnReady(() -> {
-            final var total = media.getDuration();
-            this.seekSlider.setMax(Math.max(total.toSeconds(), 0.1));
-            this.playButton.setDisable(false);
-            this.stopButton.setDisable(false);
-            this.placeholder.setVisible(false);
-            this.durationLabel.setText("Duration: " + format(total));
-            this.sizeLabel.setText("Video size: " + media.getWidth() + " × " + media.getHeight() + " px");
-            updateTime(newPlayer.getCurrentTime());
-            this.mediaOutput.setText("Loaded " + media.getSource());
-        });
+    private void observePlayer() {
         final var status = this.player.statusProperty().subscribe((_, newStatus) -> {
             this.playButton.setText(newStatus == Status.PLAYING ? "Pause" : "Play");
             // a stopped player ignores seek()
@@ -165,16 +163,28 @@ public class MediaViewController implements Disposable {
         final var buffer = this.player.bufferProgressTimeProperty().subscribe((_, newTime) ->
                 this.bufferLabel.setText("Buffered: " + format(newTime)));
         this.playerSubscription = Subscription.combine(status, time, buffer);
-        // also called at the end of every cycle of a loop
-        this.player.setOnEndOfMedia(() -> {
-            this.finishedCycles++;
-            this.cycleLabel.setText("Finished cycles: " + this.finishedCycles);
-            if (!this.loopCheck.isSelected()) {
-                newPlayer.stop();
-            }
-        });
+    }
 
-        this.mediaView.setMediaPlayer(this.player);
+    private void onReady(final MediaPlayer readyPlayer) {
+        final var media = readyPlayer.getMedia();
+        final var total = media.getDuration();
+        this.seekSlider.setMax(Math.max(total.toSeconds(), 0.1));
+        this.playButton.setDisable(false);
+        this.stopButton.setDisable(false);
+        this.placeholder.setVisible(false);
+        this.durationLabel.setText("Duration: " + format(total));
+        this.sizeLabel.setText("Video size: " + media.getWidth() + " × " + media.getHeight() + " px");
+        updateTime(readyPlayer.getCurrentTime());
+        this.mediaOutput.setText("Loaded " + media.getSource());
+    }
+
+    /// Called at the end of the video, also after every cycle of a loop.
+    private void onEndOfMedia(final MediaPlayer endedPlayer) {
+        this.finishedCycles++;
+        this.cycleLabel.setText("Finished cycles: " + this.finishedCycles);
+        if (!this.loopCheck.isSelected()) {
+            endedPlayer.stop();
+        }
     }
 
     /// Loads the video again with a new player if it was never ready, and shows the error after the last attempt.
@@ -207,11 +217,16 @@ public class MediaViewController implements Disposable {
     }
 
     private void showError(final Throwable error) {
-        final var message = error == null ? "unknown error"
-                : error.getMessage() != null ? error.getMessage() : error.getClass().getSimpleName();
-        this.mediaOutput.setText("Media error: " + message);
+        this.mediaOutput.setText("Media error: " + describe(error));
         this.placeholder.setText("The video could not be played.");
         this.placeholder.setVisible(true);
+    }
+
+    private static String describe(final Throwable error) {
+        if (error == null) {
+            return "unknown error";
+        }
+        return error.getMessage() == null ? error.getClass().getSimpleName() : error.getMessage();
     }
 
     private static String format(final Duration duration) {

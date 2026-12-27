@@ -18,6 +18,16 @@ import java.util.concurrent.TimeUnit;
 /// POM): no window opens and no display is needed.
 final class FxThread {
 
+    /// An action without a result that may throw any exception.
+    @FunctionalInterface
+    interface Action {
+
+        /// Runs the action.
+        ///
+        /// @throws Exception if the action fails
+        void run() throws Exception;
+    }
+
     private static final long TIMEOUT_SECONDS = 60;
     private static final int COINIT_APARTMENTTHREADED = 2;
 
@@ -49,6 +59,17 @@ final class FxThread {
             throw new AssertionError("Exception in a listener or event handler", uncaught);
         }
         return result;
+    }
+
+    /// Runs an action without a result and waits for its end, like [#call(Callable)].
+    ///
+    /// @param action the action
+    /// @throws Exception if JavaFX does not start, or the action fails or does not end in time
+    static void run(final Action action) throws Exception {
+        call(() -> {
+            action.run();
+            return null;
+        });
     }
 
     private static Void start() throws Exception {

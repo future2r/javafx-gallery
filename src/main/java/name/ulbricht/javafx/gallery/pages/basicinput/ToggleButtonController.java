@@ -48,11 +48,19 @@ public class ToggleButtonController {
 
     @FXML
     private void initialize() {
+        initSimpleToggle();
+        initAlignmentGroup();
+        initFormatting();
+    }
+
+    private void initSimpleToggle() {
         this.simpleToggle.disableProperty().bind(this.disableSimple.selectedProperty());
         this.simpleOutput.textProperty().bind(Bindings.when(this.simpleToggle.selectedProperty())
                 .then("State: selected")
                 .otherwise("State: not selected"));
+    }
 
+    private void initAlignmentGroup() {
         final var group = new ToggleGroup();
         this.alignLeft.setToggleGroup(group);
         this.alignCenter.setToggleGroup(group);
@@ -79,7 +87,9 @@ public class ToggleButtonController {
                 group.selectToggle(this.alignLeft);
             }
         });
+    }
 
+    private void initFormatting() {
         final Runnable formatting = () -> updateFormatting();
         this.boldToggle.selectedProperty().subscribe(formatting);
         this.italicToggle.selectedProperty().subscribe(formatting);

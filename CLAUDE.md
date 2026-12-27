@@ -58,8 +58,7 @@ FXML, WebView and MediaView.
   Windows, initializes COM on its thread: the headless platform does not, and disposing a media player would crash.
 - `PageSmokeTest` loads every catalog page, so new pages are tested automatically. Look at the pages without
   opening a window: `mvnw test -Dgallery.snapshots=<directory>` renders every page as PNG in the light and dark
-  theme. `PageInteractionTest` changes options on selected pages, checks how the examples react, and that
-  the WebView page shows its sample.
+  theme. The subclasses of `PageTest` change options on selected pages and check how the examples react.
 - The tests that play the video are skipped outside Windows if JavaFX cannot create a media player there, and on any
   system without a decoder for its AAC sound, such as Windows Server.
 - The tests run on the module path; `test.jvm.options` adds `--add-reads` to `java.desktop` for the PNG export and

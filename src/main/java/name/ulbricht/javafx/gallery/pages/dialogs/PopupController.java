@@ -65,24 +65,7 @@ public class PopupController implements Disposable {
     @FXML
     private void onShowFlyout() {
         if (this.flyout == null) {
-            final var title = new Label("All items will be removed. Do you want to continue?");
-            title.setWrapText(true);
-            final var confirm = new Button("Yes, empty my cart");
-            confirm.setDefaultButton(true);
-            confirm.setOnAction(_ -> {
-                this.flyoutOutput.setText("Cart emptied.");
-                this.flyout.hide();
-            });
-            this.flyoutCard = card(title, confirm);
-            this.flyoutCard.setPrefWidth(260);
-
-            this.flyout = new Popup();
-            this.flyout.getContent().add(this.flyoutCard);
-            this.flyout.setOnHidden(_ -> {
-                if (!"Cart emptied.".equals(this.flyoutOutput.getText())) {
-                    this.flyoutOutput.setText("Flyout closed without confirming.");
-                }
-            });
+            createFlyout();
         }
         if (this.flyout.isShowing()) {
             this.flyout.hide();
@@ -100,67 +83,92 @@ public class PopupController implements Disposable {
         this.flyout.show(this.flyoutButton, bounds.getMinX(), bounds.getMaxY() + GAP);
     }
 
+    private void createFlyout() {
+        final var title = new Label("All items will be removed. Do you want to continue?");
+        title.setWrapText(true);
+        final var confirm = new Button("Yes, empty my cart");
+        confirm.setDefaultButton(true);
+        confirm.setOnAction(_ -> {
+            this.flyoutOutput.setText("Cart emptied.");
+            this.flyout.hide();
+        });
+        this.flyoutCard = card(title, confirm);
+        this.flyoutCard.setPrefWidth(260);
+
+        this.flyout = new Popup();
+        this.flyout.getContent().add(this.flyoutCard);
+        this.flyout.setOnHidden(_ -> {
+            if (!"Cart emptied.".equals(this.flyoutOutput.getText())) {
+                this.flyoutOutput.setText("Flyout closed without confirming.");
+            }
+        });
+    }
+
     // --- Example 2 ---------------------------------------------------------------------------------------------
 
     @FXML
     private void onShowTip() {
         if (this.tip == null) {
-            final var title = new Label("Did you know?");
-            title.setStyle("-fx-font-weight: bold;");
-            final var spacer = new Region();
-            HBox.setHgrow(spacer, Priority.ALWAYS);
-            final var close = new Button("✕");
-            close.setOnAction(_ -> this.tip.hide());
-            final var header = new HBox(8, title, spacer, close);
-            header.setAlignment(Pos.CENTER_LEFT);
-
-            final var text = new Label("Teaching tips point at a specific element. "
-                    + "Choose another placement in the options to move this one.");
-            text.setWrapText(true);
-            final var gotIt = new Button("Got it");
-            gotIt.setOnAction(_ -> {
-                this.tipOutput.setText("Tip dismissed.");
-                this.tip.hide();
-            });
-            this.tipCard = card(header, text, gotIt);
-            this.tipCard.setPrefWidth(280);
-
-            this.tip = new Popup();
-            this.tip.setAutoHide(true);
-            this.tip.setHideOnEscape(true);
-            this.tip.getContent().add(this.tipCard);
+            createTip();
         }
         this.tip.hide();
         ThemeManager.get().style(this.tipCard);
 
         final var side = Objects.requireNonNullElse(this.placement.getValue(), Side.RIGHT);
-        final var b = this.tipTarget.localToScreen(this.tipTarget.getBoundsInLocal());
+        final var target = this.tipTarget.localToScreen(this.tipTarget.getBoundsInLocal());
         final double x;
         final double y;
         switch (side) {
             case TOP -> {
                 this.tip.setAnchorLocation(AnchorLocation.CONTENT_BOTTOM_LEFT);
-                x = b.getMinX();
-                y = b.getMinY() - GAP;
+                x = target.getMinX();
+                y = target.getMinY() - GAP;
             }
             case BOTTOM -> {
                 this.tip.setAnchorLocation(AnchorLocation.CONTENT_TOP_LEFT);
-                x = b.getMinX();
-                y = b.getMaxY() + GAP;
+                x = target.getMinX();
+                y = target.getMaxY() + GAP;
             }
             case LEFT -> {
                 this.tip.setAnchorLocation(AnchorLocation.CONTENT_TOP_RIGHT);
-                x = b.getMinX() - GAP;
-                y = b.getMinY();
+                x = target.getMinX() - GAP;
+                y = target.getMinY();
             }
             default -> {
                 this.tip.setAnchorLocation(AnchorLocation.CONTENT_TOP_LEFT);
-                x = b.getMaxX() + GAP;
-                y = b.getMinY();
+                x = target.getMaxX() + GAP;
+                y = target.getMinY();
             }
         }
         this.tip.show(this.tipTarget, x, y);
         this.tipOutput.setText("Placed at " + side + " with anchor location " + this.tip.getAnchorLocation() + ".");
+    }
+
+    private void createTip() {
+        final var title = new Label("Did you know?");
+        title.setStyle("-fx-font-weight: bold;");
+        final var spacer = new Region();
+        HBox.setHgrow(spacer, Priority.ALWAYS);
+        final var close = new Button("✕");
+        close.setOnAction(_ -> this.tip.hide());
+        final var header = new HBox(8, title, spacer, close);
+        header.setAlignment(Pos.CENTER_LEFT);
+
+        final var text = new Label("Teaching tips point at a specific element. "
+                + "Choose another placement in the options to move this one.");
+        text.setWrapText(true);
+        final var gotIt = new Button("Got it");
+        gotIt.setOnAction(_ -> {
+            this.tipOutput.setText("Tip dismissed.");
+            this.tip.hide();
+        });
+        this.tipCard = card(header, text, gotIt);
+        this.tipCard.setPrefWidth(280);
+
+        this.tip = new Popup();
+        this.tip.setAutoHide(true);
+        this.tip.setHideOnEscape(true);
+        this.tip.getContent().add(this.tipCard);
     }
 
     /// Creates a card styled like the example cards; the "root" style class gives it the theme's base colors.

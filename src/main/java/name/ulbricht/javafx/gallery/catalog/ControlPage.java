@@ -78,11 +78,11 @@ public record ControlPage(String id, String title, List<Category> categories, St
         if (query == null || query.isBlank()) {
             return true;
         }
-        final var q = normalize(query);
-        return normalize(this.title).contains(q)
-                || normalize(simpleClassName()).contains(q)
-                || this.keywords.stream().anyMatch(k -> normalize(k).contains(q))
-                || this.categories.stream().anyMatch(c -> normalize(c.getTitle()).contains(q));
+        final var searched = normalize(query);
+        return normalize(this.title).contains(searched)
+                || normalize(simpleClassName()).contains(searched)
+                || this.keywords.stream().anyMatch(keyword -> normalize(keyword).contains(searched))
+                || this.categories.stream().anyMatch(category -> normalize(category.getTitle()).contains(searched));
     }
 
     private static String normalize(final String text) {

@@ -65,9 +65,10 @@ public class Person {
         for (var i = 0; i < count; i++) {
             final var first = FIRST_NAMES[(i * 7 + random.nextInt(3)) % FIRST_NAMES.length];
             final var last = LAST_NAMES[(i * 11 + random.nextInt(5)) % LAST_NAMES.length];
-            final var mail = (first + "." + last).toLowerCase(Locale.ROOT) + "@example.com";
-            final var dept = DEPARTMENTS.get(random.nextInt(DEPARTMENTS.size()));
-            persons.add(new Person(first, last, mail, dept, 20 + random.nextInt(45), random.nextInt(4) != 0));
+            final var email = (first + "." + last).toLowerCase(Locale.ROOT) + "@example.com";
+            final var department = DEPARTMENTS.get(random.nextInt(DEPARTMENTS.size()));
+            persons.add(new Person(first, last, email, department,
+                    20 + random.nextInt(45), random.nextInt(4) != 0));
         }
         return persons;
     }
@@ -81,10 +82,11 @@ public class Person {
     ///
     /// @return the first letters of first and last name; empty parts are skipped
     public String getInitials() {
-        final var f = getFirstName();
-        final var l = getLastName();
-        return (f == null || f.isEmpty() ? "" : f.substring(0, 1))
-                + (l == null || l.isEmpty() ? "" : l.substring(0, 1));
+        return firstLetter(getFirstName()) + firstLetter(getLastName());
+    }
+
+    private static String firstLetter(final String name) {
+        return name == null || name.isEmpty() ? "" : name.substring(0, 1);
     }
 
     /// The first name of the person.
