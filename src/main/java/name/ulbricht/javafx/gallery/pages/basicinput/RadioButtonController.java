@@ -70,6 +70,6 @@ public class RadioButtonController {
     }
 
     private static String colorOf(final Toggle toggle, final String fallback) {
-        return toggle != null && toggle.getUserData() instanceof String color ? color : fallback;
+        return toggle != null && toggle.getUserData() instanceof final String color ? color : fallback;
     }
 }

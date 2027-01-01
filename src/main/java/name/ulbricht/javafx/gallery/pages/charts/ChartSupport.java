@@ -51,7 +51,7 @@ final class ChartSupport {
 
     /// `true` if `target` is `node` or one of its descendants.
     static boolean isWithin(final EventTarget target, final Node node) {
-        if (node == null || !(target instanceof Node start)) {
+        if (node == null || !(target instanceof final Node start)) {
             return false;
         }
         for (var n = start; n != null; n = n.getParent()) {

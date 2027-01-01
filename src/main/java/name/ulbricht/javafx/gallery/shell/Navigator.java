@@ -85,7 +85,7 @@ public final class Navigator {
 
     /// Releases the resources of the current page, e.g. when the application stops.
     public void disposeCurrent() {
-        if (this.currentController instanceof Disposable disposable) {
+        if (this.currentController instanceof final Disposable disposable) {
             disposable.dispose();
         }
         this.currentController = null;
@@ -128,7 +128,7 @@ public final class Navigator {
     /// @return the loaded page and its controller
     public LoadedView loadPage(final ControlPage page) {
         final var loaded = loadFxml(resource(page.fxmlResource()));
-        if (!(loaded.root() instanceof DemoPage demoPage)) {
+        if (!(loaded.root() instanceof final DemoPage demoPage)) {
             throw new IllegalStateException(page.fxmlResource() + " must use DemoPage as root element");
         }
         demoPage.setPage(page, this.linkOpener);

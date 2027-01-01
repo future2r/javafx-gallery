@@ -20,6 +20,7 @@ import javafx.stage.Modality;
 
 import java.io.PrintWriter;
 import java.io.StringWriter;
+import java.net.ConnectException;
 import java.util.Objects;
 
 /// Controller of the Alert demo page: all alert types, custom buttons and expandable content.
@@ -100,7 +101,7 @@ public class AlertController {
     @FXML
     private void onExpandable(final ActionEvent event) {
         final Exception exception = new IllegalStateException("Could not connect to the server",
-                new java.net.ConnectException("Connection refused"));
+                new ConnectException("Connection refused"));
         final var stackTrace = new StringWriter();
         exception.printStackTrace(new PrintWriter(stackTrace));
 

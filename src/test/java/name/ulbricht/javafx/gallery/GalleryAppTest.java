@@ -166,7 +166,7 @@ class GalleryAppTest {
         press(scene, KeyCode.F1);
 
         final var dialogs = Window.getWindows().stream()
-                .filter(window -> window instanceof Stage dialogStage
+                .filter(window -> window instanceof final Stage dialogStage
                         && AboutDialog.TITLE.equals(dialogStage.getTitle()))
                 .map(Stage.class::cast)
                 .toList();

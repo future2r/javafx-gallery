@@ -145,7 +145,7 @@ public class TreeViewController {
     }
 
     private static void setIndependent(final TreeItem<String> item, final boolean independent) {
-        if (item instanceof CheckBoxTreeItem<String> checkItem) {
+        if (item instanceof final CheckBoxTreeItem<String> checkItem) {
             checkItem.setIndependent(independent);
         }
         for (final var child : item.getChildren()) {
@@ -163,7 +163,7 @@ public class TreeViewController {
 
     private static void collectSelectedLeaves(final TreeItem<String> item, final List<String> result) {
         if (item.isLeaf()) {
-            if (item instanceof CheckBoxTreeItem<String> checkItem && checkItem.isSelected()) {
+            if (item instanceof final CheckBoxTreeItem<String> checkItem && checkItem.isSelected()) {
                 result.add(item.getValue());
             }
         } else {

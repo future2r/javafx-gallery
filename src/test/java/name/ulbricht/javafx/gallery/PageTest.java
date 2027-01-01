@@ -39,7 +39,7 @@ abstract class PageTest {
     @AfterEach
     void disposePage() throws Exception {
         FxThread.run(() -> {
-            if (this.loaded != null && this.loaded.controller() instanceof Disposable disposable) {
+            if (this.loaded != null && this.loaded.controller() instanceof final Disposable disposable) {
                 disposable.dispose();
             }
         });
@@ -104,7 +104,7 @@ abstract class PageTest {
 
     List<Button> buttons(final String text) {
         return this.loaded.root().lookupAll(".button").stream()
-                .filter(n -> n instanceof Button b && b.getText().equals(text))
+                .filter(n -> n instanceof final Button b && b.getText().equals(text))
                 .map(Button.class::cast)
                 .toList();
     }

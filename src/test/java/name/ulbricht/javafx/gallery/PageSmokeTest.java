@@ -76,7 +76,7 @@ class PageSmokeTest {
             if (SNAPSHOT_DIR != null) {
                 snapshot(scene, id);
             }
-            if (loaded.controller() instanceof Disposable disposable) {
+            if (loaded.controller() instanceof final Disposable disposable) {
                 disposable.dispose();
             }
             return loaded;
@@ -143,7 +143,7 @@ class PageSmokeTest {
     }
 
     private static Scene render(final Parent root) {
-        final var scroller = root instanceof ScrollPane scrollPane ? scrollPane : new ScrollPane(root);
+        final var scroller = root instanceof final ScrollPane scrollPane ? scrollPane : new ScrollPane(root);
         scroller.setFitToWidth(true);
         final var scene = new Scene(scroller, 1100, 800);
         ThemeManager.get().manage(scene);

@@ -275,6 +275,6 @@ public class ShapesController {
         this.combineResult = result;
         this.combinePane.getChildren().add(0, result);
         this.combineOutput.setText(operation + " → " + result.getClass().getSimpleName() + " with "
-                + (result instanceof Path path ? path.getElements().size() : 0) + " path elements");
+                + (result instanceof final Path path ? path.getElements().size() : 0) + " path elements");
     }
 }

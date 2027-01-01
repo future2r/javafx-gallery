@@ -76,7 +76,7 @@ public class TabPaneController {
         this.settingsTab.setGraphic(icon("M8 5a3 3 0 1 0 0 6 3 3 0 0 0 0-6zm0-4 1.2 2.1 2.4-.5.5 2.4L14.2 6 13 8l1.2 2"
                 + "-2.1 1-.5 2.4-2.4-.5L8 15l-1.2-2.1-2.4.5-.5-2.4L1.8 10 3 8 1.8 6l2.1-1 .5-2.4 2.4.5z", "#56b16a"));
         for (final var tab : this.graphicTabs.getTabs()) {
-            if (tab.getContent() instanceof Label label) {
+            if (tab.getContent() instanceof final Label label) {
                 label.setPadding(new Insets(16));
             }
         }

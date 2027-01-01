@@ -143,7 +143,7 @@ public class MenuBarController {
 
     private void updateViewOutput() {
         final var selected = this.iconSizeGroup.getSelectedToggle();
-        final var size = selected instanceof MenuItem item ? plainText(item) : "none";
+        final var size = selected instanceof final MenuItem item ? plainText(item) : "none";
         this.viewOutput.setText("Status bar: %s · Word wrap: %s · %s".formatted(
                 this.statusBarItem.isSelected() ? "on" : "off", this.wordWrapItem.isSelected() ? "on" : "off", size));
     }

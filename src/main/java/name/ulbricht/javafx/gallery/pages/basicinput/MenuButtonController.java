@@ -97,7 +97,8 @@ public class MenuButtonController {
     }
 
     private void updateViewOutput() {
-        final var sort = this.sortGroup.getSelectedToggle() instanceof RadioMenuItem item ? item.getText() : "unsorted";
+        final var sort = this.sortGroup.getSelectedToggle() instanceof final RadioMenuItem item
+                ? item.getText() : "unsorted";
         this.viewOutput.setText("Status bar: " + (this.showStatusBar.isSelected() ? "on" : "off")
                 + ", sidebar: " + (this.showSidebar.isSelected() ? "on" : "off")
                 + ", " + sort.toLowerCase(Locale.ROOT) + ", zoom " + this.zoom);
